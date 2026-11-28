@@ -88,7 +88,7 @@ const option=(v,label,selectedValue)=>'<option value="'+h(v)+'"'+(key(v)===key(s
 const select=(label,id,options)=>'<label>'+label+'<select id="'+id+'">'+options+'</select></label>';
 const val=id=>$(id)?.value??'';
 const numeric=(id,zero=false)=>(zero?nonnegative(val(id)):positive(val(id)))?Number(val(id)):null;
-const view={cam:null,mode:'select',page:'design',chosen:null,origin:null,trace:null,details:true,query:'',yaw:.32,pitch:.51,drag:null};
+const view={snap:(()=>{try{return localStorage.getItem('wfSnap')==='1';}catch(e){return false;}})(),cam:null,mode:'select',page:'design',chosen:null,origin:null,trace:null,details:true,query:'',yaw:.32,pitch:.51,drag:null};
 
 function graph(){
  const g=S.wfFormboard;
@@ -278,7 +278,7 @@ function renderScene(g,report){
  const svg=$('wfFormSvg');if(!svg)return;
  if(!view.cam)fit(g,view.page==='design');
  camera(svg);
- svg.querySelector('#fb-scene').innerHTML=scene(g,report);twDecorate(g);secApply(g);
+ svg.querySelector('#fb-scene').innerHTML=scene(g,report);twDecorate(g);secApply(g);guideDecorate(g);
 }
 function canvas(){
  return '<svg id="wfFormSvg" xmlns="http://www.w3.org/2000/svg" data-mode="'+view.mode+'" tabindex="0" role="group" aria-label="Physical harness canvas" font-family="system-ui,sans-serif">'+art.definitions()+'<rect id="fb-paper" fill="#f6f6f3"/><rect x="-1000000" y="-1000000" width="2000000" height="2000000" fill="url(#fb-grid)"/><g id="fb-scene"></g></svg>';
@@ -987,13 +987,13 @@ function shopModel(g,report){
  if(noPn.length)notes.push('Housing part number TBD: '+noPn.map(n=>n.label||part(n.partId).name).join(', '));
  const mated=parts.filter(n=>part(n.partId).mate);
  if(mated.length)notes.push('Mate cavity mapping is assumed 1:1 and NOT verified against manufacturer drawings (TBD): '+mated.map(n=>n.label||part(n.partId).name).join(', '));
- const segs=g.segments.map(s=>({id:s.id,a:s.a,b:s.b,fromLabel:label(s.a),toLabel:label(s.b),length:positive(s.length)?Number(s.length):null,wires:bund.get(s.id)||0,sleeve:s.sleeve||'',label:s.label||''}));
+ const segs=g.segments.map(s=>({id:s.id,a:s.a,b:s.b,fromLabel:label(s.a),toLabel:label(s.b),length:positive(s.length)?Number(s.length):null,loop:Number(s.loop)>0?Number(s.loop):0,wires:bund.get(s.id)||0,sleeve:s.sleeve||'',label:s.label||''}));
  const un=segs.filter(s=>s.length==null);
  if(un.length)notes.push('Cable run length TBD (not measured): '+un.map(s=>s.fromLabel+' to '+s.toLabel).join('; '));
  const by=new Map(report.rows.map(r=>[r.w,r]));
  const rows=S.wires.map(w=>{
   const a=endC(w.a),b=endC(w.b),[base,stripe]=String(w.color||'').split('/');
-  return{id:w.wid||String(w.id),circuit:w.sig||'',loom:(S.looms||[]).find(l=>l.id===w.loom)?.name||'',awg:w.awg||'TBD',color:w.color||'TBD',base:base||'TBD',stripe:stripe||'',aConn:a.c,aPn:a.pn,aCav:a.cav,bConn:b.c,bPn:b.pn,bCav:b.cav,len:positive(w.len)?String(w.len):(rt=>rt.length&&rt.every(x=>positive(x.length))?String(Math.round(rt.reduce((t,x)=>t+Number(x.length),0)*100)/100):'TBD')(by.get(w)?.route||[]),source:w.wfSupplied?'Supplied lead':'Cut wire',mate:[w.a,w.b].some(e=>part(e.p)?.mate)?'TBD - assumed 1:1, unverified':'',routed:!!by.get(w)?.route?.length};
+  return{id:w.wid||String(w.id),circuit:w.sig||'',loom:(S.looms||[]).find(l=>l.id===w.loom)?.name||'',awg:w.awg||'TBD',color:w.color||'TBD',base:base||'TBD',stripe:stripe||'',aConn:a.c,aPn:a.pn,aCav:a.cav,bConn:b.c,bPn:b.pn,bCav:b.cav,len:positive(w.len)?String(w.len):(rt=>rt.length&&rt.every(x=>positive(x.length))?String(Math.round(rt.reduce((t,x)=>t+Number(x.length)+(Number(x.loop)>0?Number(x.loop):0),0)*100)/100):'TBD')(by.get(w)?.route||[]),source:w.wfSupplied?'Supplied lead':'Cut wire',mate:[w.a,w.b].some(e=>part(e.p)?.mate)?'TBD - assumed 1:1, unverified':'',routed:!!by.get(w)?.route?.length};
  });
  const c=f=>rows.filter(f).length;
  if(c(r=>r.awg==='TBD'))notes.push(c(r=>r.awg==='TBD')+' wire(s) have AWG TBD');
@@ -1468,6 +1468,43 @@ function secApply(g){
  const wOk=new Set(S.wires.filter(w=>parts.has(w.a.p)&&parts.has(w.b.p)).map(w=>String(w.id)));
  svg.querySelectorAll('[data-wire],[data-wire-hit],[data-lead-wire]').forEach(el=>{const id=el.dataset.wire||el.dataset.wireHit||el.dataset.leadWire;if(id!=null&&!wOk.has(String(id)))hide(el);});
 }
+/* ---------- Workspace: zoom to selection, snapping + guides, node multi-select, panel folding, full screen ---------- */
+const GRID=25;
+function zoomBox(box,pad=1.5){
+ const svg=$('wfFormSvg');if(!svg||!box)return;const ratio=(svg.clientWidth||840)/(svg.clientHeight||580);
+ const w0=Math.max(box.w*pad,260),h0=Math.max(box.h*pad,180),w=Math.max(w0,h0*ratio),height=w/ratio;
+ view.cam={x:box.x+box.w/2-w/2,y:box.y+box.h/2-height/2,w,h:height};
+}
+const boxOf=ns=>{if(!ns.length)return null;const xs=ns.map(n=>n.x),ys=ns.map(n=>n.y),x=Math.min(...xs),y=Math.min(...ys);return{x:x-60,y:y-60,w:Math.max(...xs)-x+120,h:Math.max(...ys)-y+120};};
+function zoomSelection(g){
+ let ns=[];
+ if(view.nmsel?.length)ns=g.nodes.filter(n=>view.nmsel.includes(n.id));
+ else if(view.wsel!=null){const w=S.wires.find(x=>x.id===view.wsel);if(w){const m=new Map(g.nodes.filter(n=>n.partId!=null).map(n=>[key(n.partId),n]));ns=[m.get(key(w.a.p)),m.get(key(w.b.p))].filter(Boolean);}}
+ else if(view.chosen){const n=g.nodes.find(x=>x.id===view.chosen.id),s=g.segments.find(x=>x.id===view.chosen.id);if(n)ns=[n];else if(s)ns=g.nodes.filter(x=>x.id===s.a||x.id===s.b);}
+ if(!ns.length&&view.secFocus){const sec=secList().find(x=>x.id===view.secFocus);if(sec){const ids=secNodes(g,sec);ns=g.nodes.filter(n=>ids.has(n.id));}}
+ if(!ns.length){fit(g,true);return false;}
+ zoomBox(boxOf(ns),ns.length===1?2.6:1.35);return true;
+}
+function snapMove(g,d,pt){
+ if(!view.snap)return pt;
+ let x=Math.round(pt.x/GRID)*GRID,y=Math.round(pt.y/GRID)*GRID;const guides={};
+ const sc=Math.min(($('wfFormSvg')?.clientWidth||840)/view.cam.w,($('wfFormSvg')?.clientHeight||580)/view.cam.h),tol=8/sc;
+ for(const o of g.nodes){if(o.id===d.id)continue;if(Math.abs(o.x-pt.x)<tol){x=o.x;guides.x=o.x;}if(Math.abs(o.y-pt.y)<tol){y=o.y;guides.y=o.y;}}
+ d.guides=guides;return point(x,y);
+}
+function guideDecorate(g){
+ const scene=document.querySelector('#fb-scene');if(!scene||!view.cam)return;
+ let s='';
+ const d=view.drag;
+ if(view.snap&&d&&d.type==='node'&&d.guides){const c=view.cam;if(d.guides.x!=null)s+='<line x1="'+d.guides.x+'" y1="'+c.y+'" x2="'+d.guides.x+'" y2="'+(c.y+c.h)+'" stroke="#e0407a" stroke-width="'+c.w/900+'" stroke-dasharray="'+c.w/150+'" pointer-events="none"/>';if(d.guides.y!=null)s+='<line y1="'+d.guides.y+'" x1="'+c.x+'" y2="'+d.guides.y+'" x2="'+(c.x+c.w)+'" stroke="#e0407a" stroke-width="'+c.w/900+'" stroke-dasharray="'+c.w/150+'" pointer-events="none"/>';}
+ for(const id of view.nmsel||[]){const n=g.nodes.find(x=>x.id===id);if(n)s+='<circle cx="'+n.x+'" cy="'+n.y+'" r="58" fill="#ffd54a" fill-opacity=".12" stroke="#ffd54a" stroke-width="3" pointer-events="none"/>';}
+ if(s)scene.insertAdjacentHTML('beforeend','<g class="ds-guides">'+s+'</g>');
+}
+function viewBar(){
+ const b=(a,t,on,l)=>'<button type="button" data-fb="'+a+'"'+(on?' class="active" aria-pressed="true"':'')+' aria-label="'+l+'">'+t+'</button>';
+ return '<div class="ds-viewbar" role="toolbar" aria-label="Canvas tools">'+b('zoomSel','Zoom to',false,'Zoom to selection')+b('snap','Snap',view.snap,'Grid snapping and alignment guides')+b('nmode','Multi',view.nmode,'Multi-select connectors')+b('foldPanels',view.fold?'Expand':'Fold',view.fold,'Fold panels')+b('hidePanels','Panels',!view.hidePanels,'Show or hide panels')+b('full',view.full?'Exit full':'Full',view.full,'Full screen canvas')+'</div>'+
+  (view.nmode?'<div class="ds-ctx" role="toolbar" aria-label="Selection tools"><span>'+(view.nmsel?.length||0)+' selected</span>'+btn('alignH','Align row')+btn('alignV','Align column')+btn('distH','Space evenly')+btn('nmAll','Select all')+btn('nmClear','Clear')+'</div>':'');
+}
 function quickWirePanel(g){
  const ps=g.nodes.filter(n=>n.partId!=null&&part(n.partId)&&!T[part(n.partId).t]?.node);
  const src=ps.find(n=>n.id===view.quickSource)||ps[0],dst=ps.find(n=>n.id===view.quickDest&&n!==src)||ps.find(n=>n!==src);
@@ -1477,7 +1514,7 @@ function quickWirePanel(g){
  return '<aside class="ds-panel ds-quick"><div class="ds-panelhead"><h3>Quick wire · tap to tap</h3>'+btn('quickWire','Close')+'</div><p role="status">'+h(view.quickMessage||(view.quickStart?'Tap destination cavity':'Tap source cavity, then destination cavity'))+'</p><div class="ds-quick-columns">'+col(src,'Source')+col(dst,'Destination')+'</div><div class="fb-actions">'+btn('quickCancel','Cancel source')+btn('quickEdit','Edit last wire')+'</div></aside>';
 }
 function resetDesignSelection(){
- Object.assign(view,{secPanel:false,secAssign:null,tap:false,tw:null,home:false,chosen:null,origin:null,trace:null,wsel:null,wdraft:null,pick:null,cav:null,run:null,landing:null,placing:null,panel:null,drag:null,mode:'select',multi:[],multiMode:false,quick:false,quickStart:null,quickMessage:'',quickSource:null,quickDest:null,quickLast:null});
+ Object.assign(view,{nmode:false,nmsel:[],secPanel:false,secAssign:null,tap:false,tw:null,home:false,chosen:null,origin:null,trace:null,wsel:null,wdraft:null,pick:null,cav:null,run:null,landing:null,placing:null,panel:null,drag:null,mode:'select',multi:[],multiMode:false,quick:false,quickStart:null,quickMessage:'',quickSource:null,quickDest:null,quickLast:null});
 }
 function deleteDesignSelection(){
  const g=graph(),n=g.nodes.find(n=>n.id===view.chosen?.id),seg=g.segments.find(s=>s.id===view.chosen?.id);
@@ -1518,12 +1555,13 @@ function studioRender(el,g,report){
  const wsel=view.wsel&&S.wires.find(w=>w.id===view.wsel);
  const inspector=view.secPanel&&page==='design'?secPanel(g):view.tap&&page==='design'?tapWirePanel(g):view.quick&&page==='design'?quickWirePanel(g):view.multiMode&&page==='design'?'<aside class="ds-panel ds-wirepanel"><h3>Select wires</h3>'+btn('deleteSelected','Delete selected wires')+'<div class="ds-wirelist">'+S.wires.map(w=>'<button type="button" data-fb="multiWire" data-wire="'+w.id+'" aria-pressed="'+!!view.multi?.includes(w.id)+'">'+(view.multi?.includes(w.id)?'✓ ':'')+h(wireName(w))+'<small>'+h(endWho(w.a))+' → '+h(endWho(w.b))+'</small></button>').join('')+'</div></aside>':wsel&&page==='design'?wireEditor(g,wsel):view.pick&&page==='design'?pickPanel(g):view.landing?landingPanel(g):page==='design'&&n?.partId!=null&&part(n.partId)&&!T[part(n.partId).t]?.node?wirePanel(g,n):page==='design'&&selected?'<aside class="ds-panel ds-inspector"><div class="ds-panelhead"><h3>'+h(n?captionForNode(n):seg.s.label||'Cable run')+'</h3>'+btn('dismiss','Close')+'</div>'+(n?.partId&&['mxrace32','mxrace48'].includes(part(n.partId)?.t)?btn('landStart','Land a wire','fb-primary'):'')+(n?nodeInspector(n):branchInspector(seg))+'</aside>':'';
  const preview=(empty||view.home)&&page==='design'&&!view.placing&&view.mode==='select'?'<div class="ds-start ds-start-first">'+firstCard()+'</div>':'';
- const controls='<div class="ds-look" role="group" aria-label="Harness view">'+btn('lookLoom','Loom',view.look!=='wires'?'active':'')+btn('lookWires','Individual wires',view.look==='wires'?'active':'')+'</div><div class="ds-zoom">'+btn('zoomOut','−')+btn('fit','Fit')+btn('zoomIn','+')+'</div>';
- el.innerHTML='<div class="ds-shell fb-workspace"><div class="ds-head"><strong>Loomwright</strong>'+btn('home','Home')+btn('sections','Sections',view.secPanel?'active':'')+'<span class="ds-project">'+name+'</span><div><select id="dsDemoSelect" aria-label="Load demo harness"><option value="">Demo harnesses</option><option value="hd30">MaxxECU / HD30</option><option value="ls">E90 LS / dual HD30</option></select>'+btn('studioShop','Export for manufacturer','fb-primary')+(page==='design'?'<details class="ds-demomenu"><summary>Design actions</summary><div>'+btn('loadHD30Demo','Load Demo Harness → MaxxECU Race / HD30')+btn('loadLSBulkheadDemo','Load E90 LS / dual HD30')+btn('importWireCSV','Import CSV')+btn('multiMode',view.multiMode?'Exit multi-select':'Multi-select')+btn('deleteSelected','Delete selected'+(view.multi?.length?' ('+view.multi.length+')':''))+btn('designUndo','Undo')+btn('designRedo','Redo')+btn('clearDesign','Clear Design')+'</div></details>':'')+btn('advanced','Project tools')+'<button type="button" data-tab="project">Overview</button></div></div>'+
+ const controls='<div class="ds-look" role="group" aria-label="Harness view">'+btn('lookLoom','Loom',view.look!=='wires'?'active':'')+btn('lookWires','Individual wires',view.look==='wires'?'active':'')+'</div><div class="ds-zoom">'+btn('zoomOut','−')+btn('fit','Fit')+btn('zoomIn','+')+'</div>'+(page==='design'?viewBar():'');
+ el.innerHTML='<div class="ds-shell fb-workspace'+(view.full?' ds-full':'')+(view.hidePanels?' ds-nopanels':'')+(view.fold?' ds-fold':'')+'"><div class="ds-head"><strong>Loomwright</strong>'+btn('home','Home')+btn('sections','Sections',view.secPanel?'active':'')+'<span class="ds-project">'+name+'</span><div><select id="dsDemoSelect" aria-label="Load demo harness"><option value="">Demo harnesses</option><option value="hd30">MaxxECU / HD30</option><option value="ls">E90 LS / dual HD30</option></select>'+btn('studioShop','Export for manufacturer','fb-primary')+(page==='design'?'<details class="ds-demomenu"><summary>Design actions</summary><div>'+btn('loadHD30Demo','Load Demo Harness → MaxxECU Race / HD30')+btn('loadLSBulkheadDemo','Load E90 LS / dual HD30')+btn('importWireCSV','Import CSV')+btn('multiMode',view.multiMode?'Exit multi-select':'Multi-select')+btn('deleteSelected','Delete selected'+(view.multi?.length?' ('+view.multi.length+')':''))+btn('designUndo','Undo')+btn('designRedo','Redo')+btn('clearDesign','Clear Design')+'</div></details>':'')+btn('advanced','Project tools')+'<button type="button" data-tab="project">Overview</button></div></div>'+
  '<div class="ds-desk">'+toolbar+(S.wires.some(w=>w.auditNotes?.includes('UNVERIFIED EXAMPLE'))?'<p role="note" class="ds-demo-warning">UNVERIFIED EXAMPLE — NOT FOR FABRICATION</p>':'')+(page==='design'&&!empty?stepsBar(g,report):'')+(page==='studioShop'?shopPanel(g,report):stage?canvas()+preview+(page==='design'?tools:'')+(caption?'<div class="ds-prompt">'+h(caption)+' '+btn('dismiss','Cancel')+'</div>':'')+
  (view.panel==='parts'&&page==='design'?studioParts():inspector)+controls:page==='studioWiring'?wiringSheet(g):'<div class="ds-report"><div class="ds-panelhead"><h3>'+(page==='studioBom'?'Bill of materials':'Wire cut list')+'</h3>'+btn(page==='studioBom'?'bom':'cut','Cut list CSV')+(page==='studioBom'?'':btn('schedule','Wire schedule CSV'))+'</div>'+studioReport(page,report,g)+'</div>')+
  '</div><div class="ds-foot"><b>Formboard</b><span>'+g.nodes.filter(n=>n.partId!=null).length+' parts &nbsp;·&nbsp; '+g.segments.length+' cable runs</span><span>'+ (page==='orbit'?'Drag to orbit':'Dimensions in inches')+'</span></div></div>';
  if(stage){renderScene(g,report);bindCanvas(g,report);}
+ el.querySelectorAll('.ds-panel .ds-panelhead').forEach(hd=>{if(!hd.querySelector('[data-fb="panelFold"]'))hd.insertAdjacentHTML('beforeend','<button type="button" data-fb="panelFold" aria-label="Fold panel">'+(view.fold?'▸':'▾')+'</button>');});
 }
 function captionForNode(n){return n.label||'Component';}
 function studioReport(page,r,g){
@@ -1619,6 +1657,7 @@ function bindCanvas(g,report){
   const tip=e.target.closest('[data-lead-tip]');
   const ovc=e.target.closest('[data-ov-cav]');
   if(ovc&&view.tap){e.preventDefault();e.stopPropagation();twPick(ovc.dataset.side,Number(ovc.dataset.i),ovc.dataset.s||'');return;}
+  if(view.nmode&&view.page==='design'&&node&&!tip){e.preventDefault();const a=view.nmsel=view.nmsel||[];view.nmsel=a.includes(node)?a.filter(x=>x!==node):[...a,node];render();return;}
   if(view.secAssign&&view.page==='design'&&node&&!tip){e.preventDefault();const s=secList().find(x=>x.id===view.secAssign);if(s){s.nodes=s.nodes.includes(node)?s.nodes.filter(x=>x!==node):[...s.nodes,node];save();render();}return;}
   if(view.tap&&view.page==='design'&&node&&!tip){e.preventDefault();twAssign(g,node);return;}
   if(!view.advanced&&view.page==='design'&&view.landing&&!view.landing.dst&&node){
@@ -1688,6 +1727,7 @@ function bindCanvas(g,report){
   else {
    const k=d.type==='bend'?4/3:1;
    d.to=point(Math.round(d.start.x+(a.x-d.p.x)*k),Math.round(d.start.y+(a.y-d.p.y)*k));
+   if(d.type==='node')d.to=snapMove(g,d,d.to);
   }
   repaint();
  });
@@ -1879,7 +1919,24 @@ document.addEventListener('click',e=>{
  if(action==='secZoom'){const g=graph(),s=secList().find(x=>x.id===button.dataset.id),ids=s&&secNodes(g,s);if(!ids||!ids.size)return toast('Add items to this section first.');fit({...g,nodes:g.nodes.filter(n=>ids.has(n.id)),segments:g.segments.filter(x=>ids.has(x.a)&&ids.has(x.b))},true);render();return;}
  if(action==='partRear'){const id=view.chosen?.id;mutate(g2=>{const x=g2.nodes.find(q=>q.id===id);if(x)x.rear=!x.rear;});render();return;}
  if(action==='segExpand'){const id=view.chosen?.id;mutate(g2=>{const s=g2.segments.find(x=>x.id===id);if(!s)return;if(view.look==='wires')s.collapsed=!s.collapsed;else s.expanded=!s.expanded;});render();return;}
- if(action==='tapWire'){view.secPanel=false;view.secAssign=null;view.tap=!view.tap;if(view.tap){view.quick=false;view.multiMode=false;view.wsel=null;view.pick=null;view.panel=null;view.run=null;view.placing=null;view.mode='select';view.tw=view.tw||{a:null,b:null,src:null,fa:'L',fb:'R'};}render();return;}
+ if(action==='zoomSel'){const g=graph();zoomSelection(g);render();return;}
+ if(action==='snap'){view.snap=!view.snap;try{localStorage.setItem('wfSnap',view.snap?'1':'0');}catch(e){}render();return;}
+ if(action==='foldPanels'){view.fold=!view.fold;render();return;}
+ if(action==='hidePanels'){view.hidePanels=!view.hidePanels;render();return;}
+ if(action==='full'){view.full=!view.full;try{const sh=document.querySelector('.ds-shell');if(view.full)sh?.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});}catch(e){}render();return;}
+ if(action==='nmode'){view.nmode=!view.nmode;if(view.nmode){view.tap=false;view.quick=false;view.secAssign=null;view.nmsel=[];}render();return;}
+ if(action==='nmClear'){view.nmsel=[];render();return;}
+ if(action==='nmAll'){view.nmsel=graph().nodes.map(n=>n.id);render();return;}
+ if(action==='alignH'||action==='alignV'||action==='distH'){
+  const ids=view.nmsel||[];if(ids.length<2)return toast('Select two or more connectors first.');
+  mutate(g2=>{const ns=g2.nodes.filter(n=>ids.includes(n.id));
+   if(action==='alignH'){const y=Math.round(ns.reduce((t,n)=>t+n.y,0)/ns.length);ns.forEach(n=>n.y=y);}
+   else if(action==='alignV'){const x=Math.round(ns.reduce((t,n)=>t+n.x,0)/ns.length);ns.forEach(n=>n.x=x);}
+   else{ns.sort((a,b)=>a.x-b.x);const x0=ns[0].x,x1=ns[ns.length-1].x;ns.forEach((n,i)=>n.x=Math.round(x0+(x1-x0)*i/(ns.length-1)));}
+  });render();return;
+ }
+ if(action==='panelFold'){view.fold=!view.fold;render();return;}
+ if(action==='tapWire'){view.nmode=false;view.secPanel=false;view.secAssign=null;view.tap=!view.tap;if(view.tap){view.quick=false;view.multiMode=false;view.wsel=null;view.pick=null;view.panel=null;view.run=null;view.placing=null;view.mode='select';view.tw=view.tw||{a:null,b:null,src:null,fa:'L',fb:'R'};}render();return;}
  if(action==='twOv'){view.twOverlay=view.twOverlay===false?true:false;render();return;}
  if(action==='twFace'){view.tw['f'+button.dataset.side]=button.dataset.face;if(view.tw.src&&view.tw.src.nid===view.tw[button.dataset.side])view.tw.src=null;render();return;}
  if(action==='twCancel'){view.tw.src=null;view.tw.msg='Source cleared.';render();return;}
