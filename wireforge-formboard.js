@@ -60,7 +60,7 @@ function analyze(g,wires,parts){
  const a=map.get(key(w.a?.p)),b=map.get(key(w.b?.p)),route=path(g,a,b);
  if(route)for(const s of route)bySeg.get(s.id)?.push(w);
  const measured=route!==null&&route.length>0&&route.every(s=>positive(s.length));
- const run=measured?route.reduce((v,s)=>v+Number(s.length),0):null;
+ const run=measured?route.reduce((v,s)=>v+Number(s.length)+(Number(s.loop)>0?Number(s.loop):0),0):null;
  const allowance=nonnegative(g.allowance)&&nonnegative(g.slack)?2*Number(g.allowance)+Number(g.slack):null;
  const cut=run!==null&&allowance!==null?run+allowance:null;
  rows.push({w,route,run,cut,status:route===null?'Unrouted':!route.length?'Local lead – measure separately':cut===null?'Measure branch / allowance':'Measured route'});
@@ -158,7 +158,7 @@ function wiresMarkup(bundle,c,active){
 }
 function branchMarkup(bundle,c,active,orbit){
  const {s,members}=bundle;
- if(view.look==='wires'&&!orbit&&members.length&&!view.advanced)return wiresMarkup(bundle,c,active);
+ if((view.look==='wires'?!s.collapsed:!!s.expanded)&&!orbit&&members.length&&!view.advanced)return wiresMarkup(bundle,c,active);
  const selected=view.chosen?.id===s.id;
  const traced=active.has(s.id);
  const width=Math.min(20,6+Math.sqrt(members.length)*1.65);
@@ -174,6 +174,7 @@ function branchMarkup(bundle,c,active,orbit){
  const band=s.label||s.sleeve||'';
  const bandText=band.length>44?band.slice(0,43)+'…':band;const widthLabel=Math.max(26,Math.min(300,bandText.length*5.6+14));
  const labels=studioLabel?`<g transform="translate(${xy(mid)}) rotate(${textAngle})">${band?`<rect x="${-widthLabel/2}" y="-7" width="${widthLabel}" height="14" rx="2" fill="#f4d452"/><text text-anchor="middle" y="3.5" fill="#17191a" font-size="10" font-weight="800">${h(bandText)}</text>`:''}${positive(s.length)?`<text text-anchor="middle" y="24" fill="#333" font-size="10">${h(dim)}</text>`:''}</g>`:view.details&&!orbit?`<g transform="translate(${xy(mid)}) rotate(${textAngle})"><rect x="-23" y="-29" width="46" height="15" rx="3" fill="#f9fbfa" stroke="${selected?'#008d82':'#a6b8bd'}"/><text y="-18.5" fill="#253a43" text-anchor="middle" font-size="9" font-weight="700">${h(dim)}</text><text y="22" stroke="#edf2f3" stroke-width="3" paint-order="stroke" text-anchor="middle" fill="#354c55" font-size="10" font-weight="700">${h(belt+(sleeve?' · '+sleeve+(positive(s.size)?' '+num(s.size)+' mm':''):''))}</text></g>`:'';
+ const loopMark=Number(s.loop)>0&&!orbit?`<g pointer-events="none"><path d="M${mid.x-10} ${mid.y-width/2-2}c-6-24 26-24 20 0" fill="none" stroke="#f4d452" stroke-width="3" stroke-linecap="round"/><text x="${mid.x}" y="${mid.y-width/2-24}" text-anchor="middle" font-size="8" font-weight="800" fill="#f4d452" stroke="#101719" stroke-width="2.2" paint-order="stroke">SL ${h(num(Number(s.loop)))} in</text></g>`:'';
  const handle=selected&&!orbit?`<circle data-bend="${h(s.id)}" cx="${mid.x}" cy="${mid.y}" r="7" fill="#eafff8" stroke="#007f77" stroke-width="2"><title>Drag to reshape branch</title></circle>`:'';
  return `<g data-seg="${h(s.id)}" ${view.trace&&!traced&&!selected?'opacity=".47"':''}><title>${h(belt)} · ${h(dim)} · ${members.length} wires</title>
  <path d="${d}" stroke="transparent" stroke-width="${Math.max(26,width+8)}" fill="none"/>
@@ -181,7 +182,7 @@ function branchMarkup(bundle,c,active,orbit){
  <path d="${d}" stroke="${accent}" stroke-opacity=".52" stroke-width="${width*.52}" stroke-linecap="round" fill="none"/>
  <path d="${d}" stroke="${shell}" stroke-opacity=".64" stroke-width="${width*.31}" stroke-linecap="round" fill="none"/>
  ${covered&&/split|braid/i.test(sleeve)?`<path d="${d}" stroke="#759096" stroke-opacity=".5" stroke-width="${width*.66}" stroke-dasharray="1.5 3" fill="none"/>`:''}
- ${labels}${handle}</g>`;
+ ${labels}${loopMark}${handle}</g>`;
 }
 function nodeMarkup(n,p,neighbors,project,orbit){
  const type=p&&T[p.t],connector=n.partId!=null,chosen=view.chosen?.id===n.id||view.origin===n.id||view.drag?.target===n.id;
@@ -231,7 +232,7 @@ function nodeMarkup(n,p,neighbors,project,orbit){
  const text=view.details?`<text x="${connector?center.x:target.x}" y="${centerY}" text-anchor="middle" fill="#1b3440" stroke="#edf2f3" stroke-width="4" paint-order="stroke" font-size="11" font-weight="700">${h(label.length>35?label.slice(0,33)+'…':label)}</text>`:'';
  return `<g data-node="${h(n.id)}"><title>${h(label)}</title>
  <g transform="translate(${xy(target)}) rotate(${bodyAngle})">
- ${connector?`<path class="fb-node-mark" d="M-28-28H${shellLength+4}V29H-28Z" fill="transparent" stroke="${chosen?'#008d82':'transparent'}" rx="4" stroke-dasharray="4 3"/>${tails}${boot}${art.hardware(family,p?.t)}`:
+ ${connector?`<path class="fb-node-mark" d="M-28-28H${shellLength+4}V29H-28Z" fill="transparent" stroke="${chosen?'#008d82':'transparent'}" rx="4" stroke-dasharray="4 3"/>${tails}${boot}${art.hardware(family,p?.t,{rear:!!n.rear})}`:
  `<circle r="20" fill="#4fd1c5" fill-opacity="${chosen?.18:.07}"/><circle class="fb-node-mark" r="12" fill="#273d43" stroke="${chosen?'#008d82':'#738a90'}" stroke-width="2"/>`}${port}</g>${text}</g>`;
 }
 function scene(g,report){
@@ -277,7 +278,7 @@ function renderScene(g,report){
  const svg=$('wfFormSvg');if(!svg)return;
  if(!view.cam)fit(g,view.page==='design');
  camera(svg);
- svg.querySelector('#fb-scene').innerHTML=scene(g,report);
+ svg.querySelector('#fb-scene').innerHTML=scene(g,report);twDecorate(g);secApply(g);
 }
 function canvas(){
  return '<svg id="wfFormSvg" xmlns="http://www.w3.org/2000/svg" data-mode="'+view.mode+'" tabindex="0" role="group" aria-label="Physical harness canvas" font-family="system-ui,sans-serif">'+art.definitions()+'<rect id="fb-paper" fill="#f6f6f3"/><rect x="-1000000" y="-1000000" width="2000000" height="2000000" fill="url(#fb-grid)"/><g id="fb-scene"></g></svg>';
@@ -309,6 +310,7 @@ function materials(g,report){
   }
   if(n.boot)add('Boot',n.boot,'',1,'ea','Verify fit');
  }
+ for(const x of S.wfExtras||[])add('Accessory',x.name,'',Number(x.qty)||1,'ea','User added');
  for(const {s} of report.bundles){
   if(!s.sleeve)continue;
   const variant=positive(s.size)?num(s.size)+' mm ID':'ID TBD';
@@ -369,16 +371,16 @@ function conductorView(members){
 function branchInspector(seg){
  const {s,members,d,estimated}=seg;
  return '<div class="fb-panel-title">Branch '+h(s.id)+'</div>'+(s.needsMeasure&&!positive(s.length)?'<p class="ds-assume"><b>Needs measuring.</b> This branch was split'+(s.wasLength?' from a '+num(s.wasLength)+' in cable':'')+'. Enter its measured length.</p>':'')+(!view.advanced?conductorView(members):'')+input('Cable label','fbSegLabel',s.label)+
- '<div class="fb-unit">'+field('Measured length (in)','fbLength',s.length,'TBD')+field('Sleeve ID (mm)','fbSize',s.size,'TBD')+'</div>'+
- '<label>Covering<input id="fbSleeve" list="fbCoverings" value="'+h(s.sleeve)+'" placeholder="Unspecified"></label><datalist id="fbCoverings"><option value="DR-25"><option value="Braided PET"><option value="Split loom"></datalist>'+
- '<p class="muted">'+members.length+' wires · '+(d?(estimated?'Approx. ':'Modeled ')+num(d)+' mm bundle OD':'Bundle OD TBD')+'</p><div class="fb-actions">'+btn('segSave','Save branch','fb-primary')+btn('split','Insert breakout')+btn('resetCurve','Reset curve')+btn('delete','Remove')+'</div>'+
+ '<div class="fb-unit">'+field('Measured length (in)','fbLength',s.length,'TBD')+field('Sleeve ID (mm)','fbSize',s.size,'TBD')+field('Service loop (in)','fbLoop',s.loop,'None')+'</div>'+
+ '<label>Covering<input id="fbSleeve" list="fbCoverings" value="'+h(s.sleeve)+'" placeholder="Unspecified"></label><datalist id="fbCoverings">'+root.WF_LIB.searchMats('','protect').filter(m=>m.kind==='cover').map(m=>'<option value="'+h(m.name)+'">').join('')+'</datalist>'+
+ '<p class="muted">'+members.length+' wires · '+(d?(estimated?'Approx. ':'Modeled ')+num(d)+' mm bundle OD':'Bundle OD TBD')+'</p><div class="fb-actions">'+btn('segSave','Save branch','fb-primary')+btn('segExpand',(view.look==='wires'?!s.collapsed:s.expanded)?'Collapse to loom':'Show conductors')+btn('split','Insert breakout')+btn('resetCurve','Reset curve')+btn('delete','Remove')+'</div>'+
  '<div class="fb-members">'+members.map(w=>'<button type="button" data-fb="trace" data-wire="'+h(w.id)+'">'+h(wireName(w))+'</button>').join('')+'</div>'+(members.length?'<div class="ds-exits"><h4>Wires in this loom</h4>'+exitList(seg,graph())+'</div>':'');
 }
 function nodeInspector(n){
  const p=part(n.partId),t=p&&T[p.t],hardware=n.partId!=null;
  return '<div class="fb-panel-title">'+(hardware?'Component':'Breakout')+'</div>'+
  (hardware?'<p class="muted">'+h(t?.name||'Schematic component unavailable')+(t?.pn?' · '+h(t.pn):'')+'</p>':'')+
- input('Canvas label','fbLabel',n.label)+(hardware?input('Cable boot part / label','fbBoot',n.boot,'Unspecified'):'')+
+ input('Canvas label','fbLabel',n.label)+(hardware?input('Cable boot part / label','fbBoot',n.boot,'Unspecified'):'')+(hardware?'<label class="ds-check"><input type="checkbox" id="fbRear"'+(n.rear?' checked':'')+'> Show rear view (mirrors cavity order)</label>':'')+
  '<div class="fb-unit"><label>Preview depth<input id="fbElevation" type="number" step="1" value="'+h(n.elevation??'')+'" placeholder="0"></label>'+
  (hardware?'<label>Rotation (°)<input id="fbRotation" type="number" step="1" value="'+h(n.rotation??'')+'" placeholder="Auto"></label>':'')+'</div>'+
  '<div class="fb-actions">'+btn('nodeSave','Save component','fb-primary')+btn('delete','Remove')+'</div>'+(hardware?btn('pinSchedule','Pin configuration')+(p.wfFlying||p.t==='mxrace32'||p.t==='mxrace48'?btn('flyingPart','Show flying leads'):'')+pins(n):'');
@@ -927,11 +929,22 @@ function partChoices(q,cat){
  return r.slice(0,24);
 }
 function catChips(act,cur){return '<div class="ds-chips ds-cats" role="group" aria-label="Part categories">'+btn(act,'All',cur?'':'active').replace('<button','<button data-cat=""')+root.WF_LIB.CATS.map(c=>'<button type="button" class="ds-chip'+(cur===c[0]?' active':'')+'" data-fb="'+act+'" data-cat="'+c[0]+'">'+h(c[1])+'</button>').join('')+'</div>';}
+function matCard(m){
+ const act={wire:['useWire','Use on selected wire(s)'],cover:['useCover','Cover selected run'],boot:['useBoot','Add to selected connector'],count:['addExtra','Add to BOM']}[m.kind];
+ return '<div class="ds-part ds-mat"><span><b>'+h(m.name)+'</b><small>'+h(root.WF_LIB.catName(m.cat)+(m.custom?' · mine':''))+'</small><small>'+h(m.desc)+'</small><button type="button" data-fb="'+act[0]+'" data-mat="'+h(m.name)+'">'+act[1]+'</button></span></div>';
+}
+function resultsHtml(q,cat,dflt){
+ const parts=(q||cat)?partChoices(q,cat):[],mats=(q||cat)?root.WF_LIB.searchMats(q,cat):[];
+ if(!q&&!cat)return dflt();
+ return mats.map(matCard).join('')+parts.map(partBtn).join('')||'<p class="muted">No match.</p>';
+}
 function firstResults(){
+ if(view.firstQ||view.firstCat)return resultsHtml(view.firstQ,view.firstCat);
  return partChoices(view.firstQ,view.firstCat).map(t=>'<button type="button" class="ds-part" data-fb="startPlace" data-type="'+h(t.id)+'"><svg viewBox="-4 -35 122 70" aria-hidden="true">'+art.hardware(t.fam,t.id)+'</svg><span>'+h(t.name)+'<small>'+h(root.WF_LIB.catName(root.WF_LIB.catOf(t))+' · '+(t.sub||(t.pins.length+' cavities')))+'</small></span></button>').join('')||'<p class="muted">No match. Try another word, or define your own housing.</p>';
 }
 const partBtn=t=>'<button type="button" class="ds-part" data-fb="startPlace" data-type="'+h(t.id)+'"><svg viewBox="-4 -35 122 70" aria-hidden="true">'+art.hardware(t.fam,t.id)+'</svg><span>'+h(t.name)+'<small>'+h(root.WF_LIB.catName(root.WF_LIB.catOf(t))+' · '+(t.sub||(t.pins.length+' cavities')))+'</small></span></button>';
 const tile=(a,t,s)=>'<button type="button" class="ds-tile" data-fb="'+a+'"><b>'+h(t)+'</b><small>'+h(s)+'</small></button>';
+const matForm=()=>'<div class="ds-customform"><label>Material name<input id="umName" placeholder="e.g. Tefzel 22 AWG"></label><label>Group<select id="umCat"><option value="cable">Wiring and cable</option><option value="protect">Harness protection and coverings</option></select></label><label>Notes<input id="umDesc" placeholder="Spec, supplier, rating (as you know it)"></label><div class="fb-actions">'+btn('matMake','Save material')+btn('matForm','Cancel')+'</div></div>';
 function customForm(){
  return '<div class="ds-customform"><label>Name<input id="usrName" placeholder="e.g. Fuel pump plug"></label><label>Category<select id="usrCat">'+root.WF_LIB.CATS.map(c=>'<option value="'+c[0]+'">'+h(c[1])+'</option>').join('')+'</select></label><label>Housing part number (optional)<input id="usrPN" placeholder="e.g. DT04-2P"></label><label>Cavities: one per line, or commas. Add a function with =, like A=Pump power<textarea id="usrLabels" rows="4" placeholder="1=Signal&#10;2=Ground"></textarea></label><label class="ds-check"><input id="usrSave" type="checkbox" checked> Save to my library</label><div class="fb-actions">'+btn('firstMake','Create and place')+btn('firstCustom','Cancel')+'</div></div>';
 }
@@ -947,8 +960,8 @@ function firstCard(){
  return '<div class="ds-first"><h2>'+(view.home&&S.parts.length?'Home':'Start a harness')+'</h2>'+back+tiles+
   '<h3>Add a part</h3><p>Search or pick a category, then tap a result and tap the canvas to place it.</p>'+
   '<input id="dsFirstQ" type="search" placeholder="Search parts, connectors, sensors, relays" value="'+h(view.firstQ||'')+'" autocomplete="off">'+catChips('firstCat',view.firstCat)+
-  '<div class="ds-chips"><button type="button" class="ds-chip" data-fb="firstChip" data-q="RACE pigtail">RACE C1/C2 pigtails</button><button type="button" class="ds-chip" data-fb="firstChip" data-q="bulkhead">Bulkhead</button><button type="button" class="ds-chip" data-fb="firstChip" data-q="injector">Injector</button><button type="button" class="ds-chip" data-fb="firstChip" data-q="coil">Coil</button><button type="button" class="ds-chip" data-fb="firstCustom">My own housing</button></div>'+
-  (view.firstCustom?customForm():'')+'<div id="dsFirstRes" class="ds-firstres">'+firstResults()+'</div>'+myLibrary()+tpl+demos+'</div>';
+  '<div class="ds-chips"><button type="button" class="ds-chip" data-fb="firstChip" data-q="RACE pigtail">RACE C1/C2 pigtails</button><button type="button" class="ds-chip" data-fb="firstChip" data-q="bulkhead">Bulkhead</button><button type="button" class="ds-chip" data-fb="firstChip" data-q="injector">Injector</button><button type="button" class="ds-chip" data-fb="firstChip" data-q="coil">Coil</button><button type="button" class="ds-chip" data-fb="firstCustom">My own housing</button><button type="button" class="ds-chip" data-fb="matForm">Custom wire / material</button></div>'+
+  (view.firstCustom?customForm():'')+(view.matForm?matForm():'')+'<div id="dsFirstRes" class="ds-firstres">'+firstResults()+'</div>'+myLibrary()+tpl+demos+'</div>';
 }
 function loadTemplate(id){
  const tp=root.WF_LIB.TEMPLATES.find(x=>x.id===id);if(!tp)return;
@@ -1020,8 +1033,8 @@ function bundleLoom(g){
  return n;
 }
 function studioParts(){
- return '<aside class="ds-panel ds-palette"><div class="ds-panelhead"><h3>Place a part</h3>'+btn('dismiss','Close')+'</div>'+
- '<input id="dsPartQ" type="search" placeholder="Search all parts" value="'+h(view.partQ||'')+'" autocomplete="off">'+catChips('partCat',view.partCat)+'<div id="dsPartRes">'+(view.partQ||view.partCat?partChoices(view.partQ,view.partCat).map(partBtn).join('')||'<p class="muted">No match.</p>':palette.map(([id,label,tag])=>'<button class="ds-part" type="button" data-fb="startPlace" data-type="'+id+'"><svg viewBox="-4 -35 122 70" aria-hidden="true">'+art.hardware(T[id].fam,id)+'</svg><span>'+h(label)+'<small>'+h(tag)+'</small></span></button>').join(''))+'</div>'+
+ return '<aside class="ds-panel ds-palette'+(view.partCat==='cable'||view.partCat==='protect'?' ds-dock':'')+'"><div class="ds-panelhead"><h3>Place a part</h3>'+btn('dismiss','Close')+'</div>'+
+ '<input id="dsPartQ" type="search" placeholder="Search all parts" value="'+h(view.partQ||'')+'" autocomplete="off">'+catChips('partCat',view.partCat)+'<div id="dsPartRes">'+(view.partQ||view.partCat?resultsHtml(view.partQ,view.partCat):palette.map(([id,label,tag])=>'<button class="ds-part" type="button" data-fb="startPlace" data-type="'+id+'"><svg viewBox="-4 -35 122 70" aria-hidden="true">'+art.hardware(T[id].fam,id)+'</svg><span>'+h(label)+'<small>'+h(tag)+'</small></span></button>').join(''))+'</div>'+
  '<button type="button" data-fb="junction">+ Branch point</button></aside>';
 }
 function wiringSheet(g){
@@ -1152,7 +1165,7 @@ function wirePanel(g,n){
  const here=S.wires.filter(w=>w.a.p===p.id||w.b.p===p.id);
  const list=here.length&&!run?'<div class="ds-wirelist"><h4>Wires on this connector</h4>'+here.map(w=>'<button type="button" data-fb="selWire" data-wire="'+w.id+'"><b>'+h(w.wid||'#'+w.id)+'</b> '+h(w.sig||'')+'<small>'+h(endWho(w.a))+' → '+h(endWho(w.b))+'</small></button>').join('')+'</div>':'';
  return '<aside class="ds-panel ds-wirepanel"><div class="ds-panelhead"><h3>'+h(n.label||p.name)+'</h3>'+btn('dismiss','Close')+'</div>'+
-  '<p class="ds-sub">'+h(t.name)+'</p>'+idRow(n,p)+'<div class="fb-actions">'+btn('deleteComponent','Delete component')+((p.wfFlying||t.pigtail||p.wfLeadDrafts)?btn('pruneLeads','Remove all unused leads')+btn('toggleLoose',view.showLoose?'Hide loose leads':'Show loose leads'):'')+'</div>'+mateSel(p)+tabs+cavityGrid(p,face,run)+msg+list+
+  '<p class="ds-sub">'+h(t.name)+'</p>'+idRow(n,p)+'<div class="fb-actions">'+btn('partRear',n.rear?'Front view':'Rear view')+btn('deleteComponent','Delete component')+((p.wfFlying||t.pigtail||p.wfLeadDrafts)?btn('pruneLeads','Remove all unused leads')+btn('toggleLoose',view.showLoose?'Hide loose leads':'Show loose leads'):'')+'</div>'+mateSel(p)+tabs+cavityGrid(p,face,run)+msg+list+
   '<details class="ds-more"><summary>Component details</summary>'+nodeInspector(n)+'</details></aside>';
 }
 function pickPanel(g){
@@ -1355,6 +1368,75 @@ function loadLSBulkheadDemo(){
  UNDO.length=0;REDO.length=0;syncUndo();Object.assign(S,{parts,wires,looms:[{id:10,name:'Main bulkhead',cover:'DR-25',color:'#343b40'},{id:11,name:'Aux bulkhead',cover:'DR-25',color:'#343b40'},{id:12,name:'Vehicle side · E90 LS',cover:'DR-25',color:'#2f4650'},{id:13,name:'Engine bay power',cover:'DR-25',color:'#7a2b2b'},{id:14,name:'Engine bay ground',cover:'DR-25',color:'#262b2e'},...extraLooms],nid:next,zones:[],circuitBook:[],wfBranches:[],examples:false,pro:null,wfFormboard:g,wfVaultId:null,wfProjectName:name,wfDemoNotice:notice,tab:'formboard'});
  resetDesignSelection();view.demoFit=true;view.cam=null;view.look='loom';view.page='design';view.advanced=false;save();root.WFPro?.saveNamed({asNew:true,name});render();
 }
+/* ---------- Universal tap-to-tap wiring ---------- */
+const SUGGEST=[[/gnd|ground|0 ?v\b|return/i,'BLK',18,'ground'],[/can ?-?h(?:igh)?\b|canh/i,'YEL',22,'CAN high'],[/can ?-?l(?:ow)?\b|canl/i,'GRN',22,'CAN low'],
+ [/\+?5 ?v|vref|sensor supply/i,'ORG',22,'5 V supply'],[/\+?12 ?v|batt|\bpwr\b|power|\bb\+|supply|fused/i,'RED',18,'power'],
+ [/inj|coil|ign|solenoid|pump|heater|motor|output/i,'',18,'output'],[/./,'',22,'signal']];
+function suggestWire(w,p,q){
+ const text=[w.sig,plabel(p,w.a.i),plabel(q,w.b.i)].filter(Boolean).join(' ');
+ const hit=text?SUGGEST.find(r=>r[0].test(text)):null;
+ const hd=root.WFHD30Demo?.suggestedSpec(p.t,T[p.t].pins[w.a.i].p)||root.WFHD30Demo?.suggestedSpec(q.t,T[q.t].pins[w.b.i].p);
+ const spec=hd?{awg:hd.awg,color:hd.color}:hit?{awg:hit[2],color:hit[1]}:null;if(!spec)return;
+ if(!w.awg&&spec.awg)w.awg=spec.awg;if(!w.color&&spec.color)w.color=spec.color;
+ w.wfSuggested=true;w.auditStatus='unverified';w.auditNotes=(hd?root.WFHD30Demo.notice:'Suggested '+(hit?hit[3]+' ':'')+'color/AWG from the cavity function. Not verified; confirm for the real load and length.');
+}
+const twNodes=g=>g.nodes.filter(n=>n.partId!=null&&part(n.partId)&&!T[part(n.partId).t]?.node);
+function twAssign(g,nid){
+ const tw=view.tw=view.tw||{a:null,b:null,src:null,fa:'L',fb:'R'};
+ if(!twNodes(g).some(n=>n.id===nid))return;
+ if(tw.src&&tw.a&&nid!==tw.a){tw.b=nid;}else if(!tw.src||nid===tw.a){tw.a=nid;if(tw.b===nid)tw.b=null;tw.src=null;}
+ view.tw.msg=tw.src?'Now tap the destination cavity.':tw.a?'Tap a source cavity on '+(part(g.nodes.find(n=>n.id===tw.a).partId).name)+'.':'Tap a connector.';
+ render();
+}
+function twCard(g,side){
+ const tw=view.tw||{},nid=tw[side],n=g.nodes.find(x=>x.id===nid),p=n&&part(n.partId);
+ const title=side==='a'?'Source':'Destination';
+ if(!p)return '<section class="ds-tw-card"><h4>'+title+'</h4><p class="muted">Tap a connector on the canvas.</p></section>';
+ const t=T[p.t],face=t.bulk?(side==='a'?tw.fa:tw.fb)||'L':'';
+ const aOcc=tw.src&&tw.src.nid===nid;
+ return '<section class="ds-tw-card"><h4>'+title+' · '+h(n.label||p.name)+'</h4>'+(t.bulk?'<div class="ds-chips">'+['L','R'].map(x=>'<button type="button" class="ds-chip'+(face===x?' active':'')+'" data-fb="twFace" data-side="'+side+'" data-face="'+x+'">'+h(faceLabel(p,x))+'</button>').join('')+'</div>':'')+
+  (t.pins.length>12?'<input type="search" data-tw-query="'+side+'" placeholder="Find a cavity" value="'+h(tw['q'+side]||'')+'">':'')+
+  '<div class="ds-cavs ds-tw-cavs">'+t.pins.map((pin,i)=>{
+   const txt=(pin.p+' '+(plabel(p,i)||'')).toLowerCase(),qq=String(tw['q'+side]||'').toLowerCase();if(qq&&!txt.includes(qq))return '';
+   const used=cavOcc(p,i,face).length>0,sel=aOcc&&tw.src.i===i&&(tw.src.s||'')===face;
+   const ok=side==='b'&&tw.src&&!used&&nid!==tw.a;
+   return '<button type="button" class="ds-cav'+(used?' used':'')+(sel?' sel':'')+(ok?' ok':'')+'" data-fb="twCav" data-side="'+side+'" data-i="'+i+'" data-s="'+face+'" aria-pressed="'+sel+'" '+(used?'disabled ':'')+'aria-label="Cavity '+h(pin.p)+' '+h(plabel(p,i)||'')+(used?' used':'')+'"><b>'+h(pin.p)+'</b><span>'+h(plabel(p,i)||'—')+'</span><small>'+(used?'In use':sel?'Source':'Open')+'</small></button>';
+  }).join('')+'</div></section>';
+}
+function tapWirePanel(g){
+ const tw=view.tw||{};
+ return '<aside class="ds-panel ds-quick ds-tw"><div class="ds-panelhead"><h3>Tap wire</h3>'+btn('tapWire','Close')+'</div><p role="status" id="dsTwMsg">'+h(tw.msg||'Tap a connector, tap a source cavity, tap a second connector, tap a destination cavity.')+'</p><div class="ds-quick-columns">'+twCard(g,'a')+twCard(g,'b')+'</div><div class="fb-actions">'+btn('twCancel','Clear source')+btn('twSwap','Swap')+btn('twEdit','Edit last wire')+btn('quickWire','Use Quick wire list')+'</div></aside>';
+}
+function twDecorate(g){
+ const scene=document.querySelector('#fb-scene');if(!scene||!view.tap||view.page!=='design')return;const tw=view.tw||{};
+ const at=id=>g.nodes.find(n=>n.id===id);const A=at(tw.a),B=at(tw.b);
+ let s='';
+ for(const [n,c] of [[A,'#4cc2ff'],[B,'#6fe39a']])if(n)s+='<circle cx="'+n.x+'" cy="'+n.y+'" r="64" fill="none" stroke="'+c+'" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"/>';
+ if(A&&B&&tw.src)s+='<line x1="'+A.x+'" y1="'+A.y+'" x2="'+B.x+'" y2="'+B.y+'" stroke="#4cc2ff" stroke-width="3" stroke-dasharray="9 6" pointer-events="none" data-tw-preview="1"/>';
+ scene.insertAdjacentHTML('beforeend','<g class="ds-tw-deco">'+s+'</g>');
+}
+/* ---------- Sections: user-named groups of connectors/branch points (any project) ---------- */
+const secList=()=>S.wfSections=S.wfSections||[];
+const secNodes=(g,s)=>new Set(s.nodes.filter(id=>g.nodes.some(n=>n.id===id)));
+function secPanel(g){
+ const rows=secList().map(s=>{const c=secNodes(g,s).size,on=view.secFocus===s.id;
+  return '<div class="ds-sec'+(on?' on':'')+'"><input class="ds-secname" data-sec-name="'+s.id+'" value="'+h(s.name)+'" aria-label="Section name"><small>'+c+' item'+(c===1?'':'s')+'</small><div class="ds-secbtns">'+
+  '<button type="button" data-fb="secZoom" data-id="'+s.id+'">Zoom</button><button type="button" data-fb="secFocus" data-id="'+s.id+'" aria-pressed="'+(on&&!view.secHide)+'">Focus</button><button type="button" data-fb="secHide" data-id="'+s.id+'" aria-pressed="'+(on&&!!view.secHide)+'">Isolate</button>'+
+  '<button type="button" data-fb="secAssign" data-id="'+s.id+'" aria-pressed="'+(view.secAssign===s.id)+'">'+(view.secAssign===s.id?'Done adding':'Add / remove items')+'</button><button type="button" data-fb="secDel" data-id="'+s.id+'">Delete</button></div></div>';}).join('');
+ return '<aside class="ds-panel ds-secpanel"><div class="ds-panelhead"><h3>Sections</h3>'+btn('sections','Close')+'</div><p role="status">'+h(view.secAssign?'Tap connectors or branch points on the canvas to add or remove them.':'Group parts into your own sections, then zoom, focus or isolate them.')+'</p>'+
+  '<div class="ds-secnew"><input id="dsSecNew" placeholder="New section name" autocomplete="off">'+btn('secNew','Create')+'</div>'+(rows||'<p class="muted">No sections yet.</p>')+'<div class="fb-actions">'+btn('secAll','Show all')+'</div></aside>';
+}
+function secApply(g){
+ const svg=document.querySelector('#fb-scene');if(!svg||view.page!=='design')return;
+ const s=secList().find(x=>x.id===view.secFocus);if(!s)return;
+ const ids=secNodes(g,s),parts=new Set(g.nodes.filter(n=>ids.has(n.id)&&n.partId!=null).map(n=>n.partId));
+ const hide=el=>{if(view.secHide)el.style.display='none';else el.style.opacity='.14';};
+ svg.querySelectorAll('[data-node]').forEach(el=>{if(!ids.has(el.dataset.node))hide(el);});
+ const segOk=new Set(g.segments.filter(x=>ids.has(x.a)&&ids.has(x.b)).map(x=>x.id));
+ svg.querySelectorAll('[data-seg]').forEach(el=>{if(!segOk.has(el.dataset.seg))hide(el);});
+ const wOk=new Set(S.wires.filter(w=>parts.has(w.a.p)&&parts.has(w.b.p)).map(w=>String(w.id)));
+ svg.querySelectorAll('[data-wire],[data-wire-hit],[data-lead-wire]').forEach(el=>{const id=el.dataset.wire||el.dataset.wireHit||el.dataset.leadWire;if(id!=null&&!wOk.has(String(id)))hide(el);});
+}
 function quickWirePanel(g){
  const ps=g.nodes.filter(n=>n.partId!=null&&part(n.partId)&&!T[part(n.partId).t]?.node);
  const src=ps.find(n=>n.id===view.quickSource)||ps[0],dst=ps.find(n=>n.id===view.quickDest&&n!==src)||ps.find(n=>n!==src);
@@ -1364,7 +1446,7 @@ function quickWirePanel(g){
  return '<aside class="ds-panel ds-quick"><div class="ds-panelhead"><h3>Quick wire · tap to tap</h3>'+btn('quickWire','Close')+'</div><p role="status">'+h(view.quickMessage||(view.quickStart?'Tap destination cavity':'Tap source cavity, then destination cavity'))+'</p><div class="ds-quick-columns">'+col(src,'Source')+col(dst,'Destination')+'</div><div class="fb-actions">'+btn('quickCancel','Cancel source')+btn('quickEdit','Edit last wire')+'</div></aside>';
 }
 function resetDesignSelection(){
- Object.assign(view,{home:false,chosen:null,origin:null,trace:null,wsel:null,wdraft:null,pick:null,cav:null,run:null,landing:null,placing:null,panel:null,drag:null,mode:'select',multi:[],multiMode:false,quick:false,quickStart:null,quickMessage:'',quickSource:null,quickDest:null,quickLast:null});
+ Object.assign(view,{secPanel:false,secAssign:null,tap:false,tw:null,home:false,chosen:null,origin:null,trace:null,wsel:null,wdraft:null,pick:null,cav:null,run:null,landing:null,placing:null,panel:null,drag:null,mode:'select',multi:[],multiMode:false,quick:false,quickStart:null,quickMessage:'',quickSource:null,quickDest:null,quickLast:null});
 }
 function deleteDesignSelection(){
  const g=graph(),n=g.nodes.find(n=>n.id===view.chosen?.id),seg=g.segments.find(s=>s.id===view.chosen?.id);
@@ -1401,12 +1483,12 @@ function studioRender(el,g,report){
  const name=h(S.wfProjectName||S.projectName||'E90 LS');
  const toolbar='<div class="ds-modes" aria-label="Workspace views">'+btn('design','Design',page==='design'?'active':'')+btn('studioWiring','Wiring',page==='studioWiring'?'active':'')+btn('orbit','3D',page==='orbit'?'active':'')+btn('studioBom','BOM',page==='studioBom'?'active':'')+btn('studioCuts','Cut list',page==='studioCuts'?'active':'')+btn('studioShop','Export',page==='studioShop'?'active':'')+'</div>';
  const caption=view.run?'Tap the destination connector':view.placing?'Tap the canvas to place '+palette.find(p=>p[0]===view.placing)?.[1]:view.mode==='junction'?'Tap the split location':view.mode==='connect'?'Drag between connector ports':'';
- const tools='<div class="ds-rail">'+studioTool('parts','Parts',view.panel==='parts')+studioTool('select','Select',view.mode==='select')+studioTool('connect','Route',view.mode==='connect')+studioTool('pan','Pan',view.mode==='pan')+studioTool('flying','Wires')+btn('quickWire','Quick wire',view.quick?'active':'')+'</div>';
+ const tools='<div class="ds-rail">'+studioTool('parts','Parts',view.panel==='parts')+studioTool('select','Select',view.mode==='select')+studioTool('connect','Route',view.mode==='connect')+studioTool('pan','Pan',view.mode==='pan')+studioTool('flying','Wires')+btn('tapWire','Tap wire',view.tap?'active':'')+btn('quickWire','Quick wire',view.quick?'active':'')+'</div>';
  const wsel=view.wsel&&S.wires.find(w=>w.id===view.wsel);
- const inspector=view.quick&&page==='design'?quickWirePanel(g):view.multiMode&&page==='design'?'<aside class="ds-panel ds-wirepanel"><h3>Select wires</h3>'+btn('deleteSelected','Delete selected wires')+'<div class="ds-wirelist">'+S.wires.map(w=>'<button type="button" data-fb="multiWire" data-wire="'+w.id+'" aria-pressed="'+!!view.multi?.includes(w.id)+'">'+(view.multi?.includes(w.id)?'✓ ':'')+h(wireName(w))+'<small>'+h(endWho(w.a))+' → '+h(endWho(w.b))+'</small></button>').join('')+'</div></aside>':wsel&&page==='design'?wireEditor(g,wsel):view.pick&&page==='design'?pickPanel(g):view.landing?landingPanel(g):page==='design'&&n?.partId!=null&&part(n.partId)&&!T[part(n.partId).t]?.node?wirePanel(g,n):page==='design'&&selected?'<aside class="ds-panel ds-inspector"><div class="ds-panelhead"><h3>'+h(n?captionForNode(n):seg.s.label||'Cable run')+'</h3>'+btn('dismiss','Close')+'</div>'+(n?.partId&&['mxrace32','mxrace48'].includes(part(n.partId)?.t)?btn('landStart','Land a wire','fb-primary'):'')+(n?nodeInspector(n):branchInspector(seg))+'</aside>':'';
+ const inspector=view.secPanel&&page==='design'?secPanel(g):view.tap&&page==='design'?tapWirePanel(g):view.quick&&page==='design'?quickWirePanel(g):view.multiMode&&page==='design'?'<aside class="ds-panel ds-wirepanel"><h3>Select wires</h3>'+btn('deleteSelected','Delete selected wires')+'<div class="ds-wirelist">'+S.wires.map(w=>'<button type="button" data-fb="multiWire" data-wire="'+w.id+'" aria-pressed="'+!!view.multi?.includes(w.id)+'">'+(view.multi?.includes(w.id)?'✓ ':'')+h(wireName(w))+'<small>'+h(endWho(w.a))+' → '+h(endWho(w.b))+'</small></button>').join('')+'</div></aside>':wsel&&page==='design'?wireEditor(g,wsel):view.pick&&page==='design'?pickPanel(g):view.landing?landingPanel(g):page==='design'&&n?.partId!=null&&part(n.partId)&&!T[part(n.partId).t]?.node?wirePanel(g,n):page==='design'&&selected?'<aside class="ds-panel ds-inspector"><div class="ds-panelhead"><h3>'+h(n?captionForNode(n):seg.s.label||'Cable run')+'</h3>'+btn('dismiss','Close')+'</div>'+(n?.partId&&['mxrace32','mxrace48'].includes(part(n.partId)?.t)?btn('landStart','Land a wire','fb-primary'):'')+(n?nodeInspector(n):branchInspector(seg))+'</aside>':'';
  const preview=(empty||view.home)&&page==='design'&&!view.placing&&view.mode==='select'?'<div class="ds-start ds-start-first">'+firstCard()+'</div>':'';
  const controls='<div class="ds-look" role="group" aria-label="Harness view">'+btn('lookLoom','Loom',view.look!=='wires'?'active':'')+btn('lookWires','Individual wires',view.look==='wires'?'active':'')+'</div><div class="ds-zoom">'+btn('zoomOut','−')+btn('fit','Fit')+btn('zoomIn','+')+'</div>';
- el.innerHTML='<div class="ds-shell fb-workspace"><div class="ds-head"><strong>Harness Bench</strong>'+btn('home','Home')+'<span class="ds-project">'+name+'</span><div><select id="dsDemoSelect" aria-label="Load demo harness"><option value="">Demo harnesses</option><option value="hd30">MaxxECU / HD30</option><option value="ls">E90 LS / dual HD30</option></select>'+btn('studioShop','Export for manufacturer','fb-primary')+(page==='design'?'<details class="ds-demomenu"><summary>Design actions</summary><div>'+btn('loadHD30Demo','Load Demo Harness → MaxxECU Race / HD30')+btn('loadLSBulkheadDemo','Load E90 LS / dual HD30')+btn('importWireCSV','Import CSV')+btn('multiMode',view.multiMode?'Exit multi-select':'Multi-select')+btn('deleteSelected','Delete selected'+(view.multi?.length?' ('+view.multi.length+')':''))+btn('designUndo','Undo')+btn('designRedo','Redo')+btn('clearDesign','Clear Design')+'</div></details>':'')+btn('advanced','Project tools')+'<button type="button" data-tab="project">Overview</button></div></div>'+
+ el.innerHTML='<div class="ds-shell fb-workspace"><div class="ds-head"><strong>Loomwright</strong>'+btn('home','Home')+btn('sections','Sections',view.secPanel?'active':'')+'<span class="ds-project">'+name+'</span><div><select id="dsDemoSelect" aria-label="Load demo harness"><option value="">Demo harnesses</option><option value="hd30">MaxxECU / HD30</option><option value="ls">E90 LS / dual HD30</option></select>'+btn('studioShop','Export for manufacturer','fb-primary')+(page==='design'?'<details class="ds-demomenu"><summary>Design actions</summary><div>'+btn('loadHD30Demo','Load Demo Harness → MaxxECU Race / HD30')+btn('loadLSBulkheadDemo','Load E90 LS / dual HD30')+btn('importWireCSV','Import CSV')+btn('multiMode',view.multiMode?'Exit multi-select':'Multi-select')+btn('deleteSelected','Delete selected'+(view.multi?.length?' ('+view.multi.length+')':''))+btn('designUndo','Undo')+btn('designRedo','Redo')+btn('clearDesign','Clear Design')+'</div></details>':'')+btn('advanced','Project tools')+'<button type="button" data-tab="project">Overview</button></div></div>'+
  '<div class="ds-desk">'+toolbar+(S.wires.some(w=>w.auditNotes?.includes('UNVERIFIED EXAMPLE'))?'<p role="note" class="ds-demo-warning">UNVERIFIED EXAMPLE — NOT FOR FABRICATION</p>':'')+(page==='design'&&!empty?stepsBar(g,report):'')+(page==='studioShop'?shopPanel(g,report):stage?canvas()+preview+(page==='design'?tools:'')+(caption?'<div class="ds-prompt">'+h(caption)+' '+btn('dismiss','Cancel')+'</div>':'')+
  (view.panel==='parts'&&page==='design'?studioParts():inspector)+controls:page==='studioWiring'?wiringSheet(g):'<div class="ds-report"><div class="ds-panelhead"><h3>'+(page==='studioBom'?'Bill of materials':'Wire cut list')+'</h3>'+btn(page==='studioBom'?'bom':'cut','Cut list CSV')+(page==='studioBom'?'':btn('schedule','Wire schedule CSV'))+'</div>'+studioReport(page,report,g)+'</div>')+
  '</div><div class="ds-foot"><b>Formboard</b><span>'+g.nodes.filter(n=>n.partId!=null).length+' parts &nbsp;·&nbsp; '+g.segments.length+' cable runs</span><span>'+ (page==='orbit'?'Drag to orbit':'Dimensions in inches')+'</span></div></div>';
@@ -1504,6 +1586,8 @@ function bindCanvas(g,report){
   const bend=e.target.closest('[data-bend]')?.dataset.bend;
   const xyStart={clientX:e.clientX,clientY:e.clientY,pointerId:e.pointerId};
   const tip=e.target.closest('[data-lead-tip]');
+  if(view.secAssign&&view.page==='design'&&node&&!tip){e.preventDefault();const s=secList().find(x=>x.id===view.secAssign);if(s){s.nodes=s.nodes.includes(node)?s.nodes.filter(x=>x!==node):[...s.nodes,node];save();render();}return;}
+  if(view.tap&&view.page==='design'&&node&&!tip){e.preventDefault();twAssign(g,node);return;}
   if(!view.advanced&&view.page==='design'&&view.landing&&!view.landing.dst&&node){
    const dst=part(g.nodes.find(n=>n.id===node)?.partId);
    if(dst&&T[dst.t].bulk){view.landing.dst=node;render();}return;
@@ -1623,12 +1707,12 @@ function bindCanvas(g,report){
 function saveBranch(s){
  const length=numeric('fbLength'),size=numeric('fbSize');
  if((val('fbLength')&&length===null)||(val('fbSize')&&size===null))return toast('Enter positive dimensions or leave the fields blank.');
- mutate(()=>{if(s.wfDemoMm&&length!==s.length)delete s.wfDemoMm;Object.assign(s,{length,size,label:val('fbSegLabel').trim(),sleeve:val('fbSleeve').trim()});});
+ mutate(()=>{if(s.wfDemoMm&&length!==s.length)delete s.wfDemoMm;Object.assign(s,{length,size,label:val('fbSegLabel').trim(),sleeve:val('fbSleeve').trim(),loop:val('fbLoop')!==''&&Number(val('fbLoop'))>0?Number(val('fbLoop')):undefined});});
 }
 function saveNode(n){
  const z=val('fbElevation'),rotation=val('fbRotation');
  if([z,rotation].some(v=>v&&!Number.isFinite(Number(v))))return toast('Enter valid preview values.');
- mutate(()=>Object.assign(n,{label:val('fbLabel').trim(),boot:val('fbBoot').trim(),elevation:z===''?null:Number(z),rotation:rotation===''?null:Number(rotation)}));
+ mutate(()=>Object.assign(n,{label:val('fbLabel').trim(),boot:val('fbBoot').trim(),rear:!!$('fbRear')?.checked,elevation:z===''?null:Number(z),rotation:rotation===''?null:Number(rotation)}));
 }
 function splitAt(g,s,pt){
  const a=g.nodes.find(n=>n.id===s.a),b=g.nodes.find(n=>n.id===s.b);if(!a||!b)return;
@@ -1723,7 +1807,7 @@ function printableSvg(g,report){
 function printPack(g,report){
  const w=window.open('','_blank');
  if(!w)return toast('Allow pop-ups to print the build pack.');
- const project=h(S.wfProjectName||S.projectName||'WireForge harness');
+ const project=h(S.wfProjectName||S.projectName||'Loomwright harness');
  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+project+' · Fabrication</title><style>body{font:13px system-ui;color:#19313c;margin:24px}h1{margin-bottom:4px}svg{display:block;width:100%;height:auto;max-height:65vh;print-color-adjust:exact;-webkit-print-color-adjust:exact}table{width:100%;border-collapse:collapse}td,th{padding:5px;border:1px solid #b2c2c8;text-align:left}tr{break-inside:avoid}small{display:block}caption{text-align:left}</style></head><body><h1>'+project+'</h1><p>Fabrication worksheet · Reference layout. Use the entered dimensions and verify hardware and pin orientation before assembly.</p>'+printableSvg(g,report)+output(g,report,true)+'</body></html>');
  w.document.close();
  w.focus();
@@ -1731,7 +1815,9 @@ function printPack(g,report){
 }
 
 document.addEventListener('input',e=>{if(e.target.dataset.quickQuery){const side=e.target.dataset.quickQuery,q=e.target.value.toLowerCase();view['quickQuery'+side]=q;for(const b of e.target.parentElement.querySelectorAll('[data-search]'))b.hidden=!b.dataset.search.includes(q);return;}if(e.target.id==='dsCavQ'&&view.cavCtx){view.cavQ=e.target.value;const c=view.cavCtx,tmp=document.createElement('div');tmp.innerHTML=cavityGrid(c.p,c.face,c.run);const g=tmp.querySelector('#dsCavs');if(g&&$('dsCavs'))$('dsCavs').replaceWith(g);}
- if(e.target.id==='dsPartQ'){view.partQ=e.target.value;const r=$('dsPartRes');if(r)r.innerHTML=view.partQ||view.partCat?partChoices(view.partQ,view.partCat).map(partBtn).join('')||'<p class="muted">No match.</p>':palette.map(([id,label,tag])=>'<button class="ds-part" type="button" data-fb="startPlace" data-type="'+id+'"><svg viewBox="-4 -35 122 70" aria-hidden="true">'+art.hardware(T[id].fam,id)+'</svg><span>'+h(label)+'<small>'+h(tag)+'</small></span></button>').join('');}
+ if(e.target.dataset?.secName){const s=secList().find(x=>x.id===e.target.dataset.secName);if(s){s.name=e.target.value;save();}return;}
+ if(e.target.dataset?.twQuery){view.tw['q'+e.target.dataset.twQuery]=e.target.value;const pos=e.target.selectionStart;render();const i=document.querySelector('[data-tw-query="'+e.target.dataset.twQuery+'"]');if(i){i.focus();i.setSelectionRange(pos,pos);}return;}
+ if(e.target.id==='dsPartQ'){view.partQ=e.target.value;const r=$('dsPartRes');if(r)r.innerHTML=view.partQ||view.partCat?resultsHtml(view.partQ,view.partCat):palette.map(([id,label,tag])=>'<button class="ds-part" type="button" data-fb="startPlace" data-type="'+id+'"><svg viewBox="-4 -35 122 70" aria-hidden="true">'+art.hardware(T[id].fam,id)+'</svg><span>'+h(label)+'<small>'+h(tag)+'</small></span></button>').join('');}
  if(e.target.id==='dsFirstQ'){view.firstQ=e.target.value;const r=$('dsFirstRes');if(r)r.innerHTML=firstResults();}});
 document.addEventListener('click',e=>{
  const wirepart=e.target.closest('#t-formboard [data-wirepart]');
@@ -1743,7 +1829,37 @@ document.addEventListener('click',e=>{
  const button=e.target.closest('#t-formboard [data-fb]');
  if(!button)return;
  const action=button.dataset.fb;
- if(action==='quickWire'){view.quick=!view.quick;view.quickStart=null;view.quickMessage='';view.wsel=null;view.pick=null;view.panel=null;view.run=null;view.multiMode=false;render();return;}
+ if(action==='quickWire'){view.tap=false;view.quick=!view.quick;view.quickStart=null;view.quickMessage='';view.wsel=null;view.pick=null;view.panel=null;view.run=null;view.multiMode=false;render();return;}
+ if(action==='useWire'||action==='useCover'||action==='useBoot'||action==='addExtra'){
+  const name=button.dataset.mat,g=graph();
+  if(action==='addExtra'){S.wfExtras=S.wfExtras||[];const x=S.wfExtras.find(e=>e.name===name);if(x)x.qty++;else S.wfExtras.push({name,qty:1});save();toast(name+' added to the BOM.');return;}
+  if(action==='useWire'){const ids=(view.multi&&view.multi.length?view.multi:[view.wsel]).filter(Boolean);if(!ids.length)return toast('Select a wire first (tap a wire, or use Select wires).');mutate(()=>{for(const w of S.wires)if(ids.includes(w.id))w.wfWirePart=name;});toast(name+' set on '+ids.length+' wire'+(ids.length>1?'s':'')+'.');render();return;}
+  if(action==='useCover'){const s=g.segments.find(x=>x.id===view.chosen?.id);if(!s)return toast('Select a cable run first.');mutate(g2=>{const t=g2.segments.find(x=>x.id===s.id);if(t)t.sleeve=name;});toast(name+' set on the run.');render();return;}
+  if(action==='useBoot'){const n=g.nodes.find(x=>x.id===view.chosen?.id&&x.partId!=null);if(!n)return toast('Select a connector first.');mutate(g2=>{const t=g2.nodes.find(x=>x.id===n.id);if(t)t.boot=name;});toast(name+' added to the connector.');render();return;}
+ }
+ if(action==='sections'){view.secPanel=!view.secPanel;view.secAssign=null;if(view.secPanel){view.tap=false;view.quick=false;view.multiMode=false;view.panel=null;view.placing=null;}render();return;}
+ if(action==='secNew'){const nm=($('dsSecNew')?.value||'').trim();if(!nm)return toast('Type a section name.');const id='sec'+Date.now().toString(36);secList().push({id,name:nm,nodes:[]});view.secAssign=id;save();render();return;}
+ if(action==='secAssign'){view.secAssign=view.secAssign===button.dataset.id?null:button.dataset.id;render();return;}
+ if(action==='secDel'){S.wfSections=secList().filter(s=>s.id!==button.dataset.id);if(view.secFocus===button.dataset.id)view.secFocus=null;if(view.secAssign===button.dataset.id)view.secAssign=null;save();render();return;}
+ if(action==='secFocus'||action==='secHide'){const id=button.dataset.id,hide=action==='secHide';if(view.secFocus===id&&!!view.secHide===hide)view.secFocus=null;else{view.secFocus=id;view.secHide=hide;}render();return;}
+ if(action==='secAll'){view.secFocus=null;view.secHide=false;fit(graph(),true);render();return;}
+ if(action==='secZoom'){const g=graph(),s=secList().find(x=>x.id===button.dataset.id),ids=s&&secNodes(g,s);if(!ids||!ids.size)return toast('Add items to this section first.');fit({...g,nodes:g.nodes.filter(n=>ids.has(n.id)),segments:g.segments.filter(x=>ids.has(x.a)&&ids.has(x.b))},true);render();return;}
+ if(action==='partRear'){const id=view.chosen?.id;mutate(g2=>{const x=g2.nodes.find(q=>q.id===id);if(x)x.rear=!x.rear;});render();return;}
+ if(action==='segExpand'){const id=view.chosen?.id;mutate(g2=>{const s=g2.segments.find(x=>x.id===id);if(!s)return;if(view.look==='wires')s.collapsed=!s.collapsed;else s.expanded=!s.expanded;});render();return;}
+ if(action==='tapWire'){view.secPanel=false;view.secAssign=null;view.tap=!view.tap;if(view.tap){view.quick=false;view.multiMode=false;view.wsel=null;view.pick=null;view.panel=null;view.run=null;view.placing=null;view.mode='select';view.tw=view.tw||{a:null,b:null,src:null,fa:'L',fb:'R'};}render();return;}
+ if(action==='twFace'){view.tw['f'+button.dataset.side]=button.dataset.face;if(view.tw.src&&view.tw.src.nid===view.tw[button.dataset.side])view.tw.src=null;render();return;}
+ if(action==='twCancel'){view.tw.src=null;view.tw.msg='Source cleared.';render();return;}
+ if(action==='twSwap'){const t=view.tw;[t.a,t.b]=[t.b,t.a];[t.fa,t.fb]=[t.fb,t.fa];t.src=null;render();return;}
+ if(action==='twEdit'){if(!S.wires.some(w=>w.id===view.quickLast))return toast('Create a wire first.');view.tap=false;view.wsel=view.quickLast;view.wdraft=null;render();return;}
+ if(action==='twCav'){
+  const tw=view.tw,side=button.dataset.side,i=Number(button.dataset.i),s=button.dataset.s||'',g=graph();
+  const scrolls=[...document.querySelectorAll('.ds-tw-cavs')].map(x=>x.scrollTop);const repaint=()=>{render();document.querySelectorAll('.ds-tw-cavs').forEach((x,k)=>x.scrollTop=scrolls[k]||0);};
+  if(side==='a'){tw.src={nid:tw.a,i,s};tw.msg=tw.b?'Source selected. Tap the destination cavity.':'Source selected. Tap a second connector.';repaint();return;}
+  if(!tw.src){tw.msg='Tap a source cavity first.';repaint();return;}
+  commit();const w=makeWire(g,tw.src,{nid:tw.b,i,s});
+  if(w){const p=part(w.a.p),q=part(w.b.p);if(!w.sig)w.sig=plabel(p,w.a.i)||plabel(q,w.b.i);suggestWire(w,p,q);view.quickLast=w.id;tw.src=null;tw.msg=w.wid+' created ('+(w.awg?w.awg+' AWG':'AWG TBD')+(w.color?' '+w.color:'')+'). Tap the next source cavity.';save();}
+  repaint();return;
+ }
  if(action==='quickCancel'){view.quickStart=null;view.quickMessage='';render();return;}
  if(action==='quickEdit'){if(!S.wires.some(w=>w.id===view.quickLast))return toast('Create a wire first.');view.quick=false;view.wsel=view.quickLast;view.wdraft=null;render();return;}
  if(action==='quickPin'){
@@ -1787,6 +1903,8 @@ document.addEventListener('click',e=>{
   if($('usrSave')?.checked!==false){const L=root.WF_LIB.loadPersonal();L.push(u);if(!root.WF_LIB.savePersonal(L))toast('Could not save to your library in this browser.');}
   save();view.placing=u.id;view.home=false;view.firstCustom=false;render();return;
  }
+ if(action==='matForm'){view.matForm=!view.matForm;render();return;}
+ if(action==='matMake'){const m=root.WF_LIB.makeMat({name:$('umName')?.value,desc:$('umDesc')?.value,cat:$('umCat')?.value});if(m.error)return toast(m.error);const a=root.WF_LIB.loadMats();a.push(m.mat);root.WF_LIB.saveMats(a);view.matForm=false;view.firstCat=m.mat.cat;view.firstQ='';render();return;}
  if(action==='libDel'){const id=button.dataset.id;root.WF_LIB.savePersonal(root.WF_LIB.loadPersonal().filter(x=>x.id!==id));if(T[id]&&T[id].personal)delete T[id];render();return;}
  if(action==='firstCat'){view.firstCat=button.dataset.cat||'';render();return;}
  if(action==='partCat'){view.partCat=button.dataset.cat||'';render();return;}
