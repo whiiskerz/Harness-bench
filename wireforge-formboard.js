@@ -60,7 +60,7 @@ function analyze(g,wires,parts){
  const a=map.get(key(w.a?.p)),b=map.get(key(w.b?.p)),route=path(g,a,b);
  if(route)for(const s of route)bySeg.get(s.id)?.push(w);
  const measured=route!==null&&route.length>0&&route.every(s=>positive(s.length));
- const run=measured?route.reduce((v,s)=>v+Number(s.length),0):null;
+ const run=measured?route.reduce((v,s)=>v+Number(s.length)+(Number(s.loop)>0?Number(s.loop):0),0):null;
  const allowance=nonnegative(g.allowance)&&nonnegative(g.slack)?2*Number(g.allowance)+Number(g.slack):null;
  const cut=run!==null&&allowance!==null?run+allowance:null;
  rows.push({w,route,run,cut,status:route===null?'Unrouted':!route.length?'Local lead – measure separately':cut===null?'Measure branch / allowance':'Measured route'});
@@ -158,7 +158,7 @@ function wiresMarkup(bundle,c,active){
 }
 function branchMarkup(bundle,c,active,orbit){
  const {s,members}=bundle;
- if(view.look==='wires'&&!orbit&&members.length&&!view.advanced)return wiresMarkup(bundle,c,active);
+ if((view.look==='wires'?!s.collapsed:!!s.expanded)&&!orbit&&members.length&&!view.advanced)return wiresMarkup(bundle,c,active);
  const selected=view.chosen?.id===s.id;
  const traced=active.has(s.id);
  const width=Math.min(20,6+Math.sqrt(members.length)*1.65);
@@ -174,6 +174,7 @@ function branchMarkup(bundle,c,active,orbit){
  const band=s.label||s.sleeve||'';
  const bandText=band.length>44?band.slice(0,43)+'…':band;const widthLabel=Math.max(26,Math.min(300,bandText.length*5.6+14));
  const labels=studioLabel?`<g transform="translate(${xy(mid)}) rotate(${textAngle})">${band?`<rect x="${-widthLabel/2}" y="-7" width="${widthLabel}" height="14" rx="2" fill="#f4d452"/><text text-anchor="middle" y="3.5" fill="#17191a" font-size="10" font-weight="800">${h(bandText)}</text>`:''}${positive(s.length)?`<text text-anchor="middle" y="24" fill="#333" font-size="10">${h(dim)}</text>`:''}</g>`:view.details&&!orbit?`<g transform="translate(${xy(mid)}) rotate(${textAngle})"><rect x="-23" y="-29" width="46" height="15" rx="3" fill="#f9fbfa" stroke="${selected?'#008d82':'#a6b8bd'}"/><text y="-18.5" fill="#253a43" text-anchor="middle" font-size="9" font-weight="700">${h(dim)}</text><text y="22" stroke="#edf2f3" stroke-width="3" paint-order="stroke" text-anchor="middle" fill="#354c55" font-size="10" font-weight="700">${h(belt+(sleeve?' · '+sleeve+(positive(s.size)?' '+num(s.size)+' mm':''):''))}</text></g>`:'';
+ const loopMark=Number(s.loop)>0&&!orbit?`<g pointer-events="none"><path d="M${mid.x-10} ${mid.y-width/2-2}c-6-24 26-24 20 0" fill="none" stroke="#f4d452" stroke-width="3" stroke-linecap="round"/><text x="${mid.x}" y="${mid.y-width/2-24}" text-anchor="middle" font-size="8" font-weight="800" fill="#f4d452" stroke="#101719" stroke-width="2.2" paint-order="stroke">SL ${h(num(Number(s.loop)))} in</text></g>`:'';
  const handle=selected&&!orbit?`<circle data-bend="${h(s.id)}" cx="${mid.x}" cy="${mid.y}" r="7" fill="#eafff8" stroke="#007f77" stroke-width="2"><title>Drag to reshape branch</title></circle>`:'';
  return `<g data-seg="${h(s.id)}" ${view.trace&&!traced&&!selected?'opacity=".47"':''}><title>${h(belt)} · ${h(dim)} · ${members.length} wires</title>
  <path d="${d}" stroke="transparent" stroke-width="${Math.max(26,width+8)}" fill="none"/>
@@ -181,7 +182,7 @@ function branchMarkup(bundle,c,active,orbit){
  <path d="${d}" stroke="${accent}" stroke-opacity=".52" stroke-width="${width*.52}" stroke-linecap="round" fill="none"/>
  <path d="${d}" stroke="${shell}" stroke-opacity=".64" stroke-width="${width*.31}" stroke-linecap="round" fill="none"/>
  ${covered&&/split|braid/i.test(sleeve)?`<path d="${d}" stroke="#759096" stroke-opacity=".5" stroke-width="${width*.66}" stroke-dasharray="1.5 3" fill="none"/>`:''}
- ${labels}${handle}</g>`;
+ ${labels}${loopMark}${handle}</g>`;
 }
 function nodeMarkup(n,p,neighbors,project,orbit){
  const type=p&&T[p.t],connector=n.partId!=null,chosen=view.chosen?.id===n.id||view.origin===n.id||view.drag?.target===n.id;
@@ -231,7 +232,7 @@ function nodeMarkup(n,p,neighbors,project,orbit){
  const text=view.details?`<text x="${connector?center.x:target.x}" y="${centerY}" text-anchor="middle" fill="#1b3440" stroke="#edf2f3" stroke-width="4" paint-order="stroke" font-size="11" font-weight="700">${h(label.length>35?label.slice(0,33)+'…':label)}</text>`:'';
  return `<g data-node="${h(n.id)}"><title>${h(label)}</title>
  <g transform="translate(${xy(target)}) rotate(${bodyAngle})">
- ${connector?`<path class="fb-node-mark" d="M-28-28H${shellLength+4}V29H-28Z" fill="transparent" stroke="${chosen?'#008d82':'transparent'}" rx="4" stroke-dasharray="4 3"/>${tails}${boot}${art.hardware(family,p?.t)}`:
+ ${connector?`<path class="fb-node-mark" d="M-28-28H${shellLength+4}V29H-28Z" fill="transparent" stroke="${chosen?'#008d82':'transparent'}" rx="4" stroke-dasharray="4 3"/>${tails}${boot}${art.hardware(family,p?.t,{rear:!!n.rear})}`:
  `<circle r="20" fill="#4fd1c5" fill-opacity="${chosen?.18:.07}"/><circle class="fb-node-mark" r="12" fill="#273d43" stroke="${chosen?'#008d82':'#738a90'}" stroke-width="2"/>`}${port}</g>${text}</g>`;
 }
 function scene(g,report){
@@ -370,16 +371,16 @@ function conductorView(members){
 function branchInspector(seg){
  const {s,members,d,estimated}=seg;
  return '<div class="fb-panel-title">Branch '+h(s.id)+'</div>'+(s.needsMeasure&&!positive(s.length)?'<p class="ds-assume"><b>Needs measuring.</b> This branch was split'+(s.wasLength?' from a '+num(s.wasLength)+' in cable':'')+'. Enter its measured length.</p>':'')+(!view.advanced?conductorView(members):'')+input('Cable label','fbSegLabel',s.label)+
- '<div class="fb-unit">'+field('Measured length (in)','fbLength',s.length,'TBD')+field('Sleeve ID (mm)','fbSize',s.size,'TBD')+'</div>'+
+ '<div class="fb-unit">'+field('Measured length (in)','fbLength',s.length,'TBD')+field('Sleeve ID (mm)','fbSize',s.size,'TBD')+field('Service loop (in)','fbLoop',s.loop,'None')+'</div>'+
  '<label>Covering<input id="fbSleeve" list="fbCoverings" value="'+h(s.sleeve)+'" placeholder="Unspecified"></label><datalist id="fbCoverings">'+root.WF_LIB.searchMats('','protect').filter(m=>m.kind==='cover').map(m=>'<option value="'+h(m.name)+'">').join('')+'</datalist>'+
- '<p class="muted">'+members.length+' wires · '+(d?(estimated?'Approx. ':'Modeled ')+num(d)+' mm bundle OD':'Bundle OD TBD')+'</p><div class="fb-actions">'+btn('segSave','Save branch','fb-primary')+btn('split','Insert breakout')+btn('resetCurve','Reset curve')+btn('delete','Remove')+'</div>'+
+ '<p class="muted">'+members.length+' wires · '+(d?(estimated?'Approx. ':'Modeled ')+num(d)+' mm bundle OD':'Bundle OD TBD')+'</p><div class="fb-actions">'+btn('segSave','Save branch','fb-primary')+btn('segExpand',(view.look==='wires'?!s.collapsed:s.expanded)?'Collapse to loom':'Show conductors')+btn('split','Insert breakout')+btn('resetCurve','Reset curve')+btn('delete','Remove')+'</div>'+
  '<div class="fb-members">'+members.map(w=>'<button type="button" data-fb="trace" data-wire="'+h(w.id)+'">'+h(wireName(w))+'</button>').join('')+'</div>'+(members.length?'<div class="ds-exits"><h4>Wires in this loom</h4>'+exitList(seg,graph())+'</div>':'');
 }
 function nodeInspector(n){
  const p=part(n.partId),t=p&&T[p.t],hardware=n.partId!=null;
  return '<div class="fb-panel-title">'+(hardware?'Component':'Breakout')+'</div>'+
  (hardware?'<p class="muted">'+h(t?.name||'Schematic component unavailable')+(t?.pn?' · '+h(t.pn):'')+'</p>':'')+
- input('Canvas label','fbLabel',n.label)+(hardware?input('Cable boot part / label','fbBoot',n.boot,'Unspecified'):'')+
+ input('Canvas label','fbLabel',n.label)+(hardware?input('Cable boot part / label','fbBoot',n.boot,'Unspecified'):'')+(hardware?'<label class="ds-check"><input type="checkbox" id="fbRear"'+(n.rear?' checked':'')+'> Show rear view (mirrors cavity order)</label>':'')+
  '<div class="fb-unit"><label>Preview depth<input id="fbElevation" type="number" step="1" value="'+h(n.elevation??'')+'" placeholder="0"></label>'+
  (hardware?'<label>Rotation (°)<input id="fbRotation" type="number" step="1" value="'+h(n.rotation??'')+'" placeholder="Auto"></label>':'')+'</div>'+
  '<div class="fb-actions">'+btn('nodeSave','Save component','fb-primary')+btn('delete','Remove')+'</div>'+(hardware?btn('pinSchedule','Pin configuration')+(p.wfFlying||p.t==='mxrace32'||p.t==='mxrace48'?btn('flyingPart','Show flying leads'):'')+pins(n):'');
@@ -1164,7 +1165,7 @@ function wirePanel(g,n){
  const here=S.wires.filter(w=>w.a.p===p.id||w.b.p===p.id);
  const list=here.length&&!run?'<div class="ds-wirelist"><h4>Wires on this connector</h4>'+here.map(w=>'<button type="button" data-fb="selWire" data-wire="'+w.id+'"><b>'+h(w.wid||'#'+w.id)+'</b> '+h(w.sig||'')+'<small>'+h(endWho(w.a))+' → '+h(endWho(w.b))+'</small></button>').join('')+'</div>':'';
  return '<aside class="ds-panel ds-wirepanel"><div class="ds-panelhead"><h3>'+h(n.label||p.name)+'</h3>'+btn('dismiss','Close')+'</div>'+
-  '<p class="ds-sub">'+h(t.name)+'</p>'+idRow(n,p)+'<div class="fb-actions">'+btn('deleteComponent','Delete component')+((p.wfFlying||t.pigtail||p.wfLeadDrafts)?btn('pruneLeads','Remove all unused leads')+btn('toggleLoose',view.showLoose?'Hide loose leads':'Show loose leads'):'')+'</div>'+mateSel(p)+tabs+cavityGrid(p,face,run)+msg+list+
+  '<p class="ds-sub">'+h(t.name)+'</p>'+idRow(n,p)+'<div class="fb-actions">'+btn('partRear',n.rear?'Front view':'Rear view')+btn('deleteComponent','Delete component')+((p.wfFlying||t.pigtail||p.wfLeadDrafts)?btn('pruneLeads','Remove all unused leads')+btn('toggleLoose',view.showLoose?'Hide loose leads':'Show loose leads'):'')+'</div>'+mateSel(p)+tabs+cavityGrid(p,face,run)+msg+list+
   '<details class="ds-more"><summary>Component details</summary>'+nodeInspector(n)+'</details></aside>';
 }
 function pickPanel(g){
@@ -1706,12 +1707,12 @@ function bindCanvas(g,report){
 function saveBranch(s){
  const length=numeric('fbLength'),size=numeric('fbSize');
  if((val('fbLength')&&length===null)||(val('fbSize')&&size===null))return toast('Enter positive dimensions or leave the fields blank.');
- mutate(()=>{if(s.wfDemoMm&&length!==s.length)delete s.wfDemoMm;Object.assign(s,{length,size,label:val('fbSegLabel').trim(),sleeve:val('fbSleeve').trim()});});
+ mutate(()=>{if(s.wfDemoMm&&length!==s.length)delete s.wfDemoMm;Object.assign(s,{length,size,label:val('fbSegLabel').trim(),sleeve:val('fbSleeve').trim(),loop:val('fbLoop')!==''&&Number(val('fbLoop'))>0?Number(val('fbLoop')):undefined});});
 }
 function saveNode(n){
  const z=val('fbElevation'),rotation=val('fbRotation');
  if([z,rotation].some(v=>v&&!Number.isFinite(Number(v))))return toast('Enter valid preview values.');
- mutate(()=>Object.assign(n,{label:val('fbLabel').trim(),boot:val('fbBoot').trim(),elevation:z===''?null:Number(z),rotation:rotation===''?null:Number(rotation)}));
+ mutate(()=>Object.assign(n,{label:val('fbLabel').trim(),boot:val('fbBoot').trim(),rear:!!$('fbRear')?.checked,elevation:z===''?null:Number(z),rotation:rotation===''?null:Number(rotation)}));
 }
 function splitAt(g,s,pt){
  const a=g.nodes.find(n=>n.id===s.a),b=g.nodes.find(n=>n.id===s.b);if(!a||!b)return;
@@ -1843,6 +1844,8 @@ document.addEventListener('click',e=>{
  if(action==='secFocus'||action==='secHide'){const id=button.dataset.id,hide=action==='secHide';if(view.secFocus===id&&!!view.secHide===hide)view.secFocus=null;else{view.secFocus=id;view.secHide=hide;}render();return;}
  if(action==='secAll'){view.secFocus=null;view.secHide=false;fit(graph(),true);render();return;}
  if(action==='secZoom'){const g=graph(),s=secList().find(x=>x.id===button.dataset.id),ids=s&&secNodes(g,s);if(!ids||!ids.size)return toast('Add items to this section first.');fit({...g,nodes:g.nodes.filter(n=>ids.has(n.id)),segments:g.segments.filter(x=>ids.has(x.a)&&ids.has(x.b))},true);render();return;}
+ if(action==='partRear'){const id=view.chosen?.id;mutate(g2=>{const x=g2.nodes.find(q=>q.id===id);if(x)x.rear=!x.rear;});render();return;}
+ if(action==='segExpand'){const id=view.chosen?.id;mutate(g2=>{const s=g2.segments.find(x=>x.id===id);if(!s)return;if(view.look==='wires')s.collapsed=!s.collapsed;else s.expanded=!s.expanded;});render();return;}
  if(action==='tapWire'){view.secPanel=false;view.secAssign=null;view.tap=!view.tap;if(view.tap){view.quick=false;view.multiMode=false;view.wsel=null;view.pick=null;view.panel=null;view.run=null;view.placing=null;view.mode='select';view.tw=view.tw||{a:null,b:null,src:null,fa:'L',fb:'R'};}render();return;}
  if(action==='twFace'){view.tw['f'+button.dataset.side]=button.dataset.face;if(view.tw.src&&view.tw.src.nid===view.tw[button.dataset.side])view.tw.src=null;render();return;}
  if(action==='twCancel'){view.tw.src=null;view.tw.msg='Source cleared.';render();return;}

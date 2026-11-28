@@ -25,7 +25,20 @@ function definitions(){
  </defs>`;
 }
 function angle(a,b){return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;}
-function hardware(family,type){
+/* Generic connector graphic from the cavity count: used for custom and generated housings. rear=true mirrors the face. */
+function genericConnector(t,rear){
+ const n=t.pins.length,cols=n<=4?n:n<=8?4:Math.ceil(Math.sqrt(n*1.8)),rows=Math.ceil(n/cols),pitch=n>60?6:n>24?7.5:9,r=n>60?1.7:n>24?2.4:3.2;
+ const w=cols*pitch+10,hgt=rows*pitch+10,x0=18,y0=-hgt/2;
+ let cav='';
+ t.pins.forEach((pin,i)=>{
+  const c=i%cols,rw=Math.floor(i/cols),cc=rear?cols-1-c:c,x=x0+5+pitch/2+cc*pitch,y=y0+5+pitch/2+rw*pitch;
+  cav+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#12181b" stroke="#7f8f96" stroke-width=".8" data-cav-i="'+i+'"/>'+(n<=24?'<text x="'+x+'" y="'+(y+1.4)+'" text-anchor="middle" font-size="'+(r*1.1)+'" fill="#cfe0e5" pointer-events="none">'+String(pin.p).replace(/[<&]/g,'').slice(0,3)+'</text>':'');
+ });
+ return '<path d="M0-6H10L16-10V10L10 6H0Z" fill="url(#fb-rubber)" stroke="#161b1d"/><rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+hgt+'" rx="5" fill="url(#fb-shell)" stroke="#45555e" stroke-width="1.4"/><path d="M'+(x0+6)+' '+y0+'v-4h12v4" fill="none" stroke="#6b7c84" stroke-width="2"/>'+cav+'<g data-face="'+(rear?'rear':'front')+'"/>';
+}
+function hardware(family,type,opts){
+ const td=typeof T!=='undefined'?T[type]:null;
+ if(td&&td.pins&&(/^usr/.test(type)||/^(cust|bulk)\d+$/.test(type)))return genericConnector(td,!!(opts&&opts.rear));
  if(type==='mxrace32'||type==='mxrace48'||type==='mxpig32'||type==='mxpig48'){
   const w=type==='mxrace48'||type==='mxpig48'?94:76;
   const ribs=Array.from({length:7},(_,i)=>'<path d="M'+(23+i*6)+' -15v22" stroke="#141719" stroke-width="3"/><path d="M'+(24+i*6)+' -15v22" stroke="#4b5154"/>').join('');

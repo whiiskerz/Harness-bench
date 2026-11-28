@@ -92,6 +92,7 @@ const testFormboard=require('./formboard-browser.cjs');
   await require("./dashboard-library-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./tap-wire-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./sections-materials-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
+  await require("./loom-graphics-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./pigtail48-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./canvas-studio-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
  }finally{await browser.close()}

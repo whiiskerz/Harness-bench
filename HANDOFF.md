@@ -24,3 +24,12 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - Parts panel and start screen both search by text + category. Custom parts (name, category, optional P/N, cavities with functions) can be saved to "My library" and are copied into the project (`S.wfCustom`) when placed.
 - "Wiring and cable" and "Harness protection" categories have no catalog parts yet (wire specs live in the wire editor).
 - Test: `tests/dashboard-library-browser.cjs` (chained in workspace-smoke).
+
+## v0.33.0-loomwright
+- Renamed to Loomwright (title, header, logo mark, favicon, exports, README/docs). Storage keys, `wireforge-*` filenames and project JSON compatibility are unchanged; the Pages URL is unchanged.
+- Tap wire (rail button): tap connector, tap source cavity, tap second connector, tap destination cavity. Works on any part incl. custom. Highlights, dashed preview, duplicate-cavity lock, continuous wiring, color/AWG suggested from cavity function (marked unverified). Quick wire remains.
+- Materials library (`WF_LIB.MATERIALS`, personal `wfPersonalMats`): wire families, cable types, coverings, boots, grommets, ties, labels. Cards assign to selected wire(s), run, or connector, or add to the BOM (`S.wfExtras`). Ratings are intentionally TBD.
+- Sections (`S.wfSections`): user groups of connectors/branch points with zoom, focus, isolate, show all.
+- Generic connector graphic from cavity count for custom/generated housings, front/rear view toggle (`node.rear`).
+- Service loops (`segment.loop`, added to cut length) and per-run expand/collapse of conductors (`expanded`/`collapsed`).
+- Tests: tap-wire, sections-materials, loom-graphics browser tests (chained in workspace-smoke).
