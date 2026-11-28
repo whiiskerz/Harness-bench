@@ -19,7 +19,7 @@ module.exports=async function testTapWire(browser,url){
    let b=await page.locator('#wfFormSvg').boundingBox();await (touch?page.touchscreen.tap(b.x+600,b.y+130):page.mouse.click(b.x+600,b.y+130));
    assert.equal(await page.evaluate(()=>S.parts.length),2);n++;
    const nodeId=async i=>page.evaluate(i=>{const p=S.parts[i];return S.wfFormboard.nodes.find(x=>x.partId===p.id).id},i);
-   await tap(page.locator('[data-fb="tapWire"]'));
+   await tap(page.locator('[data-fb="tapWire"]'));await tap(page.locator('[data-fb="twOv"]'));
    await tap(page.locator('[data-node="'+await nodeId(0)+'"]').first());
    await tap(page.locator('.ds-tw [data-fb="twCav"][data-side="a"][data-i="0"]'));
    assert.equal(await page.locator('.ds-tw-cavs [aria-pressed="true"]').count(),1);n++;

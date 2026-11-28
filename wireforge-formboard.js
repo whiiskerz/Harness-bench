@@ -1388,6 +1388,37 @@ function twAssign(g,nid){
  view.tw.msg=tw.src?'Now tap the destination cavity.':tw.a?'Tap a source cavity on '+(part(g.nodes.find(n=>n.id===tw.a).partId).name)+'.':'Tap a connector.';
  render();
 }
+function twPick(side,i,s){
+ const tw=view.tw,g=graph();
+ const scrolls=[...document.querySelectorAll('.ds-tw-cavs')].map(x=>x.scrollTop);const repaint=()=>{render();document.querySelectorAll('.ds-tw-cavs').forEach((x,k)=>x.scrollTop=scrolls[k]||0);};
+ if(side==='a'){tw.src={nid:tw.a,i,s};tw.msg=tw.b?'Source selected. Tap the destination cavity.':'Source selected. Tap a second connector.';repaint();return;}
+ if(!tw.src){tw.msg='Tap a source cavity first.';repaint();return;}
+ commit();const w=makeWire(g,tw.src,{nid:tw.b,i,s});
+ if(w){const p=part(w.a.p),q=part(w.b.p);if(!w.sig)w.sig=plabel(p,w.a.i)||plabel(q,w.b.i);suggestWire(w,p,q);view.quickLast=w.id;tw.src=null;tw.msg=w.wid+' created ('+(w.awg?w.awg+' AWG':'AWG TBD')+(w.color?' '+w.color:'')+'). Tap the next source cavity.';save();}
+ repaint();
+}
+/* On-canvas cavity cards: a temporary enlarged cavity grid beside the armed connector. Works for any connector type. */
+function twOverlay(g){
+ const svg=document.querySelector('#wfFormSvg'),tw=view.tw||{};if(!svg||!view.cam)return '';
+ const u=1/Math.min((svg.clientWidth||840)/view.cam.w,(svg.clientHeight||580)/view.cam.h),cell=48*u; // 46 screen px per cavity, touch friendly
+ let out='';
+ for(const side of ['a','b']){
+  const n=g.nodes.find(x=>x.id===tw[side]),p=n&&part(n.partId);if(!p)continue;
+  const t=T[p.t],cnt=t.pins.length,face=t.bulk?(side==='a'?tw.fa:tw.fb)||'L':'';
+  const cols=cnt<=4?cnt:cnt<=8?4:Math.min(10,Math.ceil(Math.sqrt(cnt*1.7))),rows=Math.ceil(cnt/cols),W=cols*cell+10*u,H=rows*cell+30*u;
+  const above=((n.y-view.cam.y)/view.cam.h)>.5,x0=n.x-W/2,y0=above?n.y-H-56*u:n.y+60*u;
+  out+='<g class="ds-ov" data-side="'+side+'"><rect x="'+x0+'" y="'+y0+'" width="'+W+'" height="'+H+'" rx="'+8*u+'" fill="#0f1a20" fill-opacity=".94" stroke="'+(side==='a'?'#4cc2ff':'#6fe39a')+'" stroke-width="'+2*u+'"/><text x="'+(x0+8*u)+'" y="'+(y0+16*u)+'" font-size="'+12*u+'" font-weight="800" fill="#e9f3f6" pointer-events="none">'+(side==='a'?'FROM ':'TO ')+h(n.label||p.name)+'</text>';
+  t.pins.forEach((pin,i)=>{
+   const c=i%cols,r=Math.floor(i/cols),x=x0+5*u+c*cell,y=y0+24*u+r*cell;
+   const used=cavOcc(p,i,face).length>0,sel=tw.src&&tw.src.nid===n.id&&tw.src.i===i&&(tw.src.s||'')===face,ok=side==='b'&&tw.src&&!used&&n.id!==tw.a;
+   const st=used?'#3a2528':sel?'#17506b':ok?'#173d2b':'#1d2b32',sk=used?'#7a4a50':sel?'#4cc2ff':ok?'#6fe39a':'#4b6069';
+   const fn=(plabel(p,i)||'').slice(0,9);
+   out+='<g data-ov-cav="1" data-side="'+side+'" data-i="'+i+'" data-s="'+face+'" '+(used?'opacity=".75"':'')+'><rect x="'+(x+2*u)+'" y="'+(y+2*u)+'" width="'+(cell-4*u)+'" height="'+(cell-4*u)+'" rx="'+6*u+'" fill="'+st+'" stroke="'+sk+'" stroke-width="'+(sel||ok?2.4:1.2)*u+'"/><text x="'+(x+cell/2)+'" y="'+(y+cell*.44)+'" text-anchor="middle" font-size="'+15*u+'" font-weight="800" fill="#f2f7f8" pointer-events="none">'+h(String(pin.p).slice(0,4))+'</text><text x="'+(x+cell/2)+'" y="'+(y+cell*.74)+'" text-anchor="middle" font-size="'+8.5*u+'" fill="'+(used?'#e0a0a8':'#9fc0cb')+'" pointer-events="none">'+h(used?'IN USE':fn||'open')+'</text></g>';
+  });
+  out+='</g>';
+ }
+ return out;
+}
 function twCard(g,side){
  const tw=view.tw||{},nid=tw[side],n=g.nodes.find(x=>x.id===nid),p=n&&part(n.partId);
  const title=side==='a'?'Source':'Destination';
@@ -1405,7 +1436,7 @@ function twCard(g,side){
 }
 function tapWirePanel(g){
  const tw=view.tw||{};
- return '<aside class="ds-panel ds-quick ds-tw"><div class="ds-panelhead"><h3>Tap wire</h3>'+btn('tapWire','Close')+'</div><p role="status" id="dsTwMsg">'+h(tw.msg||'Tap a connector, tap a source cavity, tap a second connector, tap a destination cavity.')+'</p><div class="ds-quick-columns">'+twCard(g,'a')+twCard(g,'b')+'</div><div class="fb-actions">'+btn('twCancel','Clear source')+btn('twSwap','Swap')+btn('twEdit','Edit last wire')+btn('quickWire','Use Quick wire list')+'</div></aside>';
+ return '<aside class="ds-panel ds-quick ds-tw'+(view.twOverlay===false?'':' compact')+'"><div class="ds-panelhead"><h3>Tap wire</h3>'+btn('tapWire','Close')+'</div><p role="status" id="dsTwMsg">'+h(tw.msg||'Tap a connector, tap a source cavity, tap a second connector, tap a destination cavity.')+'</p>'+(view.twOverlay===false?'<div class="ds-quick-columns">'+twCard(g,'a')+twCard(g,'b')+'</div>':'')+'<div class="fb-actions">'+btn('twOv',view.twOverlay===false?'Tap cavities on canvas':'Use cavity lists')+btn('twCancel','Clear source')+btn('twSwap','Swap')+btn('twEdit','Edit last wire')+btn('quickWire','Use Quick wire list')+'</div></aside>';
 }
 function twDecorate(g){
  const scene=document.querySelector('#fb-scene');if(!scene||!view.tap||view.page!=='design')return;const tw=view.tw||{};
@@ -1413,7 +1444,7 @@ function twDecorate(g){
  let s='';
  for(const [n,c] of [[A,'#4cc2ff'],[B,'#6fe39a']])if(n)s+='<circle cx="'+n.x+'" cy="'+n.y+'" r="64" fill="none" stroke="'+c+'" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"/>';
  if(A&&B&&tw.src)s+='<line x1="'+A.x+'" y1="'+A.y+'" x2="'+B.x+'" y2="'+B.y+'" stroke="#4cc2ff" stroke-width="3" stroke-dasharray="9 6" pointer-events="none" data-tw-preview="1"/>';
- scene.insertAdjacentHTML('beforeend','<g class="ds-tw-deco">'+s+'</g>');
+ scene.insertAdjacentHTML('beforeend','<g class="ds-tw-deco">'+s+(view.twOverlay!==false?twOverlay(g):'')+'</g>');
 }
 /* ---------- Sections: user-named groups of connectors/branch points (any project) ---------- */
 const secList=()=>S.wfSections=S.wfSections||[];
@@ -1586,6 +1617,8 @@ function bindCanvas(g,report){
   const bend=e.target.closest('[data-bend]')?.dataset.bend;
   const xyStart={clientX:e.clientX,clientY:e.clientY,pointerId:e.pointerId};
   const tip=e.target.closest('[data-lead-tip]');
+  const ovc=e.target.closest('[data-ov-cav]');
+  if(ovc&&view.tap){e.preventDefault();e.stopPropagation();twPick(ovc.dataset.side,Number(ovc.dataset.i),ovc.dataset.s||'');return;}
   if(view.secAssign&&view.page==='design'&&node&&!tip){e.preventDefault();const s=secList().find(x=>x.id===view.secAssign);if(s){s.nodes=s.nodes.includes(node)?s.nodes.filter(x=>x!==node):[...s.nodes,node];save();render();}return;}
   if(view.tap&&view.page==='design'&&node&&!tip){e.preventDefault();twAssign(g,node);return;}
   if(!view.advanced&&view.page==='design'&&view.landing&&!view.landing.dst&&node){
@@ -1847,19 +1880,12 @@ document.addEventListener('click',e=>{
  if(action==='partRear'){const id=view.chosen?.id;mutate(g2=>{const x=g2.nodes.find(q=>q.id===id);if(x)x.rear=!x.rear;});render();return;}
  if(action==='segExpand'){const id=view.chosen?.id;mutate(g2=>{const s=g2.segments.find(x=>x.id===id);if(!s)return;if(view.look==='wires')s.collapsed=!s.collapsed;else s.expanded=!s.expanded;});render();return;}
  if(action==='tapWire'){view.secPanel=false;view.secAssign=null;view.tap=!view.tap;if(view.tap){view.quick=false;view.multiMode=false;view.wsel=null;view.pick=null;view.panel=null;view.run=null;view.placing=null;view.mode='select';view.tw=view.tw||{a:null,b:null,src:null,fa:'L',fb:'R'};}render();return;}
+ if(action==='twOv'){view.twOverlay=view.twOverlay===false?true:false;render();return;}
  if(action==='twFace'){view.tw['f'+button.dataset.side]=button.dataset.face;if(view.tw.src&&view.tw.src.nid===view.tw[button.dataset.side])view.tw.src=null;render();return;}
  if(action==='twCancel'){view.tw.src=null;view.tw.msg='Source cleared.';render();return;}
  if(action==='twSwap'){const t=view.tw;[t.a,t.b]=[t.b,t.a];[t.fa,t.fb]=[t.fb,t.fa];t.src=null;render();return;}
  if(action==='twEdit'){if(!S.wires.some(w=>w.id===view.quickLast))return toast('Create a wire first.');view.tap=false;view.wsel=view.quickLast;view.wdraft=null;render();return;}
- if(action==='twCav'){
-  const tw=view.tw,side=button.dataset.side,i=Number(button.dataset.i),s=button.dataset.s||'',g=graph();
-  const scrolls=[...document.querySelectorAll('.ds-tw-cavs')].map(x=>x.scrollTop);const repaint=()=>{render();document.querySelectorAll('.ds-tw-cavs').forEach((x,k)=>x.scrollTop=scrolls[k]||0);};
-  if(side==='a'){tw.src={nid:tw.a,i,s};tw.msg=tw.b?'Source selected. Tap the destination cavity.':'Source selected. Tap a second connector.';repaint();return;}
-  if(!tw.src){tw.msg='Tap a source cavity first.';repaint();return;}
-  commit();const w=makeWire(g,tw.src,{nid:tw.b,i,s});
-  if(w){const p=part(w.a.p),q=part(w.b.p);if(!w.sig)w.sig=plabel(p,w.a.i)||plabel(q,w.b.i);suggestWire(w,p,q);view.quickLast=w.id;tw.src=null;tw.msg=w.wid+' created ('+(w.awg?w.awg+' AWG':'AWG TBD')+(w.color?' '+w.color:'')+'). Tap the next source cavity.';save();}
-  repaint();return;
- }
+ if(action==='twCav')return twPick(button.dataset.side,Number(button.dataset.i),button.dataset.s||'');
  if(action==='quickCancel'){view.quickStart=null;view.quickMessage='';render();return;}
  if(action==='quickEdit'){if(!S.wires.some(w=>w.id===view.quickLast))return toast('Create a wire first.');view.quick=false;view.wsel=view.quickLast;view.wdraft=null;render();return;}
  if(action==='quickPin'){
