@@ -6,7 +6,39 @@ const point=(x,y)=>({x:coordinate(x),y:coordinate(y)});
 const mix=(a,b,t)=>point(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);
 const xy=p=>p.x+' '+p.y;
 const offset=(p,x,y)=>point(p.x+x,p.y+y);
+let ROUTE='manual';
+function setRouteMode(m){ROUTE=m==='auto'||m==='angled'?m:'manual';}
+/* Polyline through points with rounded (or chamfered) corners. Returns an SVG path and an arc-length sampler. */
+function polyRoute(P,radius,chamfer){
+ const dist=(p,q)=>Math.hypot(q.x-p.x,q.y-p.y),unit=(p,q)=>{const L=dist(p,q)||1;return point((q.x-p.x)/L,(q.y-p.y)/L);};
+ let d='M'+xy(P[0]);const dense=[P[0]];
+ for(let i=1;i<P.length-1;i++){
+  const r=Math.min(radius,dist(P[i-1],P[i])/2,dist(P[i],P[i+1])/2),u=unit(P[i],P[i-1]),v=unit(P[i],P[i+1]);
+  const E=point(P[i].x+u.x*r,P[i].y+u.y*r),X=point(P[i].x+v.x*r,P[i].y+v.y*r);
+  d+=' L'+xy(E)+(chamfer?' L'+xy(X):' Q'+xy(P[i])+' '+xy(X));
+  dense.push(E);
+  if(!chamfer)for(let k=1;k<8;k++){const t=k/8,m=1-t;dense.push(point(m*m*E.x+2*m*t*P[i].x+t*t*X.x,m*m*E.y+2*m*t*P[i].y+t*t*X.y));}
+  dense.push(X);
+ }
+ d+=' L'+xy(P[P.length-1]);dense.push(P[P.length-1]);
+ const cum=[0];for(let i=1;i<dense.length;i++)cum.push(cum[i-1]+dist(dense[i-1],dense[i]));
+ const total=cum[cum.length-1]||1;
+ const sample=t=>{const s=Math.max(0,Math.min(1,t))*total;let i=1;while(i<cum.length-1&&cum[i]<s)i++;const seg=(cum[i]-cum[i-1])||1;return mix(dense[i-1],dense[i],(s-cum[i-1])/seg);};
+ return{a:P[0],b:P[P.length-1],c:P[1]||mix(P[0],P[P.length-1],.33),d:P[P.length-2]||mix(P[0],P[P.length-1],.66),sample,path:d,length:total};
+}
+function orthoPoints(a,b){
+ const dx=b.x-a.x,dy=b.y-a.y;
+ if(Math.abs(dx)<6||Math.abs(dy)<6)return[a,b];
+ if(Math.abs(dx)>=Math.abs(dy)){const mx=a.x+dx/2;return[a,point(mx,a.y),point(mx,b.y),b];}
+ const my=a.y+dy/2;return[a,point(a.x,my),point(b.x,my),b];
+}
 function curve(start,end,segment){
+ const mode=segment.route==='auto'||segment.route==='angled'||segment.route==='manual'?segment.route:ROUTE;
+ if(mode==='auto'||mode==='angled'){const s0=point(start.x,start.y),e0=point(end.x,end.y);return polyRoute(orthoPoints(s0,e0),mode==='angled'?60:44,mode==='angled');}
+ if(Array.isArray(segment.pts)&&segment.pts.length){const s0=point(start.x,start.y),e0=point(end.x,end.y);return polyRoute([s0,...segment.pts.map(p=>point(p.x,p.y)),e0],60,false);}
+ return curveBezier(start,end,segment);
+}
+function curveBezier(start,end,segment){
  const a=point(start.x,start.y),b=point(end.x,end.y);
  const dx=b.x-a.x,dy=b.y-a.y;
  const bend=point(segment.bend?.x,segment.bend?.y);
@@ -115,5 +147,5 @@ function bulkheadMockup(unplugged){
  </g>
  </svg>`;
 }
-root.WFFormArt={point,xy,curve,definitions,angle,hardware,projectFor,bulkheadMockup};
+root.WFFormArt={setRouteMode,point,xy,curve,definitions,angle,hardware,projectFor,bulkheadMockup};
 })(window);
