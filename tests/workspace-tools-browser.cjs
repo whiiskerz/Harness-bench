@@ -19,6 +19,7 @@ module.exports=async function testWorkspaceTools(browser,url){
    await tap(page.locator('#wfFormSvg [data-node="'+await nid(1)+'"]').first());await tap(page.locator('.ds-ov [data-ov-cav][data-side="b"][data-i="0"]'));
    assert.equal(await page.evaluate(()=>S.wires.length),1);n++;
    await tap(page.locator('[data-fb="tapWire"]').first());
+   await tap(page.locator('[data-fb="tools"]'));
    // zoom to selected component
    const w0=await vb();
    await tap(page.locator('#wfFormSvg [data-node="'+await nid(2)+'"]').first());await tap(page.locator('[data-fb="zoomSel"]'));

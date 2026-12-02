@@ -269,3 +269,13 @@ body:has(.ds-shell):has(#t-formboard:not([hidden])) {overflow:hidden}
 .ds-shell.ds-full{position:fixed;inset:0;z-index:2000;border-radius:0}.ds-full .ds-head,.ds-full .ds-foot,.ds-full .ds-steps{display:none!important}
 .ds-nopanels .ds-panel{display:none}
 .ds-fold .ds-panel>:not(.ds-panelhead){display:none}.ds-fold .ds-panel{max-height:56px!important;overflow:hidden}.ds-panelhead [data-fb=panelFold]{min-width:40px;min-height:40px}
+.ds-conn{padding:12px;overflow:auto}.ds-conn table{width:100%;border-collapse:collapse;font-size:13px}.ds-conn th,.ds-conn td{padding:8px 10px;border-bottom:1px solid #2b3a41;text-align:left}.ds-conn tbody tr[data-fb]{cursor:pointer;min-height:44px}.ds-conn tbody tr[data-fb]:hover{background:#17262d}.ds-conn-group th{background:#1b2a31;color:#9fd8e6}.ds-sw{display:inline-block;width:22px;height:10px;border-radius:5px;margin-right:6px;border:1px solid #0008;position:relative;vertical-align:middle;overflow:hidden}.ds-sw i{position:absolute;left:8px;top:0;width:5px;height:100%;transform:skewX(-20deg)}.ds-conn #dsConnQ{min-height:40px;font-size:16px;flex:1;max-width:340px}
+.ds-viewbar{top:128px!important;left:76px!important;right:auto!important;flex-direction:column;gap:4px}.ds-viewbar button{min-width:52px;min-height:42px;font-size:11px;padding:0 4px;background:#1d2a30ee}
+.ds-panel.ds-tw,.ds-panel.ds-secpanel,.ds-panel.ds-palette.ds-dock{left:140px!important}
+
+.ds-viewbar{top:auto!important;left:auto!important;right:12px!important;bottom:150px!important;flex-direction:column!important;z-index:9}
+.ds-viewbar[hidden]{display:none!important}
+.ds-viewbar button,.ds-toolsbtn{background:#1d2a30!important;color:#fff!important;border:1px solid #4b6069!important;border-radius:8px!important;min-width:84px;min-height:44px;font-size:13px}
+.ds-viewbar button.active{background:#2f6f86!important}
+.ds-toolsbtn{position:absolute;right:12px;bottom:100px;z-index:9;opacity:1}
+.ds-viewbar{position:fixed!important}.ds-toolsbtn{position:fixed!important;bottom:100px!important}.ds-viewbar{bottom:150px!important}

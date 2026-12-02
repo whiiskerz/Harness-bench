@@ -1521,7 +1521,7 @@ function guideDecorate(g){
 }
 function viewBar(){
  const b=(a,t,on,l)=>'<button type="button" data-fb="'+a+'"'+(on?' class="active" aria-pressed="true"':'')+' aria-label="'+l+'">'+t+'</button>';
- return '<div class="ds-viewbar" role="toolbar" aria-label="Canvas tools">'+b('route',(g0=>({auto:'Auto route',angled:'Angled',manual:'Manual'})[g0.routeMode||'manual'])(graph()),(graph().routeMode||'manual')!=='manual','Routing mode: manual, automatic or angled')+b('tidy','Tidy',false,'Automatic layout')+b('zoomSel','Zoom to',false,'Zoom to selection')+b('snap','Snap',view.snap,'Grid snapping and alignment guides')+b('nmode','Multi',view.nmode,'Multi-select connectors')+b('foldPanels',view.fold?'Expand':'Fold',view.fold,'Fold panels')+b('hidePanels','Panels',!view.hidePanels,'Show or hide panels')+b('full',view.full?'Exit full':'Full',view.full,'Full screen canvas')+'</div>'+
+ return '<button type="button" class="ds-toolsbtn" data-fb="tools" aria-expanded="'+!!view.tools+'">'+(view.tools?'Close tools':'Tools')+'</button>'+(view.tools?'<div class="ds-viewbar" role="toolbar" aria-label="Canvas tools">':'<div class="ds-viewbar" hidden role="toolbar" aria-label="Canvas tools">')+b('route',(g0=>({auto:'Auto route',angled:'Angled',manual:'Manual'})[g0.routeMode||'manual'])(graph()),(graph().routeMode||'manual')!=='manual','Routing mode: manual, automatic or angled')+b('tidy','Tidy',false,'Automatic layout')+b('zoomSel','Zoom to',false,'Zoom to selection')+b('snap','Snap',view.snap,'Grid snapping and alignment guides')+b('nmode','Multi',view.nmode,'Multi-select connectors')+b('foldPanels',view.fold?'Expand':'Fold',view.fold,'Fold panels')+b('hidePanels','Panels',!view.hidePanels,'Show or hide panels')+b('full',view.full?'Exit full':'Full',view.full,'Full screen canvas')+'</div>'+
   (view.nmode?'<div class="ds-ctx" role="toolbar" aria-label="Selection tools"><span>'+(view.nmsel?.length||0)+' selected</span>'+btn('alignH','Align row')+btn('alignV','Align column')+btn('distH','Space evenly')+btn('nmAll','Select all')+btn('nmClear','Clear')+'</div>':'');
 }
 /* Automatic layout: columns by distance from the leftmost connector, rows ordered by neighbour position to reduce crossings.
@@ -1599,7 +1599,7 @@ function studioRender(el,g,report){
  const n=g.nodes.find(n=>n.id===view.chosen?.id),seg=report.bundles.find(b=>b.s.id===view.chosen?.id);
  const selected=n||seg,empty=!g.nodes.length;
  const name=h(S.wfProjectName||S.projectName||'E90 LS');
- const toolbar='<div class="ds-modes" aria-label="Workspace views">'+btn('design','Design',page==='design'?'active':'')+btn('studioWiring','Wiring',page==='studioWiring'?'active':'')+btn('orbit','3D',page==='orbit'?'active':'')+btn('studioBom','BOM',page==='studioBom'?'active':'')+btn('studioCuts','Cut list',page==='studioCuts'?'active':'')+btn('studioShop','Export',page==='studioShop'?'active':'')+'</div>';
+ const toolbar='<div class="ds-modes" aria-label="Workspace views">'+btn('studioWiring','Schematic',page==='studioWiring'?'active':'')+btn('design','Layout',page==='design'?'active':'')+btn('studioBom','Parts',page==='studioBom'?'active':'')+btn('studioConn','Connections',page==='studioConn'?'active':'')+btn('orbit','3D',page==='orbit'?'active':'')+btn('studioCuts','Cut list',page==='studioCuts'?'active':'')+btn('studioShop','Export',page==='studioShop'?'active':'')+'</div>';
  const caption=view.run?'Tap the destination connector':view.placing?'Tap the canvas to place '+palette.find(p=>p[0]===view.placing)?.[1]:view.mode==='junction'?'Tap the split location':view.mode==='connect'?'Drag between connector ports':'';
  const tools='<div class="ds-rail">'+studioTool('parts','Parts',view.panel==='parts')+studioTool('select','Select',view.mode==='select')+studioTool('connect','Route',view.mode==='connect')+studioTool('pan','Pan',view.mode==='pan')+studioTool('flying','Wires')+btn('tapWire','Tap wire',view.tap?'active':'')+btn('quickWire','Quick wire',view.quick?'active':'')+'</div>';
  const wsel=view.wsel&&S.wires.find(w=>w.id===view.wsel);
@@ -1608,12 +1608,26 @@ function studioRender(el,g,report){
  const controls='<div class="ds-look" role="group" aria-label="Harness view">'+btn('lookLoom','Loom',view.look!=='wires'?'active':'')+btn('lookWires','Individual wires',view.look==='wires'?'active':'')+'</div><div class="ds-zoom">'+btn('zoomOut','−')+btn('fit','Fit')+btn('zoomIn','+')+'</div>'+(page==='design'?viewBar():'');
  el.innerHTML='<div class="ds-shell fb-workspace'+(view.full?' ds-full':'')+(view.hidePanels?' ds-nopanels':'')+(view.fold?' ds-fold':'')+'"><div class="ds-head"><strong>Loomwright</strong>'+btn('home','Home')+btn('sections','Sections',view.secPanel?'active':'')+'<span class="ds-project">'+name+'</span><div><select id="dsDemoSelect" aria-label="Load demo harness"><option value="">Demo harnesses</option><option value="hd30">MaxxECU / HD30</option><option value="ls">E90 LS / dual HD30</option></select>'+btn('studioShop','Export for manufacturer','fb-primary')+(page==='design'?'<details class="ds-demomenu"><summary>Design actions</summary><div>'+btn('loadHD30Demo','Load Demo Harness → MaxxECU Race / HD30')+btn('loadLSBulkheadDemo','Load E90 LS / dual HD30')+btn('importWireCSV','Import CSV')+btn('multiMode',view.multiMode?'Exit multi-select':'Multi-select')+btn('deleteSelected','Delete selected'+(view.multi?.length?' ('+view.multi.length+')':''))+btn('designUndo','Undo')+btn('designRedo','Redo')+btn('clearDesign','Clear Design')+'</div></details>':'')+btn('advanced','Project tools')+'<button type="button" data-tab="project">Overview</button></div></div>'+
  '<div class="ds-desk">'+toolbar+(S.wires.some(w=>w.auditNotes?.includes('UNVERIFIED EXAMPLE'))?'<p role="note" class="ds-demo-warning">UNVERIFIED EXAMPLE — NOT FOR FABRICATION</p>':'')+(page==='design'&&!empty?stepsBar(g,report):'')+(page==='studioShop'?shopPanel(g,report):stage?canvas()+preview+(page==='design'?tools:'')+(caption?'<div class="ds-prompt">'+h(caption)+' '+btn('dismiss','Cancel')+'</div>':'')+
- (view.panel==='parts'&&page==='design'?studioParts():inspector)+controls:page==='studioWiring'?wiringSheet(g):'<div class="ds-report"><div class="ds-panelhead"><h3>'+(page==='studioBom'?'Bill of materials':'Wire cut list')+'</h3>'+btn(page==='studioBom'?'bom':'cut','Cut list CSV')+(page==='studioBom'?'':btn('schedule','Wire schedule CSV'))+'</div>'+studioReport(page,report,g)+'</div>')+
+ (view.panel==='parts'&&page==='design'?studioParts():inspector)+controls:page==='studioWiring'?wiringSheet(g):page==='studioConn'?connectionsView(g,report):'<div class="ds-report"><div class="ds-panelhead"><h3>'+(page==='studioBom'?'Bill of materials':'Wire cut list')+'</h3>'+btn(page==='studioBom'?'bom':'cut','Cut list CSV')+(page==='studioBom'?'':btn('schedule','Wire schedule CSV'))+'</div>'+studioReport(page,report,g)+'</div>')+
  '</div><div class="ds-foot"><b>Formboard</b><span>'+g.nodes.filter(n=>n.partId!=null).length+' parts &nbsp;·&nbsp; '+g.segments.length+' cable runs</span><span>'+ (page==='orbit'?'Drag to orbit':'Dimensions in inches')+'</span></div></div>';
  if(stage){renderScene(g,report);bindCanvas(g,report);}
  el.querySelectorAll('.ds-panel .ds-panelhead').forEach(hd=>{if(!hd.querySelector('[data-fb="panelFold"]'))hd.insertAdjacentHTML('beforeend','<button type="button" data-fb="panelFold" aria-label="Fold panel">'+(view.fold?'▸':'▾')+'</button>');});
 }
 function captionForNode(n){return n.label||'Component';}
+/* Connections view: every connection in one reviewable table. Tap a row to find it in Layout. */
+function connectionsView(g,report){
+ const q=String(view.connQ||'').toLowerCase();
+ const rows=S.wires.map(w=>{
+  const cut=displayCut(report.rows.find(r=>r.w===w)||{w});
+  const a=endName(w.a),b=endName(w.b);
+  return{w,a,b,cut,text:[wireName(w),a,b,w.sig,w.color,w.awg,w.loom].join(' ').toLowerCase()};
+ }).filter(r=>!q||r.text.includes(q));
+ const groups=new Map();for(const r of rows){const k=r.w.tw?'Twisted pair '+r.w.tw:r.w.wfShield?'Shielded '+(r.w.wfShield.id||''):'';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);}
+ const sw=c=>{const col=cpart(c,0)||'#8e9ca3',st=cpart(c,1);return '<span class="ds-sw" style="background:'+col+'">'+(st?'<i style="background:'+st+'"></i>':'')+'</span>';};
+ const body=[...groups.entries()].map(([k,rs])=>(k?'<tr class="ds-conn-group"><th colspan="8">'+h(k)+'</th></tr>':'')+rs.map(r=>'<tr tabindex="0" role="button" data-fb="connPick" data-id="'+h(r.w.id)+'"><td>'+h(wireName(r.w))+'</td><td>'+h(r.a)+'</td><td>'+h(r.b)+'</td><td>'+h(r.w.sig||'')+'</td><td>'+sw(r.w.color)+h(r.w.color||'TBD')+'</td><td>'+h(r.w.awg?r.w.awg+' AWG':'TBD')+'</td><td>'+h(r.w.loom||'')+'</td><td>'+h(r.cut&&r.cut.run!=null?num(r.cut.run):'TBD')+'</td></tr>').join('')).join('');
+ return '<div class="ds-report ds-conn"><div class="ds-panelhead"><h3>Connections <small>'+rows.length+' of '+S.wires.length+'</small></h3><input id="dsConnQ" type="search" placeholder="Search wires, connectors, signals" value="'+h(view.connQ||'')+'" autocomplete="off">'+btn('schedule','Wire schedule CSV')+'</div>'+
+  (S.wires.length?'<div class="ds-tablewrap"><table><thead><tr><th>Wire</th><th>From</th><th>To</th><th>Signal</th><th>Color</th><th>Gauge</th><th>Loom</th><th>Length (in)</th></tr></thead><tbody id="dsConnBody">'+body+'</tbody></table></div>':'<p class="muted">No connections yet. Use Tap wire in Layout to create the first one.</p>')+'</div>';
+}
 function studioReport(page,r,g){
  const rows=page==='studioBom'?materials(g,r).map(v=>[v.kind,v.name,v.variant,num(v.qty),v.unit,v.status]):r.rows.map(displayCut).map(v=>[wireName(v.w),endName(v.w.a),endName(v.w.b),(v.w.awg?v.w.awg+' AWG':'AWG TBD')+' · '+(v.w.color||'color TBD'),v.run==null?'TBD':num(v.run),v.cut==null?'TBD':num(v.cut),v.status]);
  return table(page==='studioBom'?['Category','Part','Specification','Qty','Unit','Status']:['Wire','From','To','Wire','Measured (in)','Cut (in)','Status'],rows.map(cols=>'<tr>'+cols.map(c=>'<td>'+h(c)+'</td>').join('')+'</tr>'));
@@ -1943,6 +1957,7 @@ function printPack(g,report){
 }
 
 document.addEventListener('input',e=>{if(e.target.dataset.quickQuery){const side=e.target.dataset.quickQuery,q=e.target.value.toLowerCase();view['quickQuery'+side]=q;for(const b of e.target.parentElement.querySelectorAll('[data-search]'))b.hidden=!b.dataset.search.includes(q);return;}if(e.target.id==='dsCavQ'&&view.cavCtx){view.cavQ=e.target.value;const c=view.cavCtx,tmp=document.createElement('div');tmp.innerHTML=cavityGrid(c.p,c.face,c.run);const g=tmp.querySelector('#dsCavs');if(g&&$('dsCavs'))$('dsCavs').replaceWith(g);}
+ if(e.target.id==='dsConnQ'){view.connQ=e.target.value;const pos=e.target.selectionStart;render();const i=$('dsConnQ');if(i){i.focus();i.setSelectionRange(pos,pos);}return;}
  if(e.target.dataset?.secName){const s=secList().find(x=>x.id===e.target.dataset.secName);if(s){s.name=e.target.value;save();}return;}
  if(e.target.dataset?.twQuery){view.tw['q'+e.target.dataset.twQuery]=e.target.value;const pos=e.target.selectionStart;render();const i=document.querySelector('[data-tw-query="'+e.target.dataset.twQuery+'"]');if(i){i.focus();i.setSelectionRange(pos,pos);}return;}
  if(e.target.id==='dsPartQ'){view.partQ=e.target.value;const r=$('dsPartRes');if(r)r.innerHTML=view.partQ||view.partCat?resultsHtml(view.partQ,view.partCat):palette.map(([id,label,tag])=>'<button class="ds-part" type="button" data-fb="startPlace" data-type="'+id+'"><svg viewBox="-4 -35 122 70" aria-hidden="true">'+art.hardware(T[id].fam,id)+'</svg><span>'+h(label)+'<small>'+h(tag)+'</small></span></button>').join('');}
@@ -1979,6 +1994,7 @@ document.addEventListener('click',e=>{
  if(action==='wpAdd'){const id=view.chosen?.id;mutate(g2=>{const s=g2.segments.find(x=>x.id===id);if(!s)return;const a=g2.nodes.find(n=>n.id===s.a),b=g2.nodes.find(n=>n.id===s.b);if(!a||!b)return;const c=curve(a,b,s).sample(.5);s.pts=s.pts||[];s.pts.push(point(Math.round(c.x),Math.round(c.y)));s.pts.sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y));s.route='manual';});toast('Waypoint added. Drag the yellow dot.');render();return;}
  if(action==='wpClear'){const id=view.chosen?.id;mutate(g2=>{const s=g2.segments.find(x=>x.id===id);if(s)delete s.pts;});render();return;}
  if(action==='tidy'){autoLayout();return;}
+ if(action==='tools'){view.tools=!view.tools;render();return;}
  if(action==='zoomSel'){const g=graph();zoomSelection(g);render();return;}
  if(action==='snap'){view.snap=!view.snap;try{localStorage.setItem('wfSnap',view.snap?'1':'0');}catch(e){}render();return;}
  if(action==='foldPanels'){view.fold=!view.fold;render();return;}
@@ -2080,7 +2096,8 @@ document.addEventListener('click',e=>{
  if(action==='studioShop'){view.page='studioShop';view.panel=null;view.placing=null;render();return;}
  if(action==='startPlace'&&(palette.some(p=>p[0]===button.dataset.type)||T[button.dataset.type])){view.placing=button.dataset.type;view.panel=null;view.chosen=null;view.mode='select';render();return;}
  
-if(action==='studioBom'||action==='studioCuts'||action==='studioWiring'){view.page=action;view.panel=null;view.placing=null;render();return;}
+if(action==='connPick'){const w=S.wires.find(x=>String(x.id)===button.dataset.id);if(!w)return;view.page='design';view.panel=null;view.trace=key(w.id);view.wsel=w.id;view.cam=null;const g=graph();render();zoomSelection(g);render();return;}
+ if(action==='studioBom'||action==='studioCuts'||action==='studioWiring'||action==='studioConn'){view.page=action;view.panel=null;view.placing=null;render();return;}
  if(['design','orbit','select','connect','pan','junction','loom'].includes(action)){view.panel=null;view.placing=null;}
  if(action==='bulkheadMockup')return openBulkheadMockup($('t-formboard'));
  const g=graph();

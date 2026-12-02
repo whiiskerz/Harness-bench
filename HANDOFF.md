@@ -33,3 +33,10 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - Generic connector graphic from cavity count for custom/generated housings, front/rear view toggle (`node.rear`).
 - Service loops (`segment.loop`, added to cut length) and per-run expand/collapse of conductors (`expanded`/`collapsed`).
 - Tests: tap-wire, sections-materials, loom-graphics browser tests (chained in workspace-smoke).
+
+## v0.35.0-views (harness.design-style views + canvas tools)
+- Tabs follow harness.design: Schematic (wiring sheet), Layout (formboard), Parts (BOM), Connections (new searchable wire table; tap a row to find it in Layout), plus 3D, Cut list, Export.
+- On-canvas cavity cards for Tap wire (toggle "Use cavity lists" for the panel). Tools button (bottom right): routing mode (manual/auto/angled), Tidy layout, zoom to selection, snap + guides, multi-select with align/space, fold/hide panels, full screen.
+- Routing is geometry only: waypoints (`segment.pts`), per-run `route`, project `routeMode`. Tests prove wires and measured lengths are unchanged by routing/tidy on blank, relay template, HD30 and LS demos.
+- Looks: DR-25/braid/split loom skins, heat-shrink transition caps, exposed fanned conductors, shield and twist drawing, service loops counted once.
+- Not done vs harness.design: split-screen schematic+layout, revisions/snapshots, share links, xlsx wiring table, title blocks in PDF, parts catalog search.

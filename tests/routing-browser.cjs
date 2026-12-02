@@ -22,6 +22,7 @@ module.exports=async function testRouting(browser,url){
   await page.evaluate(()=>{const s=S.wfFormboard.segments[0];s.length=14;s.loop=3;s.sleeve='DR-25';});
   await page.locator('[data-fb="fit"]').click();
   const before=await snap();
+  await page.locator('[data-fb="tools"]').click();
   // routing modes change geometry only
   const segPath=()=>page.evaluate(()=>document.querySelector('#wfFormSvg [data-seg] path:nth-of-type(2)').getAttribute('d'));
   assert.match(await segPath(),/ C/);n++;
