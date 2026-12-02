@@ -23,7 +23,7 @@ module.exports=async function testLoomGraphics(browser,url){
   await page.locator('[data-fb="partRear"]').tap();
   assert.ok((await page.locator('#wfFormSvg').innerHTML()).includes('data-face="rear"'));n++;
   // wire it by tapping cavities
-  await page.locator('[data-fb="tapWire"]').tap();
+  await page.locator('[data-fb="tapWire"]').tap();await page.locator('[data-fb="twOv"]').tap();
   await page.locator('[data-node="'+await nid(0)+'"]').first().tap();await page.locator('.ds-tw [data-fb="twCav"][data-side="a"][data-i="0"]').tap();
   await page.locator('[data-node="'+await nid(1)+'"]').first().tap();await page.locator('.ds-tw [data-fb="twCav"][data-side="b"][data-i="0"]').tap();
   assert.equal(await page.evaluate(()=>S.wires.length),1);n++;
