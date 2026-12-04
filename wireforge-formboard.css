@@ -279,3 +279,16 @@ body:has(.ds-shell):has(#t-formboard:not([hidden])) {overflow:hidden}
 .ds-viewbar button.active{background:#2f6f86!important}
 .ds-toolsbtn{position:absolute;right:12px;bottom:100px;z-index:9;opacity:1}
 .ds-viewbar{position:fixed!important}.ds-toolsbtn{position:fixed!important;bottom:100px!important}.ds-viewbar{bottom:150px!important}
+
+/* split view: schematic left, layout right */
+.ds-splitpane{position:absolute;left:0;top:0;padding-top:58px;box-sizing:border-box;bottom:0;width:44%;overflow:auto;background:#f6f6f3;border-right:2px solid #1f6f5c;z-index:2}
+.ds-splitpane svg{zoom:.55}
+#t-formboard .ds-split .ds-modes{left:72%}
+#t-formboard .ds-split .ds-steps{left:72%;max-width:calc(56% - 24px)}
+#t-formboard .ds-split .ds-panel{width:270px!important;max-width:270px}
+.ds-splitpane .ds-schematic{position:relative;inset:auto;min-height:100%;padding-top:0;overflow:visible}
+.ds-split .ds-desk>#wfFormSvg{left:44%;width:56%}
+.ds-split .ds-rail{left:calc(44% + 8px)}
+.ds-splitpane .hl{filter:drop-shadow(0 0 4px #e8a317);outline:2px solid #e8a317}
+.ds-splitpane [data-wiredetail].hl path,.ds-splitpane [data-wiredetail].hl line{stroke:#e8a317;stroke-width:3}
+@media(max-width:900px){.ds-splitpane{width:48%}.ds-split .ds-desk>#wfFormSvg{left:48%;width:52%}.ds-split .ds-rail{left:calc(48% + 8px)}}
