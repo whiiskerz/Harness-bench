@@ -40,3 +40,8 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - Routing is geometry only: waypoints (`segment.pts`), per-run `route`, project `routeMode`. Tests prove wires and measured lengths are unchanged by routing/tidy on blank, relay template, HD30 and LS demos.
 - Looks: DR-25/braid/split loom skins, heat-shrink transition caps, exposed fanned conductors, shield and twist drawing, service loops counted once.
 - Not done vs harness.design: split-screen schematic+layout, revisions/snapshots, share links, xlsx wiring table, title blocks in PDF, parts catalog search.
+
+## v0.36.0-split
+- New "Split" tab button: Schematic (left) + Layout (right). Tap a part or wire in the schematic to select/zoom it in Layout; selecting in Layout highlights it in the schematic (`splitHighlight`).
+- Test: tests/split-view-browser.cjs (chained in workspace-smoke).
+- Not done yet: revisions/snapshots, share links, xlsx wiring table, PDF title blocks, catalog search, visual restyle. Side inspector is wide in split view (use Tools > hide panels).
