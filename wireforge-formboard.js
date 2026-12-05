@@ -529,7 +529,7 @@ function leadRows(){
   for(const w of ends.length?ends:[null]){
    const e=w&&(w.a.p===p.id?w.b:w.a);
    const sp=window.WF_PIG?.isPig(p.t)?WF_PIG.spec(p.t,pin.p):null;
-   rows.push({p,i,pin,w,e,sp,sig:w?.sig||draft.sig||plabel(p,i)||'',color:w?.color||draft.color||sp?.color||'',awg:w?.awg||draft.awg||'',
+   rows.push({p,i,pin,w,e,sp,sig:w?.sig||draft.sig||plabel(p,i)||'',color:w?.color||draft.color||sp?.color||'',awg:w?.awg||draft.awg||sp?.awg||'',
     status:w?'Connected':(p.wfFlying||p.wfLeadDrafts?.[i])?'Flying lead':'Open cavity'});
   }
  }
@@ -552,7 +552,7 @@ function leadDrawing(rows){
 }
 function pigPanel(row){
  const sp=row.sp;if(!sp)return '';
- const m=WF_PIG.molex(row.p.t),n=WF_PIG.notes,tag={official:'Verified · MaxxECU wiring PDF',owner:'Owner-supplied',tbd:'Not verified'}[sp.status];
+ const m=WF_PIG.molex(row.p.t),n=WF_PIG.notes,tag={official:'Verified · MaxxECU wiring PDF',owner:'Owner-supplied',supplier:'Supplier sheet (owner-supplied)',tbd:'Not verified'}[sp.status];
  return '<div class="fb-lead-spec"><p><b>ECU function:</b> '+h(sp.fn)+' <small>(ECU pin function, separate from your vehicle assignment)</small></p>'+
   '<p><b>Wire:</b> '+h(row.color||'Color TBD')+' · '+h(row.awg?row.awg+' AWG':'size TBD (your design choice)')+'</p>'+
   '<p><b>Contact:</b> '+h(sp.contact)+'. '+h(n.contactStatus)+'</p>'+
@@ -975,7 +975,7 @@ function firstCard(){
  const back=view.home&&S.parts.length?btn('home','Back to project'):'';
  const tiles='<div class="ds-dash">'+tile('dashBlank','Blank project','Start empty')+tile('dashOpen','Open project','Your saved projects')+tile('dashImport','Import project','Open a project file')+tile('dashCsv','Import CSV','Wire list from a spreadsheet')+'</div>';
  const tpl='<div class="ds-dash-sec"><h3>Templates</h3><div class="ds-dash">'+root.WF_LIB.TEMPLATES.map(t=>'<button type="button" class="ds-tile" data-fb="tpl" data-id="'+t.id+'"><b>'+h(t.name)+'</b><small>'+h(t.desc)+'</small></button>').join('')+'</div></div>';
- const demos='<div class="ds-dash-sec"><h3>Demonstration harnesses</h3><div class="ds-first-or">'+btn('loadHD30Demo','Load Demo Harness → MaxxECU Race / HD30')+btn('loadLSDemo','Load Demo Harness → E90 LS dual HD30')+btn('loom','Or open the sample E90 layout')+'</div></div>';
+ const demos='<div class="ds-dash-sec"><h3>Demonstration harnesses</h3><div class="ds-first-or">'+btn('loadHD30Demo','Load Demo Harness → MaxxECU Race / HD30')+btn('loadLSDemo','Load Demo Harness → E90 LS dual HD30')+btn('loadFlyLead','Load Demo Harness → MaxxECU flying lead / bulkhead')+btn('loom','Or open the sample E90 layout')+'</div></div>';
  return '<div class="ds-first"><h2>'+(view.home&&S.parts.length?'Home':'Start a harness')+'</h2>'+back+tiles+
   '<h3>Add a part</h3><p>Search or pick a category, then tap a result and tap the canvas to place it.</p>'+
   '<input id="dsFirstQ" type="search" placeholder="Search parts, connectors, sensors, relays" value="'+h(view.firstQ||'')+'" autocomplete="off">'+catChips('firstCat',view.firstCat)+
@@ -1142,7 +1142,7 @@ function makeWire(g,src,dst){
  if(cavOcc(p,A.i,A.s).length||cavOcc(q,B.i,B.s).length){toast('That cavity is already used.');return null;}
  const lead=isLead(p,A.i)?[p,A.i]:isLead(q,B.i)?[q,B.i]:null,draft=lead?lead[0].wfLeadDrafts?.[lead[1]]||{}:{};
  const spec=lead&&root.WF_PIG?.isPig(lead[0].t)?WF_PIG.spec(lead[0].t,T[lead[0].t].pins[lead[1]].p):null;
- const w=mkW(A,B,{id:nid(),wid:nextWid(),sig:draft.sig||(lead?plabel(lead[0],lead[1]):''),awg:draft.awg||0,color:draft.color||spec?.color||'',wfWirePart:draft.wirePart,wfMarkers:draft.markers,measuredOnly:true,autoRoute:true,wfFlyingWire:!!lead,wfSupplied:!!(lead&&T[lead[0].t].suppliedLeads)});
+ const w=mkW(A,B,{id:nid(),wid:nextWid(),sig:draft.sig||(lead?plabel(lead[0],lead[1]):''),awg:draft.awg||spec?.awg||0,color:draft.color||spec?.color||'',wfWirePart:draft.wirePart,wfMarkers:draft.markers,measuredOnly:true,autoRoute:true,wfFlyingWire:!!lead,wfSupplied:!!(lead&&T[lead[0].t].suppliedLeads)});
  S.wires.push(w);
  if(path(g,sn.id,dn.id)===null)addSegment(g,sn.id,dn.id);
  return w;
@@ -1274,6 +1274,39 @@ function loadHD30Demo(){
  addSegment(g,g.nodes[0].id,g.nodes[3].id);Object.assign(g.segments[1],{length:5.91,label:'Local fused supply'});
  UNDO.length=0;REDO.length=0;syncUndo();S.parts=parts;S.wires=wires;S.looms=[{id:60,name:'ECU Main Bulkhead',ref:'L01',cover:'DR-25',color:'#343b40',lengthMm:450}];S.nid=63;S.zones=[];S.circuitBook=[];S.wfBranches=[];S.examples=false;S.pro=null;S.wfFormboard=g;S.wfVaultId=null;S.wfProjectName=D.name;S.wfDemoNotice=D.notice;S.tab='formboard';
  resetDesignSelection();view.demoFit=true;view.cam=null;view.look='loom';view.page='design';view.advanced=false;save();root.WFPro?.saveNamed({asNew:true,name:D.name});render();
+}
+function loadFlyingLeadDemo(){
+ if((S.parts.length||S.wires.length)&&!confirm('Load the flying-lead bulkhead example as a new project? Your current project will be saved separately first.'))return;
+ if((S.parts.length||S.wires.length)&&!root.WFPro?.saveNamed({asNew:false,name:S.wfProjectName||S.projectName||'Previous harness'}))return;
+ const name='MaxxECU Race flying lead → HD30 bulkhead (car example, proposed)';
+ const notice='PROPOSED EXAMPLE — NOT APPROVED, NOT FOR FABRICATION. Lead colors, gauges and circuits come from the supplier sheet; lengths, contacts, shield construction, fusing and HD30 cavity sizes are TBD. Only circuits that must reach the engine bay cross the bulkhead; the rest are marked unused (restorable).';
+ const p=(id,t,nm,x,y,rotation)=>({id,t,name:nm,x,y,rotation,pl:{}});
+ const parts=[p(1,'mxsho_a','C1 · Flying lead A',140,180,180),p(2,'mxsho_b','C2 · Flying lead B',140,520,180),p(3,'hd30_demo_socket','X1 plug (cabin)',720,300,0),p(4,'hd30_demo_pin','X2 recept. (engine bay)',1010,300,180)];
+ parts[0].wfPN=root.WF_SHOAYER.pnA;parts[1].wfPN=root.WF_SHOAYER.pnB;parts[2].mate=4;parts[3].mate=3;
+ /* bulkhead order: noisy power-switching first, low-level signals last, spares at the end */
+ const order=[['A','K1'],['A','K2'],['A','M1'],['A','M2'],['A','M3'],['A','L3'],['A','L2'],['A','L1'],
+  ['A','A2'],['A','A3'],['A','B2'],['A','B3'],['A','C2'],['A','C3'],['A','D2'],['A','D3'],
+  ['B','H4'],['B','H2'],['B','H1'],['B','H3'],
+  ['A','G1'],['A','H1'],['A','F1'],['A','F2'],['A','G2'],
+  ['A','H3'],['A','H2'],['A','H4'],
+  ['B','E1'],['B','E2'],['B','E3'],
+  ['A','F3'],['A','F4'],['A','G3'],['A','G4'],['A','D1'],
+  ['A','E1'],['A','E2']];
+ const g=fresh(),wires=[];let next=20;
+ for(const q of parts){const n=addNode(g,q.x,q.y,q.name,q.id);n.rotation=q.rotation;}
+ addSegment(g,g.nodes[0].id,g.nodes[2].id);Object.assign(g.segments[0],{length:450/25.4,label:'L01 · Flying lead A to bulkhead',sleeve:'DR-25',wfDemoMm:450,needsMeasure:true});
+ addSegment(g,g.nodes[1].id,g.nodes[2].id);Object.assign(g.segments[1],{length:450/25.4,label:'L02 · Flying lead B to bulkhead',sleeve:'DR-25',wfDemoMm:450,needsMeasure:true});
+ const plug=parts[2],mate=parts[3],used=new Set();
+ order.forEach(([side,pin],slot)=>{
+  const ecu=parts[side==='A'?0:1],row=root.WF_SHOAYER[side].find(r=>r.pin===pin),i=T[ecu.t].pins.findIndex(x=>x.p===pin);
+  plug.pl[slot]=mate.pl[slot]=row.fn;used.add(ecu.id+':'+i);
+  wires.push(mkW({p:ecu.id,i},{p:plug.id,i:slot},{id:next++,wid:'W'+String(wires.length+1).padStart(2,'0'),sig:row.fn,awg:row.awg,color:row.color,loom:60,measuredOnly:true,auditStatus:'unverified',auditNotes:'Supplier sheet lead '+side+'-'+pin+(row.code==='SH'?' · shielded '+row.cores+'-core cable, construction TBD':'')+'. '+notice,wfFlyingWire:true,wfSupplied:true,wfBulkSlot:slot}));
+ });
+ const can=wires.filter(w=>/^CAN [HL]$/.test(w.sig));if(can.length===2){const pair=next++;can.forEach(w=>w.tw=pair);}
+ const stay=new Set(['0:M4','0:E3','0:L4','1:G4']);
+ for(const q of parts.slice(0,2))for(const [i,pin] of T[q.t].pins.entries()){if(used.has(q.id+':'+i)||stay.has((q.id-1)+':'+pin.p))continue;q.wfUnused??={};q.wfUnused[i]=true;}
+ UNDO.length=0;REDO.length=0;syncUndo();S.parts=parts;S.wires=wires;S.looms=[{id:60,name:'ECU flying leads to bulkhead',ref:'L01',cover:'DR-25',color:'#343b40',lengthMm:450}];S.nid=next+3;S.zones=[];S.circuitBook=[];S.wfBranches=[];S.examples=false;S.pro=null;S.wfFormboard=g;S.wfVaultId=null;S.wfProjectName=name;S.wfDemoNotice=notice;S.tab='formboard';
+ resetDesignSelection();view.demoFit=true;view.cam=null;view.look='loom';view.page='design';view.advanced=false;save();root.WFPro?.saveNamed({asNew:true,name});render();
 }
 function importWireCSV(){
  const d=document.createElement('dialog');d.innerHTML='<h3>Import wire CSV</h3><p>Use existing connector names and cavity labels. Includes no automatic electrical approval. Bulk connectors require FromSide/ToSide.</p><input type="file" accept=".csv,text/csv" id="hdCsvFile"><textarea id="hdCsvText" rows="9" style="width:100%" placeholder="WireID,From,FromPin,To,ToPin,Circuit,Color,Stripe,AWG,LengthIn"></textarea><p role="status" id="hdCsvStatus"></p><button type="button" id="hdCsvApply">Validate and import</button> <button type="button" id="hdCsvClose">Cancel</button>';
@@ -2091,6 +2124,7 @@ document.addEventListener('click',e=>{
  if(action==='dashCsv')return importWireCSV();
  if(action==='tpl')return loadTemplate(button.dataset.id);
  if(action==='loadLSDemo')return loadLSBulkheadDemo();
+ if(action==='loadFlyLead')return loadFlyingLeadDemo();
  if(action==='editRun'){view.wsel=null;view.pick=null;view.wdraft=null;render();return;}
  if(action==='contMate'){
   const w=S.wires.find(x=>x.id===view.wsel),c=w&&contTarget(w),g0=graph(),nn=c&&g0.nodes.find(x=>x.partId===c.p.id);
