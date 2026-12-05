@@ -6,7 +6,9 @@
  const OFF='MaxxECU RACE (REV9+) wiring PDF',OWN='Owner-supplied';
  const MOLEX={
   mxpig48:{name:'C1 · 48-pin main',housing:'643203311',cover:'643201301',contacts:['643231039','643231029','643221029']},
-  mxpig32:{name:'C2 · 32-pin black',housing:'0643193211',cover:'0643191201',contacts:['643231029','643221029']}
+  mxpig32:{name:'C2 · 32-pin black',housing:'0643193211',cover:'0643191201',contacts:['643231029','643221029']},
+  mxsho_a:{name:'Connector A · 48-pin',housing:'643203311',cover:'TBD',contacts:[]},
+  mxsho_b:{name:'Connector B · 32-pin',housing:'643193211',cover:'TBD',contacts:[]}
  };
  const molexStatus='Owner-supplied reference number. Not confirmed in the MaxxECU documents checked (store page names the 32-pin Molex connector but lists no housing, cover or contact numbers). Confirm with MaxxECU or Molex before ordering.';
  const contactStatus='Contact quantity and crimp range do not say which cavity uses which terminal.';
@@ -27,7 +29,9 @@
   }
   return{};
  }
+ const SHO={mxsho_a:'A',mxsho_b:'B'};
  function build(t){
+  if(SHO[t]){const out={};window.WF_SHOAYER[SHO[t]].forEach(r=>{const sh=r.code==='SH';out[r.pin]={fn:r.fn,contact:'TBD',awg:r.awg,color:r.color,group:sh?'Shielded '+r.cores+'-core cable · core colors, gauge and shield termination not stated':'',note:'Supplier sheet: '+r.code+(sh?r.cores:'-'+r.awg)+'. '+window.WF_SHOAYER.source,status:'supplier'};});return out;}
   const rows=t==='mxpig48'?MAXXECU_MAIN.map(r=>[r[0],r[1]]):MAXXECU_AUX;
   const out={};
   rows.forEach(r=>{out[r[0]]=Object.assign({fn:r[1],contact:'TBD',awg:0,color:'',group:'',note:'',status:'tbd'},rule(t,r[1],r[0]))});
@@ -35,7 +39,7 @@
  }
  const cache={};
  window.WF_PIG={
-  isPig:t=>t==='mxpig48'||t==='mxpig32',
+  isPig:t=>t==='mxpig48'||t==='mxpig32'||t==='mxsho_a'||t==='mxsho_b',
   spec(t,cav){cache[t]??=build(t);return cache[t][cav]||null},
   molex:t=>MOLEX[t],
   notes:{molexStatus,contactStatus,sizeStatus},

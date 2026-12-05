@@ -45,3 +45,9 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - New "Split" tab button: Schematic (left) + Layout (right). Tap a part or wire in the schematic to select/zoom it in Layout; selecting in Layout highlights it in the schematic (`splitHighlight`).
 - Test: tests/split-view-browser.cjs (chained in workspace-smoke).
 - Not done yet: revisions/snapshots, share links, xlsx wiring table, PDF title blocks, catalog search, visual restyle. Side inspector is wide in split view (use Tools > hide panels).
+
+## v0.37.0-lead
+- New parts `mxsho_a` / `mxsho_b`: MaxxECU Race flying lead per the Shoayer supplier sheet (housings 643203311 / 643193211), 48 + 32 leads with supplier color, gauge and circuit. Data in index.html (`WF_SHOAYER`); status "supplier". SHIELDED leads = multi-core shielded cable, core colors/gauge not stated.
+- Sheet discrepancy: two copies of the sheet differ on A19 (E3) and A30 (H2); filled copy used.
+- Demo "MaxxECU flying lead / bulkhead" (`loadFlyingLeadDemo`): 38 engine-bay circuits cross an HD30 plug, grouped injectors / ignition / throttle motor / sensors / trigger / knock / wideband / CAN; EGT, spare I/O unused (restorable); 12V ECU, shield GND and engine grounds stay off the bulkhead. PROPOSED, nothing approved. Lengths 450 mm placeholder (needs measuring).
+- Test: tests/flying-lead-browser.cjs (chained).

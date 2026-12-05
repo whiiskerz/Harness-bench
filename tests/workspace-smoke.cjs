@@ -98,6 +98,7 @@ const testFormboard=require('./formboard-browser.cjs');
   await require("./routing-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./connections-view-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./split-view-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
+  await require("./flying-lead-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./pigtail48-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./canvas-studio-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
  }finally{await browser.close()}
