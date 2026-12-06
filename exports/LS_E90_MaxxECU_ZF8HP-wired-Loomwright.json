@@ -1,0 +1,4266 @@
+{
+  "schema": "wireforge.saved-project.v1",
+  "version": 1,
+  "createdAt": "2026-12-06T00:00:00.000Z",
+  "updatedAt": "2026-12-06T00:00:00.000Z",
+  "name": "LS E90 MaxxECU ZF8HP — Rebuilt",
+  "project": {
+    "parts": [
+      {
+        "id": "1",
+        "t": "usr001",
+        "x": 40,
+        "y": 40,
+        "name": "6 Fuse Panel",
+        "pl": {
+          "0": "Ignition +12v",
+          "1": "ECU +12v",
+          "2": "8HP Wakeup",
+          "3": "Flex Fuel",
+          "4": "Starlights/ Pump Relays",
+          "5": "Can Keypad"
+        }
+      },
+      {
+        "id": "2",
+        "t": "usr002",
+        "x": 370,
+        "y": 40,
+        "name": "DCT SHIFTER",
+        "pl": {
+          "0": "UPSHIFT",
+          "1": "DOWN SHIFT",
+          "2": "GND"
+        }
+      },
+      {
+        "id": "3",
+        "t": "usr003",
+        "x": 700,
+        "y": 40,
+        "name": "Flex Fuel Sensor",
+        "pl": {
+          "0": "+12v",
+          "1": "GND",
+          "2": "SIgnal Out"
+        }
+      },
+      {
+        "id": "4",
+        "t": "usr004",
+        "x": 1030,
+        "y": 40,
+        "name": "Battery",
+        "pl": {
+          "0": "+12v",
+          "1": "GND"
+        }
+      },
+      {
+        "id": "5",
+        "t": "usr005",
+        "x": 1360,
+        "y": 40,
+        "name": "AC COMPRESSOR",
+        "pl": {
+          "0": "AC COMPRESSOR"
+        }
+      },
+      {
+        "id": "6",
+        "t": "usr006",
+        "x": 1690,
+        "y": 40,
+        "name": "Nitrous Solenoid",
+        "pl": {
+          "0": "Solenoid trigger",
+          "1": "GND"
+        }
+      },
+      {
+        "id": "7",
+        "t": "usr007",
+        "x": 2020,
+        "y": 40,
+        "name": "Rad Fan",
+        "pl": {
+          "0": "PIN 20 PWM"
+        }
+      },
+      {
+        "id": "8",
+        "t": "usr008",
+        "x": 40,
+        "y": 322,
+        "name": "DT6_PWR",
+        "pl": {
+          "0": "Ignition +12v",
+          "1": "ECU +12v",
+          "2": "IGN PWR",
+          "3": "ECU_SW12V"
+        }
+      },
+      {
+        "id": "9",
+        "t": "usr009",
+        "x": 370,
+        "y": 322,
+        "name": "SUB6_SENSOR",
+        "pl": {
+          "0": "SENSOR_5V",
+          "1": "SENSOR_GND",
+          "2": "",
+          "3": "",
+          "4": "",
+          "5": ""
+        }
+      },
+      {
+        "id": "10",
+        "t": "usr010",
+        "x": 700,
+        "y": 322,
+        "name": "SUB4_CONTROL",
+        "pl": {
+          "0": "",
+          "1": "",
+          "2": "NOS",
+          "3": ""
+        }
+      },
+      {
+        "id": "11",
+        "t": "usr011",
+        "x": 1030,
+        "y": 322,
+        "name": "Dual 70X Amp Relay Module",
+        "pl": {
+          "0": "",
+          "1": "Pump 1 Output",
+          "2": "Pump 2 Output",
+          "3": "Switched +12",
+          "4": "GPO2",
+          "5": "GPO3",
+          "6": "Switched +12"
+        }
+      },
+      {
+        "id": "12",
+        "t": "usr012",
+        "x": 1360,
+        "y": 322,
+        "name": "Dual 70X Amp Relay Module",
+        "pl": {
+          "0": "",
+          "1": "",
+          "2": "",
+          "3": "",
+          "4": "",
+          "5": "",
+          "6": ""
+        }
+      },
+      {
+        "id": "13",
+        "t": "usr013",
+        "x": 1690,
+        "y": 322,
+        "name": "Surge Tank Pumps",
+        "pl": {
+          "0": "",
+          "1": "",
+          "2": "",
+          "3": ""
+        }
+      },
+      {
+        "id": "14",
+        "t": "usr014",
+        "x": 2020,
+        "y": 322,
+        "name": "Ground Bus",
+        "pl": {
+          "0": "",
+          "1": "FP 1",
+          "2": "FP2",
+          "3": "Starlights",
+          "4": "Valved Mufflers",
+          "5": "NOS GND"
+        }
+      },
+      {
+        "id": "15",
+        "t": "usr015",
+        "x": 40,
+        "y": 621,
+        "name": "Can Keypad",
+        "pl": {
+          "0": "PWR",
+          "1": "GND",
+          "2": "CAN L",
+          "3": "CAN H"
+        }
+      },
+      {
+        "id": "16",
+        "t": "usr016",
+        "x": 370,
+        "y": 621,
+        "name": "BAY STUDS",
+        "pl": {
+          "0": "+12v",
+          "1": "GND"
+        }
+      },
+      {
+        "id": "17",
+        "t": "usr017",
+        "x": 700,
+        "y": 621,
+        "name": "CIG 12v Trigger",
+        "pl": {
+          "0": "CIg 12v trigger"
+        }
+      },
+      {
+        "id": "18",
+        "t": "usr018",
+        "x": 1030,
+        "y": 621,
+        "name": "Chassis CAN",
+        "pl": {
+          "0": "CAN H",
+          "1": "CAN L"
+        }
+      },
+      {
+        "id": "19",
+        "t": "usr019",
+        "x": 1360,
+        "y": 621,
+        "name": "StarLights",
+        "pl": {
+          "0": "+12v",
+          "1": "GND"
+        }
+      },
+      {
+        "id": "20",
+        "t": "usr020",
+        "x": 1690,
+        "y": 621,
+        "name": "Valved Mufflers",
+        "pl": {
+          "0": "+12v",
+          "1": "GND"
+        }
+      },
+      {
+        "id": "21",
+        "t": "usr021",
+        "x": 2020,
+        "y": 621,
+        "name": "Fuel Pressure Sensor",
+        "pl": {
+          "0": "+5V",
+          "1": "GND",
+          "2": "Signal Out"
+        }
+      },
+      {
+        "id": "22",
+        "t": "usr022",
+        "x": 40,
+        "y": 901,
+        "name": "X6021 OEM Tap (Paddle)",
+        "pl": {
+          "0": "Pin 11 - GND",
+          "1": "Pin 12 - to AIN1"
+        }
+      },
+      {
+        "id": "23",
+        "t": "usr023",
+        "x": 370,
+        "y": 901,
+        "name": "OEM AC Pressure Switch Tap (Posi-Tap)",
+        "pl": {
+          "0": "AC Pressure Switch (OEM)"
+        }
+      },
+      {
+        "id": "24",
+        "t": "usr024",
+        "x": 700,
+        "y": 901,
+        "name": "X60001 OEM Tap (Brake Switch)",
+        "pl": {
+          "0": "Pin 38 - Brake Switch Signal"
+        }
+      },
+      {
+        "id": "25",
+        "t": "usr025",
+        "x": 1030,
+        "y": 901,
+        "name": "MAXXECU RACE C1 — 48-WAY CMC (64320-3311)",
+        "pl": {
+          "0": "GPO 5",
+          "1": "IGN 1",
+          "2": "IGN 2",
+          "3": "GPO 8/TACHO",
+          "4": "GPO 6",
+          "5": "IGN 3",
+          "6": "IGN 4",
+          "7": "GPO 1",
+          "8": "GPO 7",
+          "9": "IGN 5",
+          "10": "IGN 6",
+          "11": "GPO 2",
+          "12": "WBO 2 HEATER -",
+          "13": "IGN 7",
+          "14": "IGN 8",
+          "15": "GPO 3",
+          "16": "CAN H",
+          "17": "CAN L",
+          "18": "GND SHIELD",
+          "19": "GPO 4",
+          "20": "CLT",
+          "21": "IAT",
+          "22": "WBO2 VREF",
+          "23": "WBO2 VS",
+          "24": "+5V SENSOR SUPPLY",
+          "25": "TPS/AIN",
+          "26": "WBO2 IP",
+          "27": "WBO2 RCAL",
+          "28": "SENSOR GND",
+          "29": "TRIGGER GND",
+          "30": "TRIGGER",
+          "31": "HOME",
+          "32": "AIN 1",
+          "33": "AIN 2",
+          "34": "AIN 3",
+          "35": "AIN 4",
+          "36": "INJ 1",
+          "37": "INJ 2",
+          "38": "DIN/VR 1",
+          "39": "DIN/VR 2",
+          "40": "INJ 8",
+          "41": "INJ 7",
+          "42": "INJ 6",
+          "43": "ENGINE GND",
+          "44": "INJ 3",
+          "45": "INJ 4",
+          "46": "INJ 5",
+          "47": "+12V ECU POWER SUPPLY"
+        }
+      },
+      {
+        "id": "26",
+        "t": "usr026",
+        "x": 1360,
+        "y": 901,
+        "name": "MAXXECU RACE C2 — 32-WAY CMC (64319-3211)",
+        "pl": {
+          "0": "EGT 5+",
+          "1": "EGT 6+",
+          "2": "EGT 7+",
+          "3": "EGT 8+",
+          "4": "EGT 5-",
+          "5": "EGT 6-",
+          "6": "EGT 7-",
+          "7": "EGT 8-",
+          "8": "EGT 1+",
+          "9": "EGT 2+",
+          "10": "EGT 3+",
+          "11": "EGT 4+",
+          "12": "EGT 1-",
+          "13": "EGT 2-",
+          "14": "EGT 3-",
+          "15": "EGT 4-",
+          "16": "KNOCK GND — GEN IV dual-knock only; unused on Gen III",
+          "17": "KNOCK 1",
+          "18": "KNOCK 2 — GEN IV only; unused on Gen III",
+          "19": "AIN 6",
+          "20": "AIN 7",
+          "21": "AIN 8",
+          "22": "DIN/VR 4",
+          "23": "DIN /VR 5",
+          "24": "GPO 15 +12V",
+          "25": "GPO 16 +12V",
+          "26": "AIN 5",
+          "27": "ENGINE GND",
+          "28": "MOTOR 2+",
+          "29": "MOTOR 1-",
+          "30": "MOTOR 2-",
+          "31": "MOTOR 1+"
+        }
+      },
+      {
+        "id": "27",
+        "t": "usr027",
+        "x": 1690,
+        "y": 901,
+        "name": "Injector 1",
+        "pl": {
+          "0": "",
+          "1": ""
+        }
+      },
+      {
+        "id": "28",
+        "t": "usr028",
+        "x": 2020,
+        "y": 901,
+        "name": "Injector 2",
+        "pl": {
+          "0": "",
+          "1": ""
+        }
+      },
+      {
+        "id": "29",
+        "t": "usr029",
+        "x": 40,
+        "y": 1897,
+        "name": "Injector 3",
+        "pl": {
+          "0": "",
+          "1": ""
+        }
+      },
+      {
+        "id": "30",
+        "t": "usr030",
+        "x": 370,
+        "y": 1897,
+        "name": "Injector 4",
+        "pl": {
+          "0": "",
+          "1": ""
+        }
+      },
+      {
+        "id": "31",
+        "t": "usr031",
+        "x": 700,
+        "y": 1897,
+        "name": "Injector 5",
+        "pl": {
+          "0": "",
+          "1": ""
+        }
+      },
+      {
+        "id": "32",
+        "t": "usr032",
+        "x": 1030,
+        "y": 1897,
+        "name": "Injector 6",
+        "pl": {
+          "0": "",
+          "1": ""
+        }
+      },
+      {
+        "id": "33",
+        "t": "usr033",
+        "x": 1360,
+        "y": 1897,
+        "name": "Injector 7",
+        "pl": {
+          "0": "",
+          "1": ""
+        }
+      },
+      {
+        "id": "34",
+        "t": "usr034",
+        "x": 1690,
+        "y": 1897,
+        "name": "Injector 8",
+        "pl": {
+          "0": "",
+          "1": ""
+        }
+      },
+      {
+        "id": "35",
+        "t": "usr035",
+        "x": 2020,
+        "y": 1897,
+        "name": "D585 TRUCK COIL 1",
+        "pl": {
+          "0": "A — POWER GROUND",
+          "1": "B — SENSOR / SIGNAL GROUND",
+          "2": "C — IGNITION TRIGGER",
+          "3": "D — SWITCHED +12V"
+        }
+      },
+      {
+        "id": "36",
+        "t": "usr036",
+        "x": 40,
+        "y": 2177,
+        "name": "D585 TRUCK COIL 2",
+        "pl": {
+          "0": "A — POWER GROUND",
+          "1": "B — SENSOR / SIGNAL GROUND",
+          "2": "C — IGNITION TRIGGER",
+          "3": "D — SWITCHED +12V"
+        }
+      },
+      {
+        "id": "37",
+        "t": "usr037",
+        "x": 370,
+        "y": 2177,
+        "name": "D585 TRUCK COIL 3",
+        "pl": {
+          "0": "A — POWER GROUND",
+          "1": "B — SENSOR / SIGNAL GROUND",
+          "2": "C — IGNITION TRIGGER",
+          "3": "D — SWITCHED +12V"
+        }
+      },
+      {
+        "id": "38",
+        "t": "usr038",
+        "x": 700,
+        "y": 2177,
+        "name": "D585 TRUCK COIL 4",
+        "pl": {
+          "0": "A — POWER GROUND",
+          "1": "B — SENSOR / SIGNAL GROUND",
+          "2": "C — IGNITION TRIGGER",
+          "3": "D — SWITCHED +12V"
+        }
+      },
+      {
+        "id": "39",
+        "t": "usr039",
+        "x": 1030,
+        "y": 2177,
+        "name": "D585 TRUCK COIL 5",
+        "pl": {
+          "0": "A — POWER GROUND",
+          "1": "B — SENSOR / SIGNAL GROUND",
+          "2": "C — IGNITION TRIGGER",
+          "3": "D — SWITCHED +12V"
+        }
+      },
+      {
+        "id": "40",
+        "t": "usr040",
+        "x": 1360,
+        "y": 2177,
+        "name": "D585 TRUCK COIL 6",
+        "pl": {
+          "0": "A — POWER GROUND",
+          "1": "B — SENSOR / SIGNAL GROUND",
+          "2": "C — IGNITION TRIGGER",
+          "3": "D — SWITCHED +12V"
+        }
+      },
+      {
+        "id": "41",
+        "t": "usr041",
+        "x": 1690,
+        "y": 2177,
+        "name": "D585 TRUCK COIL 7",
+        "pl": {
+          "0": "A — POWER GROUND",
+          "1": "B — SENSOR / SIGNAL GROUND",
+          "2": "C — IGNITION TRIGGER",
+          "3": "D — SWITCHED +12V"
+        }
+      },
+      {
+        "id": "42",
+        "t": "usr042",
+        "x": 2020,
+        "y": 2177,
+        "name": "D585 TRUCK COIL 8",
+        "pl": {
+          "0": "A — POWER GROUND",
+          "1": "B — SENSOR / SIGNAL GROUND",
+          "2": "C — IGNITION TRIGGER",
+          "3": "D — SWITCHED +12V"
+        }
+      },
+      {
+        "id": "43",
+        "t": "usr043",
+        "x": 40,
+        "y": 2457,
+        "name": "COOLANT TEMP",
+        "pl": {
+          "0": "",
+          "1": ""
+        }
+      },
+      {
+        "id": "44",
+        "t": "usr044",
+        "x": 370,
+        "y": 2457,
+        "name": "IAT",
+        "pl": {
+          "0": "",
+          "1": ""
+        }
+      },
+      {
+        "id": "45",
+        "t": "usr045",
+        "x": 700,
+        "y": 2457,
+        "name": "WIDEBAND",
+        "pl": {
+          "0": "",
+          "1": "",
+          "2": "+12V H+",
+          "3": "",
+          "4": "",
+          "5": ""
+        }
+      },
+      {
+        "id": "46",
+        "t": "usr046",
+        "x": 1030,
+        "y": 2457,
+        "name": "DEUTSCH DT 12-WAY — ECU AUX / POWER (DT06-12SB)",
+        "pl": {
+          "0": "+12v Ignition Coil Supply",
+          "1": "Engine Ground",
+          "2": "",
+          "3": "",
+          "4": "",
+          "5": "Starter +12v",
+          "6": "+12v ECU POWER SUPPLY",
+          "7": "",
+          "8": "",
+          "9": "",
+          "10": "",
+          "11": "Alternator"
+        }
+      },
+      {
+        "id": "47",
+        "t": "usr047",
+        "x": 1360,
+        "y": 2457,
+        "name": "Boost Solenoid",
+        "pl": {
+          "0": "",
+          "1": ""
+        }
+      },
+      {
+        "id": "48",
+        "t": "usr048",
+        "x": 1690,
+        "y": 2457,
+        "name": "E-Throttle",
+        "pl": {
+          "0": "",
+          "1": "",
+          "2": "",
+          "3": "",
+          "4": "",
+          "5": ""
+        }
+      },
+      {
+        "id": "49",
+        "t": "usr049",
+        "x": 2020,
+        "y": 2457,
+        "name": "E-Pedal",
+        "pl": {
+          "0": "",
+          "1": "",
+          "2": "",
+          "3": "",
+          "4": "",
+          "5": ""
+        }
+      },
+      {
+        "id": "50",
+        "t": "usr050",
+        "x": 40,
+        "y": 2841,
+        "name": "Oil Pressure",
+        "pl": {
+          "0": "",
+          "1": "",
+          "2": ""
+        }
+      },
+      {
+        "id": "51",
+        "t": "usr051",
+        "x": 370,
+        "y": 2841,
+        "name": "GEN III 24x CRANK — MaxxECU ADAPTER 1957 (3-WAY SUPERSEAL)",
+        "pl": {
+          "0": "TRIGGER",
+          "1": "TRIGGER GND",
+          "2": "+5V SENSOR SUPPLY"
+        }
+      },
+      {
+        "id": "52",
+        "t": "usr052",
+        "x": 700,
+        "y": 2841,
+        "name": "GEN III REAR CAM — MaxxECU ADAPTER 1959 (3-WAY SUPERSEAL)",
+        "pl": {
+          "0": "HOME / CAM",
+          "1": "SENSOR GND",
+          "2": "+5V SENSOR SUPPLY"
+        }
+      },
+      {
+        "id": "53",
+        "t": "usr053",
+        "x": 1030,
+        "y": 2841,
+        "name": "GEN III REAR KNOCK SENSOR — SINGLE-WIRE",
+        "pl": {
+          "0": "KNOCK 1 signal — single-wire; sensor body grounded through engine block"
+        }
+      },
+      {
+        "id": "54",
+        "t": "usr054",
+        "x": 1360,
+        "y": 2841,
+        "name": "STARTER SOLENOID — 1-WAY TRIGGER TERMINAL",
+        "pl": {
+          "0": "Starter solenoid trigger +12V — START position only"
+        }
+      },
+      {
+        "id": "55",
+        "t": "usr055",
+        "x": 1690,
+        "y": 2841,
+        "name": "BOSCH ALTERNATOR — 2-WAY (MaxxECU ADAPTER 1955)",
+        "pl": {
+          "0": "Alternator excite / charge-lamp lead — switched +12V through charge lamp or ~500Ω/1W per MaxxECU",
+          "1": ""
+        }
+      },
+      {
+        "id": "56",
+        "t": "usr056",
+        "x": 2020,
+        "y": 2841,
+        "name": "Secondary WBO (CAN)",
+        "pl": {
+          "0": "+12V",
+          "1": "",
+          "2": "",
+          "3": ""
+        }
+      },
+      {
+        "id": "57",
+        "t": "usr057",
+        "x": 40,
+        "y": 3121,
+        "name": "DT8_GREY (1-8)",
+        "pl": {
+          "0": "SENSOR_5V",
+          "1": "SENSOR_GND",
+          "2": "PADDLE_INPUT",
+          "3": "SPARE_AIN2",
+          "4": "FUEL_PRESSURE",
+          "5": "AC_PRESSURE",
+          "6": "SPARE_IO_1",
+          "7": "RAD_FAN_PWM"
+        }
+      },
+      {
+        "id": "58",
+        "t": "usr058",
+        "x": 370,
+        "y": 3121,
+        "name": "DT8_BLACK (9-16)",
+        "pl": {
+          "0": "CAN_L",
+          "1": "CAN_H",
+          "2": "BRAKE_SWITCH",
+          "3": "UPSHIFT",
+          "4": "DOWNSHIFT",
+          "5": "FLEX_FUEL",
+          "6": "NOS",
+          "7": ""
+        }
+      },
+      {
+        "id": "59",
+        "t": "usr059",
+        "x": 700,
+        "y": 3121,
+        "name": "DEUTSCH DT 12-WAY — POWER / AUX",
+        "pl": {
+          "0": "IGN PWR",
+          "1": "Unused",
+          "2": "FP1_TRIG",
+          "3": "AC_REQ",
+          "4": "FP2_TRIG",
+          "5": "START_SIG",
+          "6": "ECU_SW12V",
+          "7": "",
+          "8": "",
+          "9": "",
+          "10": "",
+          "11": ""
+        }
+      },
+      {
+        "id": "60",
+        "t": "usr060",
+        "x": 1030,
+        "y": 3121,
+        "name": "DBW",
+        "pl": {
+          "0": "Sensor GND",
+          "1": "Sensor GND",
+          "2": "AIN 5",
+          "3": "+5V sensor supply",
+          "4": "+5V sensor supply",
+          "5": "AIN 8"
+        }
+      },
+      {
+        "id": "61",
+        "t": "usr061",
+        "x": 1360,
+        "y": 3121,
+        "name": "8HP Harness",
+        "pl": {
+          "0": "+12v Constant (Main) — TCU Pin 13",
+          "1": "+12v Switched (Wakeup) — TCU Pin 9",
+          "2": "GND — TCU Pin 14",
+          "3": "CAN L — TCU Pin 6",
+          "4": "CAN H — TCU Pin 5"
+        }
+      },
+      {
+        "id": "62",
+        "t": "usr062",
+        "x": 1690,
+        "y": 3121,
+        "name": "DEUTSCH DT 8-WAY — AUX I/O 1 (1–8)",
+        "pl": {
+          "0": "",
+          "1": "",
+          "2": "",
+          "3": "",
+          "4": "",
+          "5": "",
+          "6": "",
+          "7": "-"
+        }
+      },
+      {
+        "id": "63",
+        "t": "usr063",
+        "x": 2020,
+        "y": 3121,
+        "name": "DEUTSCH DT 8-WAY — AUX I/O 2 (9–16)",
+        "pl": {
+          "0": "",
+          "1": "",
+          "2": "",
+          "3": "",
+          "4": "",
+          "5": "",
+          "6": "",
+          "7": ""
+        }
+      },
+      {
+        "id": "64",
+        "t": "splice",
+        "x": 40,
+        "y": 3505,
+        "name": "Splice"
+      },
+      {
+        "id": "65",
+        "t": "splice",
+        "x": 370,
+        "y": 3505,
+        "name": "Splice"
+      },
+      {
+        "id": "66",
+        "t": "splice",
+        "x": 700,
+        "y": 3505,
+        "name": "Splice"
+      },
+      {
+        "id": "67",
+        "t": "splice",
+        "x": 1030,
+        "y": 3505,
+        "name": "Splice"
+      },
+      {
+        "id": "68",
+        "t": "splice",
+        "x": 1360,
+        "y": 3505,
+        "name": "COIL +12V — FUSED DISTRIBUTION / 8 BRANCHES"
+      }
+    ],
+    "wires": [
+      {
+        "id": "1",
+        "a": {
+          "p": "25",
+          "i": 36
+        },
+        "b": {
+          "p": "27",
+          "i": 1
+        },
+        "sig": "INJ 1 → Injector 1",
+        "awg": 20,
+        "color": "Gray",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "2",
+        "a": {
+          "p": "28",
+          "i": 1
+        },
+        "b": {
+          "p": "25",
+          "i": 37
+        },
+        "sig": "Injector 2 → INJ 2",
+        "awg": 20,
+        "color": "Gray",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "3",
+        "a": {
+          "p": "29",
+          "i": 1
+        },
+        "b": {
+          "p": "25",
+          "i": 44
+        },
+        "sig": "Injector 3 → INJ 3",
+        "awg": 20,
+        "color": "Gray",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "4",
+        "a": {
+          "p": "30",
+          "i": 1
+        },
+        "b": {
+          "p": "25",
+          "i": 45
+        },
+        "sig": "Injector 4 → INJ 4",
+        "awg": 20,
+        "color": "Gray",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "5",
+        "a": {
+          "p": "31",
+          "i": 1
+        },
+        "b": {
+          "p": "25",
+          "i": 46
+        },
+        "sig": "Injector 5 → INJ 5",
+        "awg": 20,
+        "color": "Gray",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "6",
+        "a": {
+          "p": "32",
+          "i": 1
+        },
+        "b": {
+          "p": "25",
+          "i": 42
+        },
+        "sig": "Injector 6 → INJ 6",
+        "awg": 20,
+        "color": "Gray",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "7",
+        "a": {
+          "p": "33",
+          "i": 0
+        },
+        "b": {
+          "p": "25",
+          "i": 41
+        },
+        "sig": "Injector 7 → INJ 7",
+        "awg": 20,
+        "color": "Gray",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "8",
+        "a": {
+          "p": "34",
+          "i": 1
+        },
+        "b": {
+          "p": "25",
+          "i": 40
+        },
+        "sig": "Injector 8 → INJ 8",
+        "awg": 20,
+        "color": "Gray",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "9",
+        "a": {
+          "p": "43",
+          "i": 1
+        },
+        "b": {
+          "p": "25",
+          "i": 20
+        },
+        "sig": "COOLANT TEMP → CLT",
+        "awg": 12,
+        "color": "Black",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "10",
+        "a": {
+          "p": "44",
+          "i": 0
+        },
+        "b": {
+          "p": "25",
+          "i": 21
+        },
+        "sig": "IAT → IAT",
+        "awg": 12,
+        "color": "Black",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "11",
+        "a": {
+          "p": "45",
+          "i": 0
+        },
+        "b": {
+          "p": "25",
+          "i": 23
+        },
+        "sig": "WIDEBAND → WBO2 VS",
+        "awg": 20,
+        "color": "Violet",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "12",
+        "a": {
+          "p": "45",
+          "i": 1
+        },
+        "b": {
+          "p": "25",
+          "i": 27
+        },
+        "sig": "WIDEBAND → WBO2 RCAL",
+        "awg": 20,
+        "color": "Red",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "13",
+        "a": {
+          "p": "45",
+          "i": 5
+        },
+        "b": {
+          "p": "25",
+          "i": 26
+        },
+        "sig": "WIDEBAND → WBO2 IP",
+        "awg": 20,
+        "color": "Orange",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "14",
+        "a": {
+          "p": "45",
+          "i": 4
+        },
+        "b": {
+          "p": "25",
+          "i": 22
+        },
+        "sig": "WIDEBAND → WBO2 VREF",
+        "awg": 20,
+        "color": "Yellow",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "15",
+        "a": {
+          "p": "25",
+          "i": 12
+        },
+        "b": {
+          "p": "45",
+          "i": 3
+        },
+        "sig": "WBO 2 HEATER - → WIDEBAND",
+        "awg": 20,
+        "color": "Green",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "16",
+        "a": {
+          "p": "25",
+          "i": 11
+        },
+        "b": {
+          "p": "46",
+          "i": 2
+        },
+        "sig": "GPO 2 → DEUTSCH DT 12-WAY — ECU AUX / POWER (DT06-12SB)",
+        "awg": 20,
+        "color": "Green",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "17",
+        "a": {
+          "p": "25",
+          "i": 15
+        },
+        "b": {
+          "p": "46",
+          "i": 4
+        },
+        "sig": "GPO 3 → DEUTSCH DT 12-WAY — ECU AUX / POWER (DT06-12SB)",
+        "awg": 20,
+        "color": "Green",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "18",
+        "a": {
+          "p": "25",
+          "i": 4
+        },
+        "b": {
+          "p": "46",
+          "i": 3
+        },
+        "sig": "GPO 6 → DEUTSCH DT 12-WAY — ECU AUX / POWER (DT06-12SB)",
+        "awg": 20,
+        "color": "Green",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "19",
+        "a": {
+          "p": "26",
+          "i": 30
+        },
+        "b": {
+          "p": "46",
+          "i": 10
+        },
+        "sig": "MOTOR 2- → DEUTSCH DT 12-WAY — ECU AUX / POWER (DT06-12SB)",
+        "awg": 20,
+        "color": "Orange",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "20",
+        "a": {
+          "p": "46",
+          "i": 9
+        },
+        "b": {
+          "p": "26",
+          "i": 28
+        },
+        "sig": "DEUTSCH DT 12-WAY — ECU AUX / POWER (DT06-12SB) → MOTOR 2+",
+        "awg": 20,
+        "color": "Yellow",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "21",
+        "a": {
+          "p": "46",
+          "i": 8
+        },
+        "b": {
+          "p": "26",
+          "i": 24
+        },
+        "sig": "DEUTSCH DT 12-WAY — ECU AUX / POWER (DT06-12SB) → GPO 15 +12V",
+        "awg": 20,
+        "color": "Green",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "22",
+        "a": {
+          "p": "25",
+          "i": 38
+        },
+        "b": {
+          "p": "62",
+          "i": 2
+        },
+        "sig": "DIN/VR 1 → DEUTSCH DT 8-WAY — AUX I/O 1 (1–8)",
+        "awg": 20,
+        "color": "Blue",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "23",
+        "a": {
+          "p": "25",
+          "i": 39
+        },
+        "b": {
+          "p": "62",
+          "i": 3
+        },
+        "sig": "DIN/VR 2 → DEUTSCH DT 8-WAY — AUX I/O 1 (1–8)",
+        "awg": 20,
+        "color": "Violet",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "24",
+        "a": {
+          "p": "26",
+          "i": 22
+        },
+        "b": {
+          "p": "62",
+          "i": 4
+        },
+        "sig": "DIN/VR 4 → DEUTSCH DT 8-WAY — AUX I/O 1 (1–8)",
+        "awg": 20,
+        "color": "Red",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "25",
+        "a": {
+          "p": "62",
+          "i": 5
+        },
+        "b": {
+          "p": "26",
+          "i": 23
+        },
+        "sig": "DEUTSCH DT 8-WAY — AUX I/O 1 (1–8) → DIN /VR 5",
+        "awg": 20,
+        "color": "Orange",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "26",
+        "a": {
+          "p": "25",
+          "i": 19
+        },
+        "b": {
+          "p": "62",
+          "i": 6
+        },
+        "sig": "GPO 4 → DEUTSCH DT 8-WAY — AUX I/O 1 (1–8)",
+        "awg": 20,
+        "color": "Green",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "27",
+        "a": {
+          "p": "63",
+          "i": 0
+        },
+        "b": {
+          "p": "25",
+          "i": 24
+        },
+        "sig": "DEUTSCH DT 8-WAY — AUX I/O 2 (9–16) → +5V SENSOR SUPPLY",
+        "awg": 20,
+        "color": "Red",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "28",
+        "a": {
+          "p": "63",
+          "i": 1
+        },
+        "b": {
+          "p": "25",
+          "i": 28
+        },
+        "sig": "DEUTSCH DT 8-WAY — AUX I/O 2 (9–16) → SENSOR GND",
+        "awg": 20,
+        "color": "Yellow",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "29",
+        "a": {
+          "p": "25",
+          "i": 32
+        },
+        "b": {
+          "p": "63",
+          "i": 2
+        },
+        "sig": "AIN 1 → DEUTSCH DT 8-WAY — AUX I/O 2 (9–16)",
+        "awg": 20,
+        "color": "Blue",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "30",
+        "a": {
+          "p": "63",
+          "i": 3
+        },
+        "b": {
+          "p": "25",
+          "i": 33
+        },
+        "sig": "DEUTSCH DT 8-WAY — AUX I/O 2 (9–16) → AIN 2",
+        "awg": 20,
+        "color": "Violet",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "31",
+        "a": {
+          "p": "26",
+          "i": 19
+        },
+        "b": {
+          "p": "63",
+          "i": 4
+        },
+        "sig": "AIN 6 → DEUTSCH DT 8-WAY — AUX I/O 2 (9–16)",
+        "awg": 20,
+        "color": "Red",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "32",
+        "a": {
+          "p": "63",
+          "i": 5
+        },
+        "b": {
+          "p": "26",
+          "i": 20
+        },
+        "sig": "DEUTSCH DT 8-WAY — AUX I/O 2 (9–16) → AIN 7",
+        "awg": 20,
+        "color": "Orange",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "33",
+        "a": {
+          "p": "25",
+          "i": 8
+        },
+        "b": {
+          "p": "63",
+          "i": 6
+        },
+        "sig": "GPO 7 → DEUTSCH DT 8-WAY — AUX I/O 2 (9–16)",
+        "awg": 20,
+        "color": "Green",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "34",
+        "a": {
+          "p": "25",
+          "i": 0
+        },
+        "b": {
+          "p": "63",
+          "i": 7
+        },
+        "sig": "GPO 5 → DEUTSCH DT 8-WAY — AUX I/O 2 (9–16)",
+        "awg": 20,
+        "color": "Green",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "35",
+        "a": {
+          "p": "25",
+          "i": 3
+        },
+        "b": {
+          "p": "46",
+          "i": 7
+        },
+        "sig": "GPO 8/TACHO → DEUTSCH DT 12-WAY — ECU AUX / POWER (DT06-12SB)",
+        "awg": 20,
+        "color": "Green",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "36",
+        "a": {
+          "p": "47",
+          "i": 1
+        },
+        "b": {
+          "p": "25",
+          "i": 7
+        },
+        "sig": "Boost Solenoid → GPO 1",
+        "awg": 20,
+        "color": "Green",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "37",
+        "a": {
+          "p": "25",
+          "i": 24
+        },
+        "b": {
+          "p": "66",
+          "i": 0
+        },
+        "sig": "+5V SENSOR SUPPLY → Splice",
+        "awg": 20,
+        "color": "Red",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "38",
+        "a": {
+          "p": "66",
+          "i": 0
+        },
+        "b": {
+          "p": "48",
+          "i": 4
+        },
+        "sig": "Splice → E-Throttle",
+        "awg": 20,
+        "color": "Red",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "39",
+        "a": {
+          "p": "66",
+          "i": 0
+        },
+        "b": {
+          "p": "49",
+          "i": 3
+        },
+        "sig": "Splice → E-Pedal",
+        "awg": 20,
+        "color": "Red",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "40",
+        "a": {
+          "p": "66",
+          "i": 0
+        },
+        "b": {
+          "p": "49",
+          "i": 4
+        },
+        "sig": "Splice → E-Pedal",
+        "awg": 20,
+        "color": "Red",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "41",
+        "a": {
+          "p": "66",
+          "i": 0
+        },
+        "b": {
+          "p": "50",
+          "i": 1
+        },
+        "sig": "Splice → Oil Pressure",
+        "awg": 20,
+        "color": "Red",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "42",
+        "a": {
+          "p": "66",
+          "i": 0
+        },
+        "b": {
+          "p": "51",
+          "i": 2
+        },
+        "sig": "Splice → +5V SENSOR SUPPLY",
+        "awg": 20,
+        "color": "Red",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "43",
+        "a": {
+          "p": "66",
+          "i": 0
+        },
+        "b": {
+          "p": "52",
+          "i": 2
+        },
+        "sig": "Splice → +5V SENSOR SUPPLY",
+        "awg": 20,
+        "color": "Red",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "44",
+        "a": {
+          "p": "25",
+          "i": 28
+        },
+        "b": {
+          "p": "67",
+          "i": 0
+        },
+        "sig": "SENSOR GND → Splice",
+        "awg": 20,
+        "color": "Yellow",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "45",
+        "a": {
+          "p": "67",
+          "i": 0
+        },
+        "b": {
+          "p": "48",
+          "i": 2
+        },
+        "sig": "Splice → E-Throttle",
+        "awg": 20,
+        "color": "Yellow",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "46",
+        "a": {
+          "p": "67",
+          "i": 0
+        },
+        "b": {
+          "p": "49",
+          "i": 0
+        },
+        "sig": "Splice → E-Pedal",
+        "awg": 20,
+        "color": "Yellow",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "47",
+        "a": {
+          "p": "67",
+          "i": 0
+        },
+        "b": {
+          "p": "49",
+          "i": 1
+        },
+        "sig": "Splice → E-Pedal",
+        "awg": 20,
+        "color": "Yellow",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "48",
+        "a": {
+          "p": "67",
+          "i": 0
+        },
+        "b": {
+          "p": "50",
+          "i": 0
+        },
+        "sig": "Splice → Oil Pressure",
+        "awg": 20,
+        "color": "Yellow",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "49",
+        "a": {
+          "p": "67",
+          "i": 0
+        },
+        "b": {
+          "p": "52",
+          "i": 1
+        },
+        "sig": "Splice → SENSOR GND",
+        "awg": 20,
+        "color": "Yellow",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "50",
+        "a": {
+          "p": "26",
+          "i": 29
+        },
+        "b": {
+          "p": "48",
+          "i": 0
+        },
+        "sig": "MOTOR 1- → E-Throttle",
+        "awg": 20,
+        "color": "Orange",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "51",
+        "a": {
+          "p": "26",
+          "i": 31
+        },
+        "b": {
+          "p": "48",
+          "i": 1
+        },
+        "sig": "MOTOR 1+ → E-Throttle",
+        "awg": 20,
+        "color": "Violet",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "52",
+        "a": {
+          "p": "25",
+          "i": 25
+        },
+        "b": {
+          "p": "48",
+          "i": 3
+        },
+        "sig": "TPS/AIN → E-Throttle",
+        "awg": 20,
+        "color": "Blue",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "53",
+        "a": {
+          "p": "25",
+          "i": 34
+        },
+        "b": {
+          "p": "48",
+          "i": 5
+        },
+        "sig": "AIN 3 → E-Throttle",
+        "awg": 20,
+        "color": "Green",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "54",
+        "a": {
+          "p": "26",
+          "i": 26
+        },
+        "b": {
+          "p": "49",
+          "i": 2
+        },
+        "sig": "AIN 5 → E-Pedal",
+        "awg": 20,
+        "color": "Blue",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "55",
+        "a": {
+          "p": "26",
+          "i": 21
+        },
+        "b": {
+          "p": "49",
+          "i": 5
+        },
+        "sig": "AIN 8 → E-Pedal",
+        "awg": 20,
+        "color": "Violet",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "56",
+        "a": {
+          "p": "25",
+          "i": 35
+        },
+        "b": {
+          "p": "50",
+          "i": 2
+        },
+        "sig": "AIN 4 → Oil Pressure",
+        "awg": 20,
+        "color": "Blue",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "57",
+        "a": {
+          "p": "25",
+          "i": 30
+        },
+        "b": {
+          "p": "51",
+          "i": 0
+        },
+        "sig": "TRIGGER → TRIGGER",
+        "awg": 20,
+        "color": "Blue",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "58",
+        "a": {
+          "p": "25",
+          "i": 29
+        },
+        "b": {
+          "p": "51",
+          "i": 1
+        },
+        "sig": "TRIGGER GND → TRIGGER GND",
+        "awg": 20,
+        "color": "Yellow",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "59",
+        "a": {
+          "p": "25",
+          "i": 31
+        },
+        "b": {
+          "p": "52",
+          "i": 0
+        },
+        "sig": "HOME → HOME / CAM",
+        "awg": 20,
+        "color": "Violet",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "60",
+        "a": {
+          "p": "26",
+          "i": 17
+        },
+        "b": {
+          "p": "53",
+          "i": 0
+        },
+        "sig": "KNOCK 1 → KNOCK 1 signal — single-wire; sensor body grounded through engine block",
+        "awg": 20,
+        "color": "Green",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "61",
+        "a": {
+          "p": "46",
+          "i": 5
+        },
+        "b": {
+          "p": "54",
+          "i": 0
+        },
+        "sig": "Starter +12v → Starter solenoid trigger +12V — START position only",
+        "awg": 20,
+        "color": "Red",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "62",
+        "a": {
+          "p": "46",
+          "i": 11
+        },
+        "b": {
+          "p": "55",
+          "i": 0
+        },
+        "sig": "Alternator → Alternator excite / charge-lamp lead — switched +12V through charge lamp or ~500Ω/1W per MaxxECU",
+        "awg": 20,
+        "color": "Orange",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "63",
+        "a": {
+          "p": "25",
+          "i": 16
+        },
+        "b": {
+          "p": "56",
+          "i": 1
+        },
+        "sig": "CAN H → Secondary WBO (CAN)",
+        "awg": 20,
+        "color": "Yellow",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "64",
+        "a": {
+          "p": "25",
+          "i": 17
+        },
+        "b": {
+          "p": "56",
+          "i": 2
+        },
+        "sig": "CAN L → Secondary WBO (CAN)",
+        "awg": 20,
+        "color": "Green",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "65",
+        "a": {
+          "p": "25",
+          "i": 43
+        },
+        "b": {
+          "p": "56",
+          "i": 3
+        },
+        "sig": "ENGINE GND → Secondary WBO (CAN)",
+        "awg": 20,
+        "color": "Black",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "66",
+        "a": {
+          "p": "46",
+          "i": 0
+        },
+        "b": {
+          "p": "68",
+          "i": 0
+        },
+        "sig": "+12v Ignition Coil Supply → COIL +12V — FUSED DISTRIBUTION / 8 BRANCHES",
+        "awg": 14,
+        "color": "Pink",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "67",
+        "a": {
+          "p": "25",
+          "i": 1
+        },
+        "b": {
+          "p": "35",
+          "i": 2
+        },
+        "sig": "IGN 1 → C — IGNITION TRIGGER",
+        "awg": 20,
+        "color": "Blue",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "68",
+        "a": {
+          "p": "68",
+          "i": 0
+        },
+        "b": {
+          "p": "35",
+          "i": 3
+        },
+        "sig": "COIL +12V — FUSED DISTRIBUTION / 8 BRANCHES → D — SWITCHED +12V",
+        "awg": 18,
+        "color": "Pink",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "69",
+        "a": {
+          "p": "25",
+          "i": 43
+        },
+        "b": {
+          "p": "35",
+          "i": 0
+        },
+        "sig": "ENGINE GND → A — POWER GROUND",
+        "awg": 18,
+        "color": "Black",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "70",
+        "a": {
+          "p": "67",
+          "i": 0
+        },
+        "b": {
+          "p": "35",
+          "i": 1
+        },
+        "sig": "Splice → B — SENSOR / SIGNAL GROUND",
+        "awg": 20,
+        "color": "Brown",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "71",
+        "a": {
+          "p": "25",
+          "i": 2
+        },
+        "b": {
+          "p": "36",
+          "i": 2
+        },
+        "sig": "IGN 2 → C — IGNITION TRIGGER",
+        "awg": 20,
+        "color": "Blue",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "72",
+        "a": {
+          "p": "68",
+          "i": 0
+        },
+        "b": {
+          "p": "36",
+          "i": 3
+        },
+        "sig": "COIL +12V — FUSED DISTRIBUTION / 8 BRANCHES → D — SWITCHED +12V",
+        "awg": 18,
+        "color": "Pink",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "73",
+        "a": {
+          "p": "25",
+          "i": 43
+        },
+        "b": {
+          "p": "36",
+          "i": 0
+        },
+        "sig": "ENGINE GND → A — POWER GROUND",
+        "awg": 18,
+        "color": "Black",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "74",
+        "a": {
+          "p": "67",
+          "i": 0
+        },
+        "b": {
+          "p": "36",
+          "i": 1
+        },
+        "sig": "Splice → B — SENSOR / SIGNAL GROUND",
+        "awg": 20,
+        "color": "Brown",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "75",
+        "a": {
+          "p": "25",
+          "i": 5
+        },
+        "b": {
+          "p": "37",
+          "i": 2
+        },
+        "sig": "IGN 3 → C — IGNITION TRIGGER",
+        "awg": 20,
+        "color": "Blue",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "76",
+        "a": {
+          "p": "68",
+          "i": 0
+        },
+        "b": {
+          "p": "37",
+          "i": 3
+        },
+        "sig": "COIL +12V — FUSED DISTRIBUTION / 8 BRANCHES → D — SWITCHED +12V",
+        "awg": 18,
+        "color": "Pink",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "77",
+        "a": {
+          "p": "25",
+          "i": 43
+        },
+        "b": {
+          "p": "37",
+          "i": 0
+        },
+        "sig": "ENGINE GND → A — POWER GROUND",
+        "awg": 18,
+        "color": "Black",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "78",
+        "a": {
+          "p": "67",
+          "i": 0
+        },
+        "b": {
+          "p": "37",
+          "i": 1
+        },
+        "sig": "Splice → B — SENSOR / SIGNAL GROUND",
+        "awg": 20,
+        "color": "Brown",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "79",
+        "a": {
+          "p": "25",
+          "i": 6
+        },
+        "b": {
+          "p": "38",
+          "i": 2
+        },
+        "sig": "IGN 4 → C — IGNITION TRIGGER",
+        "awg": 20,
+        "color": "Blue",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "80",
+        "a": {
+          "p": "68",
+          "i": 0
+        },
+        "b": {
+          "p": "38",
+          "i": 3
+        },
+        "sig": "COIL +12V — FUSED DISTRIBUTION / 8 BRANCHES → D — SWITCHED +12V",
+        "awg": 18,
+        "color": "Pink",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "81",
+        "a": {
+          "p": "25",
+          "i": 43
+        },
+        "b": {
+          "p": "38",
+          "i": 0
+        },
+        "sig": "ENGINE GND → A — POWER GROUND",
+        "awg": 18,
+        "color": "Black",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "82",
+        "a": {
+          "p": "67",
+          "i": 0
+        },
+        "b": {
+          "p": "38",
+          "i": 1
+        },
+        "sig": "Splice → B — SENSOR / SIGNAL GROUND",
+        "awg": 20,
+        "color": "Brown",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "83",
+        "a": {
+          "p": "25",
+          "i": 9
+        },
+        "b": {
+          "p": "39",
+          "i": 2
+        },
+        "sig": "IGN 5 → C — IGNITION TRIGGER",
+        "awg": 20,
+        "color": "Blue",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "84",
+        "a": {
+          "p": "68",
+          "i": 0
+        },
+        "b": {
+          "p": "39",
+          "i": 3
+        },
+        "sig": "COIL +12V — FUSED DISTRIBUTION / 8 BRANCHES → D — SWITCHED +12V",
+        "awg": 18,
+        "color": "Pink",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "85",
+        "a": {
+          "p": "25",
+          "i": 43
+        },
+        "b": {
+          "p": "39",
+          "i": 0
+        },
+        "sig": "ENGINE GND → A — POWER GROUND",
+        "awg": 18,
+        "color": "Black",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "86",
+        "a": {
+          "p": "67",
+          "i": 0
+        },
+        "b": {
+          "p": "39",
+          "i": 1
+        },
+        "sig": "Splice → B — SENSOR / SIGNAL GROUND",
+        "awg": 20,
+        "color": "Brown",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "87",
+        "a": {
+          "p": "25",
+          "i": 10
+        },
+        "b": {
+          "p": "40",
+          "i": 2
+        },
+        "sig": "IGN 6 → C — IGNITION TRIGGER",
+        "awg": 20,
+        "color": "Blue",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "88",
+        "a": {
+          "p": "68",
+          "i": 0
+        },
+        "b": {
+          "p": "40",
+          "i": 3
+        },
+        "sig": "COIL +12V — FUSED DISTRIBUTION / 8 BRANCHES → D — SWITCHED +12V",
+        "awg": 18,
+        "color": "Pink",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "89",
+        "a": {
+          "p": "25",
+          "i": 43
+        },
+        "b": {
+          "p": "40",
+          "i": 0
+        },
+        "sig": "ENGINE GND → A — POWER GROUND",
+        "awg": 18,
+        "color": "Black",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "90",
+        "a": {
+          "p": "67",
+          "i": 0
+        },
+        "b": {
+          "p": "40",
+          "i": 1
+        },
+        "sig": "Splice → B — SENSOR / SIGNAL GROUND",
+        "awg": 20,
+        "color": "Brown",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "91",
+        "a": {
+          "p": "25",
+          "i": 13
+        },
+        "b": {
+          "p": "41",
+          "i": 2
+        },
+        "sig": "IGN 7 → C — IGNITION TRIGGER",
+        "awg": 20,
+        "color": "Blue",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "92",
+        "a": {
+          "p": "68",
+          "i": 0
+        },
+        "b": {
+          "p": "41",
+          "i": 3
+        },
+        "sig": "COIL +12V — FUSED DISTRIBUTION / 8 BRANCHES → D — SWITCHED +12V",
+        "awg": 18,
+        "color": "Pink",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "93",
+        "a": {
+          "p": "25",
+          "i": 43
+        },
+        "b": {
+          "p": "41",
+          "i": 0
+        },
+        "sig": "ENGINE GND → A — POWER GROUND",
+        "awg": 18,
+        "color": "Black",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "94",
+        "a": {
+          "p": "67",
+          "i": 0
+        },
+        "b": {
+          "p": "41",
+          "i": 1
+        },
+        "sig": "Splice → B — SENSOR / SIGNAL GROUND",
+        "awg": 20,
+        "color": "Brown",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "95",
+        "a": {
+          "p": "25",
+          "i": 14
+        },
+        "b": {
+          "p": "42",
+          "i": 2
+        },
+        "sig": "IGN 8 → C — IGNITION TRIGGER",
+        "awg": 20,
+        "color": "Blue",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "96",
+        "a": {
+          "p": "68",
+          "i": 0
+        },
+        "b": {
+          "p": "42",
+          "i": 3
+        },
+        "sig": "COIL +12V — FUSED DISTRIBUTION / 8 BRANCHES → D — SWITCHED +12V",
+        "awg": 18,
+        "color": "Pink",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "97",
+        "a": {
+          "p": "25",
+          "i": 43
+        },
+        "b": {
+          "p": "42",
+          "i": 0
+        },
+        "sig": "ENGINE GND → A — POWER GROUND",
+        "awg": 18,
+        "color": "Black",
+        "len": 0,
+        "loom": 0
+      },
+      {
+        "id": "98",
+        "a": {
+          "p": "67",
+          "i": 0
+        },
+        "b": {
+          "p": "42",
+          "i": 1
+        },
+        "sig": "Splice → B — SENSOR / SIGNAL GROUND",
+        "awg": 20,
+        "color": "Brown",
+        "len": 0,
+        "loom": 0
+      }
+    ],
+    "nid": 169,
+    "view": null,
+    "tab": "project",
+    "wfProjectName": "LS E90 MaxxECU ZF8HP — Rebuilt",
+    "wfVaultId": null,
+    "wfCustom": {
+      "usr001": {
+        "name": "6 Fuse Panel",
+        "pn": "Big Dog 1 Fuse Block",
+        "short": "Big Dog 1 Fuse Blo",
+        "cat": "Leash Electronics",
+        "pins": [
+          {
+            "p": "1",
+            "l": "Ignition +12v"
+          },
+          {
+            "p": "2",
+            "l": "ECU +12v"
+          },
+          {
+            "p": "3",
+            "l": "8HP Wakeup"
+          },
+          {
+            "p": "4",
+            "l": "Flex Fuel"
+          },
+          {
+            "p": "5",
+            "l": "Starlights/ Pump Relays"
+          },
+          {
+            "p": "6",
+            "l": "Can Keypad"
+          }
+        ]
+      },
+      "usr002": {
+        "name": "DCT SHIFTER",
+        "pn": "",
+        "short": "DCT SHIFTER",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "UPSHIFT"
+          },
+          {
+            "p": "2",
+            "l": "DOWN SHIFT"
+          },
+          {
+            "p": "3",
+            "l": "GND"
+          }
+        ]
+      },
+      "usr003": {
+        "name": "Flex Fuel Sensor",
+        "pn": "",
+        "short": "Flex Fuel Sensor",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "+12v"
+          },
+          {
+            "p": "2",
+            "l": "GND"
+          },
+          {
+            "p": "3",
+            "l": "SIgnal Out"
+          }
+        ]
+      },
+      "usr004": {
+        "name": "Battery",
+        "pn": "",
+        "short": "Battery",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "+12v"
+          },
+          {
+            "p": "2",
+            "l": "GND"
+          }
+        ]
+      },
+      "usr005": {
+        "name": "AC COMPRESSOR",
+        "pn": "",
+        "short": "AC COMPRESSOR",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "AC COMPRESSOR"
+          }
+        ]
+      },
+      "usr006": {
+        "name": "Nitrous Solenoid",
+        "pn": "",
+        "short": "Nitrous Solenoid",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "Solenoid trigger"
+          },
+          {
+            "p": "2",
+            "l": "GND"
+          }
+        ]
+      },
+      "usr007": {
+        "name": "Rad Fan",
+        "pn": "",
+        "short": "Rad Fan",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "PIN 20 PWM"
+          }
+        ]
+      },
+      "usr008": {
+        "name": "DT6_PWR",
+        "pn": "",
+        "short": "DT6_PWR",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "Ignition +12v"
+          },
+          {
+            "p": "2",
+            "l": "ECU +12v"
+          },
+          {
+            "p": "3",
+            "l": "IGN PWR"
+          },
+          {
+            "p": "4",
+            "l": "ECU_SW12V"
+          }
+        ]
+      },
+      "usr009": {
+        "name": "SUB6_SENSOR",
+        "pn": "",
+        "short": "SUB6_SENSOR",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "SENSOR_5V"
+          },
+          {
+            "p": "2",
+            "l": "SENSOR_GND"
+          },
+          {
+            "p": "3",
+            "l": ""
+          },
+          {
+            "p": "4",
+            "l": ""
+          },
+          {
+            "p": "5",
+            "l": ""
+          },
+          {
+            "p": "6",
+            "l": ""
+          }
+        ]
+      },
+      "usr010": {
+        "name": "SUB4_CONTROL",
+        "pn": "",
+        "short": "SUB4_CONTROL",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          },
+          {
+            "p": "3",
+            "l": "NOS"
+          },
+          {
+            "p": "4",
+            "l": ""
+          }
+        ]
+      },
+      "usr011": {
+        "name": "Dual 70X Amp Relay Module",
+        "pn": "Dual 70X Amp Relay Module",
+        "short": "Dual 70X Amp Relay",
+        "cat": "Leash Electronics",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": "Pump 1 Output"
+          },
+          {
+            "p": "3",
+            "l": "Pump 2 Output"
+          },
+          {
+            "p": "4",
+            "l": "Switched +12"
+          },
+          {
+            "p": "5",
+            "l": "GPO2"
+          },
+          {
+            "p": "6",
+            "l": "GPO3"
+          },
+          {
+            "p": "7",
+            "l": "Switched +12"
+          }
+        ]
+      },
+      "usr012": {
+        "name": "Dual 70X Amp Relay Module",
+        "pn": "Dual 70X Amp Relay Module",
+        "short": "Dual 70X Amp Relay",
+        "cat": "Leash Electronics",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          },
+          {
+            "p": "3",
+            "l": ""
+          },
+          {
+            "p": "4",
+            "l": ""
+          },
+          {
+            "p": "5",
+            "l": ""
+          },
+          {
+            "p": "6",
+            "l": ""
+          },
+          {
+            "p": "7",
+            "l": ""
+          }
+        ]
+      },
+      "usr013": {
+        "name": "Surge Tank Pumps",
+        "pn": "Surge Tank Pumps",
+        "short": "Surge Tank Pumps",
+        "cat": "Radium",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          },
+          {
+            "p": "3",
+            "l": ""
+          },
+          {
+            "p": "4",
+            "l": ""
+          }
+        ]
+      },
+      "usr014": {
+        "name": "Ground Bus",
+        "pn": "Ground Bus",
+        "short": "Ground Bus",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": "FP 1"
+          },
+          {
+            "p": "3",
+            "l": "FP2"
+          },
+          {
+            "p": "4",
+            "l": "Starlights"
+          },
+          {
+            "p": "5",
+            "l": "Valved Mufflers"
+          },
+          {
+            "p": "6",
+            "l": "NOS GND"
+          }
+        ]
+      },
+      "usr015": {
+        "name": "Can Keypad",
+        "pn": "Can Keypad",
+        "short": "Can Keypad",
+        "cat": "Blink Marine",
+        "pins": [
+          {
+            "p": "1",
+            "l": "PWR"
+          },
+          {
+            "p": "2",
+            "l": "GND"
+          },
+          {
+            "p": "3",
+            "l": "CAN L"
+          },
+          {
+            "p": "4",
+            "l": "CAN H"
+          }
+        ]
+      },
+      "usr016": {
+        "name": "BAY STUDS",
+        "pn": "",
+        "short": "BAY STUDS",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "+12v"
+          },
+          {
+            "p": "2",
+            "l": "GND"
+          }
+        ]
+      },
+      "usr017": {
+        "name": "CIG 12v Trigger",
+        "pn": "",
+        "short": "CIG 12v Trigger",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "CIg 12v trigger"
+          }
+        ]
+      },
+      "usr018": {
+        "name": "Chassis CAN",
+        "pn": "",
+        "short": "Chassis CAN",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "CAN H"
+          },
+          {
+            "p": "2",
+            "l": "CAN L"
+          }
+        ]
+      },
+      "usr019": {
+        "name": "StarLights",
+        "pn": "",
+        "short": "StarLights",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "+12v"
+          },
+          {
+            "p": "2",
+            "l": "GND"
+          }
+        ]
+      },
+      "usr020": {
+        "name": "Valved Mufflers",
+        "pn": "",
+        "short": "Valved Mufflers",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "+12v"
+          },
+          {
+            "p": "2",
+            "l": "GND"
+          }
+        ]
+      },
+      "usr021": {
+        "name": "Fuel Pressure Sensor",
+        "pn": "",
+        "short": "Fuel Pressure Sens",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "+5V"
+          },
+          {
+            "p": "2",
+            "l": "GND"
+          },
+          {
+            "p": "3",
+            "l": "Signal Out"
+          }
+        ]
+      },
+      "usr022": {
+        "name": "X6021 OEM Tap (Paddle)",
+        "pn": "",
+        "short": "X6021 OEM Tap (Pad",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "Pin 11 - GND"
+          },
+          {
+            "p": "2",
+            "l": "Pin 12 - to AIN1"
+          }
+        ]
+      },
+      "usr023": {
+        "name": "OEM AC Pressure Switch Tap (Posi-Tap)",
+        "pn": "",
+        "short": "OEM AC Pressure Sw",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "AC Pressure Switch (OEM)"
+          }
+        ]
+      },
+      "usr024": {
+        "name": "X60001 OEM Tap (Brake Switch)",
+        "pn": "",
+        "short": "X60001 OEM Tap (Br",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "Pin 38 - Brake Switch Signal"
+          }
+        ]
+      },
+      "usr025": {
+        "name": "MAXXECU RACE C1 — 48-WAY CMC (64320-3311)",
+        "pn": "64320-3311",
+        "short": "64320-3311",
+        "cat": "Molex",
+        "pins": [
+          {
+            "p": "1",
+            "l": "GPO 5"
+          },
+          {
+            "p": "2",
+            "l": "IGN 1"
+          },
+          {
+            "p": "3",
+            "l": "IGN 2"
+          },
+          {
+            "p": "4",
+            "l": "GPO 8/TACHO"
+          },
+          {
+            "p": "5",
+            "l": "GPO 6"
+          },
+          {
+            "p": "6",
+            "l": "IGN 3"
+          },
+          {
+            "p": "7",
+            "l": "IGN 4"
+          },
+          {
+            "p": "8",
+            "l": "GPO 1"
+          },
+          {
+            "p": "9",
+            "l": "GPO 7"
+          },
+          {
+            "p": "10",
+            "l": "IGN 5"
+          },
+          {
+            "p": "11",
+            "l": "IGN 6"
+          },
+          {
+            "p": "12",
+            "l": "GPO 2"
+          },
+          {
+            "p": "13",
+            "l": "WBO 2 HEATER -"
+          },
+          {
+            "p": "14",
+            "l": "IGN 7"
+          },
+          {
+            "p": "15",
+            "l": "IGN 8"
+          },
+          {
+            "p": "16",
+            "l": "GPO 3"
+          },
+          {
+            "p": "17",
+            "l": "CAN H"
+          },
+          {
+            "p": "18",
+            "l": "CAN L"
+          },
+          {
+            "p": "19",
+            "l": "GND SHIELD"
+          },
+          {
+            "p": "20",
+            "l": "GPO 4"
+          },
+          {
+            "p": "21",
+            "l": "CLT"
+          },
+          {
+            "p": "22",
+            "l": "IAT"
+          },
+          {
+            "p": "23",
+            "l": "WBO2 VREF"
+          },
+          {
+            "p": "24",
+            "l": "WBO2 VS"
+          },
+          {
+            "p": "25",
+            "l": "+5V SENSOR SUPPLY"
+          },
+          {
+            "p": "26",
+            "l": "TPS/AIN"
+          },
+          {
+            "p": "27",
+            "l": "WBO2 IP"
+          },
+          {
+            "p": "28",
+            "l": "WBO2 RCAL"
+          },
+          {
+            "p": "29",
+            "l": "SENSOR GND"
+          },
+          {
+            "p": "30",
+            "l": "TRIGGER GND"
+          },
+          {
+            "p": "31",
+            "l": "TRIGGER"
+          },
+          {
+            "p": "32",
+            "l": "HOME"
+          },
+          {
+            "p": "33",
+            "l": "AIN 1"
+          },
+          {
+            "p": "34",
+            "l": "AIN 2"
+          },
+          {
+            "p": "35",
+            "l": "AIN 3"
+          },
+          {
+            "p": "36",
+            "l": "AIN 4"
+          },
+          {
+            "p": "37",
+            "l": "INJ 1"
+          },
+          {
+            "p": "38",
+            "l": "INJ 2"
+          },
+          {
+            "p": "39",
+            "l": "DIN/VR 1"
+          },
+          {
+            "p": "40",
+            "l": "DIN/VR 2"
+          },
+          {
+            "p": "41",
+            "l": "INJ 8"
+          },
+          {
+            "p": "42",
+            "l": "INJ 7"
+          },
+          {
+            "p": "43",
+            "l": "INJ 6"
+          },
+          {
+            "p": "44",
+            "l": "ENGINE GND"
+          },
+          {
+            "p": "45",
+            "l": "INJ 3"
+          },
+          {
+            "p": "46",
+            "l": "INJ 4"
+          },
+          {
+            "p": "47",
+            "l": "INJ 5"
+          },
+          {
+            "p": "48",
+            "l": "+12V ECU POWER SUPPLY"
+          }
+        ]
+      },
+      "usr026": {
+        "name": "MAXXECU RACE C2 — 32-WAY CMC (64319-3211)",
+        "pn": "64319-3211",
+        "short": "64319-3211",
+        "cat": "Molex",
+        "pins": [
+          {
+            "p": "1",
+            "l": "EGT 5+"
+          },
+          {
+            "p": "2",
+            "l": "EGT 6+"
+          },
+          {
+            "p": "3",
+            "l": "EGT 7+"
+          },
+          {
+            "p": "4",
+            "l": "EGT 8+"
+          },
+          {
+            "p": "5",
+            "l": "EGT 5-"
+          },
+          {
+            "p": "6",
+            "l": "EGT 6-"
+          },
+          {
+            "p": "7",
+            "l": "EGT 7-"
+          },
+          {
+            "p": "8",
+            "l": "EGT 8-"
+          },
+          {
+            "p": "9",
+            "l": "EGT 1+"
+          },
+          {
+            "p": "10",
+            "l": "EGT 2+"
+          },
+          {
+            "p": "11",
+            "l": "EGT 3+"
+          },
+          {
+            "p": "12",
+            "l": "EGT 4+"
+          },
+          {
+            "p": "13",
+            "l": "EGT 1-"
+          },
+          {
+            "p": "14",
+            "l": "EGT 2-"
+          },
+          {
+            "p": "15",
+            "l": "EGT 3-"
+          },
+          {
+            "p": "16",
+            "l": "EGT 4-"
+          },
+          {
+            "p": "17",
+            "l": "KNOCK GND — GEN IV dual-knock only; unused on Gen III"
+          },
+          {
+            "p": "18",
+            "l": "KNOCK 1"
+          },
+          {
+            "p": "19",
+            "l": "KNOCK 2 — GEN IV only; unused on Gen III"
+          },
+          {
+            "p": "20",
+            "l": "AIN 6"
+          },
+          {
+            "p": "21",
+            "l": "AIN 7"
+          },
+          {
+            "p": "22",
+            "l": "AIN 8"
+          },
+          {
+            "p": "23",
+            "l": "DIN/VR 4"
+          },
+          {
+            "p": "24",
+            "l": "DIN /VR 5"
+          },
+          {
+            "p": "25",
+            "l": "GPO 15 +12V"
+          },
+          {
+            "p": "26",
+            "l": "GPO 16 +12V"
+          },
+          {
+            "p": "27",
+            "l": "AIN 5"
+          },
+          {
+            "p": "28",
+            "l": "ENGINE GND"
+          },
+          {
+            "p": "29",
+            "l": "MOTOR 2+"
+          },
+          {
+            "p": "30",
+            "l": "MOTOR 1-"
+          },
+          {
+            "p": "31",
+            "l": "MOTOR 2-"
+          },
+          {
+            "p": "32",
+            "l": "MOTOR 1+"
+          }
+        ]
+      },
+      "usr027": {
+        "name": "Injector 1",
+        "pn": "1 287 013 003",
+        "short": "1 287 013 003",
+        "cat": "Bosch",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          }
+        ]
+      },
+      "usr028": {
+        "name": "Injector 2",
+        "pn": "1 287 013 003",
+        "short": "1 287 013 003",
+        "cat": "Bosch",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          }
+        ]
+      },
+      "usr029": {
+        "name": "Injector 3",
+        "pn": "1 287 013 003",
+        "short": "1 287 013 003",
+        "cat": "Bosch",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          }
+        ]
+      },
+      "usr030": {
+        "name": "Injector 4",
+        "pn": "1 287 013 003",
+        "short": "1 287 013 003",
+        "cat": "Bosch",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          }
+        ]
+      },
+      "usr031": {
+        "name": "Injector 5",
+        "pn": "1 287 013 003",
+        "short": "1 287 013 003",
+        "cat": "Bosch",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          }
+        ]
+      },
+      "usr032": {
+        "name": "Injector 6",
+        "pn": "1 287 013 003",
+        "short": "1 287 013 003",
+        "cat": "Bosch",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          }
+        ]
+      },
+      "usr033": {
+        "name": "Injector 7",
+        "pn": "1 287 013 003",
+        "short": "1 287 013 003",
+        "cat": "Bosch",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          }
+        ]
+      },
+      "usr034": {
+        "name": "Injector 8",
+        "pn": "1 287 013 003",
+        "short": "1 287 013 003",
+        "cat": "Bosch",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          }
+        ]
+      },
+      "usr035": {
+        "name": "D585 TRUCK COIL 1",
+        "pn": "MaxxECU 1031",
+        "short": "MaxxECU 1031",
+        "cat": "MaxxECU",
+        "pins": [
+          {
+            "p": "1",
+            "l": "A — POWER GROUND"
+          },
+          {
+            "p": "2",
+            "l": "B — SENSOR / SIGNAL GROUND"
+          },
+          {
+            "p": "3",
+            "l": "C — IGNITION TRIGGER"
+          },
+          {
+            "p": "4",
+            "l": "D — SWITCHED +12V"
+          }
+        ]
+      },
+      "usr036": {
+        "name": "D585 TRUCK COIL 2",
+        "pn": "MaxxECU 1031",
+        "short": "MaxxECU 1031",
+        "cat": "MaxxECU",
+        "pins": [
+          {
+            "p": "1",
+            "l": "A — POWER GROUND"
+          },
+          {
+            "p": "2",
+            "l": "B — SENSOR / SIGNAL GROUND"
+          },
+          {
+            "p": "3",
+            "l": "C — IGNITION TRIGGER"
+          },
+          {
+            "p": "4",
+            "l": "D — SWITCHED +12V"
+          }
+        ]
+      },
+      "usr037": {
+        "name": "D585 TRUCK COIL 3",
+        "pn": "MaxxECU 1031",
+        "short": "MaxxECU 1031",
+        "cat": "MaxxECU",
+        "pins": [
+          {
+            "p": "1",
+            "l": "A — POWER GROUND"
+          },
+          {
+            "p": "2",
+            "l": "B — SENSOR / SIGNAL GROUND"
+          },
+          {
+            "p": "3",
+            "l": "C — IGNITION TRIGGER"
+          },
+          {
+            "p": "4",
+            "l": "D — SWITCHED +12V"
+          }
+        ]
+      },
+      "usr038": {
+        "name": "D585 TRUCK COIL 4",
+        "pn": "MaxxECU 1031",
+        "short": "MaxxECU 1031",
+        "cat": "MaxxECU",
+        "pins": [
+          {
+            "p": "1",
+            "l": "A — POWER GROUND"
+          },
+          {
+            "p": "2",
+            "l": "B — SENSOR / SIGNAL GROUND"
+          },
+          {
+            "p": "3",
+            "l": "C — IGNITION TRIGGER"
+          },
+          {
+            "p": "4",
+            "l": "D — SWITCHED +12V"
+          }
+        ]
+      },
+      "usr039": {
+        "name": "D585 TRUCK COIL 5",
+        "pn": "MaxxECU 1031",
+        "short": "MaxxECU 1031",
+        "cat": "MaxxECU",
+        "pins": [
+          {
+            "p": "1",
+            "l": "A — POWER GROUND"
+          },
+          {
+            "p": "2",
+            "l": "B — SENSOR / SIGNAL GROUND"
+          },
+          {
+            "p": "3",
+            "l": "C — IGNITION TRIGGER"
+          },
+          {
+            "p": "4",
+            "l": "D — SWITCHED +12V"
+          }
+        ]
+      },
+      "usr040": {
+        "name": "D585 TRUCK COIL 6",
+        "pn": "MaxxECU 1031",
+        "short": "MaxxECU 1031",
+        "cat": "MaxxECU",
+        "pins": [
+          {
+            "p": "1",
+            "l": "A — POWER GROUND"
+          },
+          {
+            "p": "2",
+            "l": "B — SENSOR / SIGNAL GROUND"
+          },
+          {
+            "p": "3",
+            "l": "C — IGNITION TRIGGER"
+          },
+          {
+            "p": "4",
+            "l": "D — SWITCHED +12V"
+          }
+        ]
+      },
+      "usr041": {
+        "name": "D585 TRUCK COIL 7",
+        "pn": "MaxxECU 1031",
+        "short": "MaxxECU 1031",
+        "cat": "MaxxECU",
+        "pins": [
+          {
+            "p": "1",
+            "l": "A — POWER GROUND"
+          },
+          {
+            "p": "2",
+            "l": "B — SENSOR / SIGNAL GROUND"
+          },
+          {
+            "p": "3",
+            "l": "C — IGNITION TRIGGER"
+          },
+          {
+            "p": "4",
+            "l": "D — SWITCHED +12V"
+          }
+        ]
+      },
+      "usr042": {
+        "name": "D585 TRUCK COIL 8",
+        "pn": "MaxxECU 1031",
+        "short": "MaxxECU 1031",
+        "cat": "MaxxECU",
+        "pins": [
+          {
+            "p": "1",
+            "l": "A — POWER GROUND"
+          },
+          {
+            "p": "2",
+            "l": "B — SENSOR / SIGNAL GROUND"
+          },
+          {
+            "p": "3",
+            "l": "C — IGNITION TRIGGER"
+          },
+          {
+            "p": "4",
+            "l": "D — SWITCHED +12V"
+          }
+        ]
+      },
+      "usr043": {
+        "name": "COOLANT TEMP",
+        "pn": "15326801",
+        "short": "15326801",
+        "cat": "Aptiv",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          }
+        ]
+      },
+      "usr044": {
+        "name": "IAT",
+        "pn": "10719093",
+        "short": "10719093",
+        "cat": "Aptiv",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          }
+        ]
+      },
+      "usr045": {
+        "name": "WIDEBAND",
+        "pn": "D 261 205 138-01",
+        "short": "D 261 205 138-01",
+        "cat": "Bosch",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          },
+          {
+            "p": "3",
+            "l": "+12V H+"
+          },
+          {
+            "p": "4",
+            "l": ""
+          },
+          {
+            "p": "5",
+            "l": ""
+          },
+          {
+            "p": "6",
+            "l": ""
+          }
+        ]
+      },
+      "usr046": {
+        "name": "DEUTSCH DT 12-WAY — ECU AUX / POWER (DT06-12SB)",
+        "pn": "DT06-12SB",
+        "short": "DT06-12SB",
+        "cat": "TE Connectivity DEUTSCH",
+        "pins": [
+          {
+            "p": "1",
+            "l": "+12v Ignition Coil Supply"
+          },
+          {
+            "p": "2",
+            "l": "Engine Ground"
+          },
+          {
+            "p": "3",
+            "l": ""
+          },
+          {
+            "p": "4",
+            "l": ""
+          },
+          {
+            "p": "5",
+            "l": ""
+          },
+          {
+            "p": "6",
+            "l": "Starter +12v"
+          },
+          {
+            "p": "7",
+            "l": "+12v ECU POWER SUPPLY"
+          },
+          {
+            "p": "8",
+            "l": ""
+          },
+          {
+            "p": "9",
+            "l": ""
+          },
+          {
+            "p": "10",
+            "l": ""
+          },
+          {
+            "p": "11",
+            "l": ""
+          },
+          {
+            "p": "12",
+            "l": "Alternator"
+          }
+        ]
+      },
+      "usr047": {
+        "name": "Boost Solenoid",
+        "pn": "282080-1",
+        "short": "282080-1",
+        "cat": "TE Connectivity",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          }
+        ]
+      },
+      "usr048": {
+        "name": "E-Throttle",
+        "pn": "Connector 6-way socket housing (LS7 E-Throttle)",
+        "short": "Connector 6-way so",
+        "cat": "MaxxECU",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          },
+          {
+            "p": "3",
+            "l": ""
+          },
+          {
+            "p": "4",
+            "l": ""
+          },
+          {
+            "p": "5",
+            "l": ""
+          },
+          {
+            "p": "6",
+            "l": ""
+          }
+        ]
+      },
+      "usr049": {
+        "name": "E-Pedal",
+        "pn": "Connector 6-way socket housing (Hella E-pedal)",
+        "short": "Connector 6-way so",
+        "cat": "MaxxECU",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          },
+          {
+            "p": "3",
+            "l": ""
+          },
+          {
+            "p": "4",
+            "l": ""
+          },
+          {
+            "p": "5",
+            "l": ""
+          },
+          {
+            "p": "6",
+            "l": ""
+          }
+        ]
+      },
+      "usr050": {
+        "name": "Oil Pressure",
+        "pn": "Connector 3-socket housing (Honeywell sensor)",
+        "short": "Connector 3-socket",
+        "cat": "MaxxECU",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          },
+          {
+            "p": "3",
+            "l": ""
+          }
+        ]
+      },
+      "usr051": {
+        "name": "GEN III 24x CRANK — MaxxECU ADAPTER 1957 (3-WAY SUPERSEAL)",
+        "pn": "282087-1",
+        "short": "282087-1",
+        "cat": "TE Connectivity",
+        "pins": [
+          {
+            "p": "1",
+            "l": "TRIGGER"
+          },
+          {
+            "p": "2",
+            "l": "TRIGGER GND"
+          },
+          {
+            "p": "3",
+            "l": "+5V SENSOR SUPPLY"
+          }
+        ]
+      },
+      "usr052": {
+        "name": "GEN III REAR CAM — MaxxECU ADAPTER 1959 (3-WAY SUPERSEAL)",
+        "pn": "282087-1",
+        "short": "282087-1",
+        "cat": "TE Connectivity",
+        "pins": [
+          {
+            "p": "1",
+            "l": "HOME / CAM"
+          },
+          {
+            "p": "2",
+            "l": "SENSOR GND"
+          },
+          {
+            "p": "3",
+            "l": "+5V SENSOR SUPPLY"
+          }
+        ]
+      },
+      "usr053": {
+        "name": "GEN III REAR KNOCK SENSOR — SINGLE-WIRE",
+        "pn": "",
+        "short": "GEN III REAR KNOCK",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "KNOCK 1 signal — single-wire; sensor body grounded through engine block"
+          }
+        ]
+      },
+      "usr054": {
+        "name": "STARTER SOLENOID — 1-WAY TRIGGER TERMINAL",
+        "pn": "Connector 1-way socket housing (LSx engine starter)",
+        "short": "Connector 1-way so",
+        "cat": "MaxxECU",
+        "pins": [
+          {
+            "p": "1",
+            "l": "Starter solenoid trigger +12V — START position only"
+          }
+        ]
+      },
+      "usr055": {
+        "name": "BOSCH ALTERNATOR — 2-WAY (MaxxECU ADAPTER 1955)",
+        "pn": "",
+        "short": "BOSCH ALTERNATOR —",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "Alternator excite / charge-lamp lead — switched +12V through charge lamp or ~500Ω/1W per MaxxECU"
+          },
+          {
+            "p": "2",
+            "l": ""
+          }
+        ]
+      },
+      "usr056": {
+        "name": "Secondary WBO (CAN)",
+        "pn": "",
+        "short": "Secondary WBO (CAN",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "+12V"
+          },
+          {
+            "p": "2",
+            "l": ""
+          },
+          {
+            "p": "3",
+            "l": ""
+          },
+          {
+            "p": "4",
+            "l": ""
+          }
+        ]
+      },
+      "usr057": {
+        "name": "DT8_GREY (1-8)",
+        "pn": "",
+        "short": "DT8_GREY (1-8)",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "SENSOR_5V"
+          },
+          {
+            "p": "2",
+            "l": "SENSOR_GND"
+          },
+          {
+            "p": "3",
+            "l": "PADDLE_INPUT"
+          },
+          {
+            "p": "4",
+            "l": "SPARE_AIN2"
+          },
+          {
+            "p": "5",
+            "l": "FUEL_PRESSURE"
+          },
+          {
+            "p": "6",
+            "l": "AC_PRESSURE"
+          },
+          {
+            "p": "7",
+            "l": "SPARE_IO_1"
+          },
+          {
+            "p": "8",
+            "l": "RAD_FAN_PWM"
+          }
+        ]
+      },
+      "usr058": {
+        "name": "DT8_BLACK (9-16)",
+        "pn": "",
+        "short": "DT8_BLACK (9-16)",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "CAN_L"
+          },
+          {
+            "p": "2",
+            "l": "CAN_H"
+          },
+          {
+            "p": "3",
+            "l": "BRAKE_SWITCH"
+          },
+          {
+            "p": "4",
+            "l": "UPSHIFT"
+          },
+          {
+            "p": "5",
+            "l": "DOWNSHIFT"
+          },
+          {
+            "p": "6",
+            "l": "FLEX_FUEL"
+          },
+          {
+            "p": "7",
+            "l": "NOS"
+          },
+          {
+            "p": "8",
+            "l": ""
+          }
+        ]
+      },
+      "usr059": {
+        "name": "DEUTSCH DT 12-WAY — POWER / AUX",
+        "pn": "DT04-12PB",
+        "short": "DT04-12PB",
+        "cat": "TE Connectivity DEUTSCH",
+        "pins": [
+          {
+            "p": "1",
+            "l": "IGN PWR"
+          },
+          {
+            "p": "2",
+            "l": "Unused"
+          },
+          {
+            "p": "3",
+            "l": "FP1_TRIG"
+          },
+          {
+            "p": "4",
+            "l": "AC_REQ"
+          },
+          {
+            "p": "5",
+            "l": "FP2_TRIG"
+          },
+          {
+            "p": "6",
+            "l": "START_SIG"
+          },
+          {
+            "p": "7",
+            "l": "ECU_SW12V"
+          },
+          {
+            "p": "8",
+            "l": ""
+          },
+          {
+            "p": "9",
+            "l": ""
+          },
+          {
+            "p": "10",
+            "l": ""
+          },
+          {
+            "p": "11",
+            "l": ""
+          },
+          {
+            "p": "12",
+            "l": ""
+          }
+        ]
+      },
+      "usr060": {
+        "name": "DBW",
+        "pn": "",
+        "short": "DBW",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "Sensor GND"
+          },
+          {
+            "p": "2",
+            "l": "Sensor GND"
+          },
+          {
+            "p": "3",
+            "l": "AIN 5"
+          },
+          {
+            "p": "4",
+            "l": "+5V sensor supply"
+          },
+          {
+            "p": "5",
+            "l": "+5V sensor supply"
+          },
+          {
+            "p": "6",
+            "l": "AIN 8"
+          }
+        ]
+      },
+      "usr061": {
+        "name": "8HP Harness",
+        "pn": "",
+        "short": "8HP Harness",
+        "cat": "Harness connector",
+        "pins": [
+          {
+            "p": "1",
+            "l": "+12v Constant (Main) — TCU Pin 13"
+          },
+          {
+            "p": "2",
+            "l": "+12v Switched (Wakeup) — TCU Pin 9"
+          },
+          {
+            "p": "3",
+            "l": "GND — TCU Pin 14"
+          },
+          {
+            "p": "4",
+            "l": "CAN L — TCU Pin 6"
+          },
+          {
+            "p": "5",
+            "l": "CAN H — TCU Pin 5"
+          }
+        ]
+      },
+      "usr062": {
+        "name": "DEUTSCH DT 8-WAY — AUX I/O 1 (1–8)",
+        "pn": "DT04-08PB",
+        "short": "DT04-08PB",
+        "cat": "Deutsch Industrial",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          },
+          {
+            "p": "3",
+            "l": ""
+          },
+          {
+            "p": "4",
+            "l": ""
+          },
+          {
+            "p": "5",
+            "l": ""
+          },
+          {
+            "p": "6",
+            "l": ""
+          },
+          {
+            "p": "7",
+            "l": ""
+          },
+          {
+            "p": "8",
+            "l": "-"
+          }
+        ]
+      },
+      "usr063": {
+        "name": "DEUTSCH DT 8-WAY — AUX I/O 2 (9–16)",
+        "pn": "DT04-08PB",
+        "short": "DT04-08PB",
+        "cat": "Deutsch Industrial",
+        "pins": [
+          {
+            "p": "1",
+            "l": ""
+          },
+          {
+            "p": "2",
+            "l": ""
+          },
+          {
+            "p": "3",
+            "l": ""
+          },
+          {
+            "p": "4",
+            "l": ""
+          },
+          {
+            "p": "5",
+            "l": ""
+          },
+          {
+            "p": "6",
+            "l": ""
+          },
+          {
+            "p": "7",
+            "l": ""
+          },
+          {
+            "p": "8",
+            "l": ""
+          }
+        ]
+      }
+    },
+    "examples": false,
+    "looms": [],
+    "zones": [],
+    "circuitBook": [],
+    "route": "auto",
+    "scale": 4,
+    "strip": 0.5,
+    "def": {
+      "awg": 20,
+      "color": "BLK"
+    },
+    "wfBranches": []
+  }
+}
