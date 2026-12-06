@@ -31,12 +31,21 @@ function saveStatus(ok=true){
  status.textContent=ok?(item?'Autosave on · '+item.name:'Autosave on · Unsaved named project'):'Browser storage unavailable — export a backup';
  status.title=ok?'Working changes are stored automatically. Named vault snapshots update only when you click Save to Browser.':'Browser storage write failed. Download a project backup.';
 }
+function ensureProjectTypes(project){
+ // Restore custom connector definitions from the incoming backup before
+ // validation. The connector catalog T is runtime-only; wfCustom is saved.
+ const previous=S;
+ S=Object.assign({},S,{wfCustom:Object.assign({},previous?.wfCustom||{},project?.wfCustom||{})});
+ try{for(const p of project?.parts||[])if(p&&typeof p.t==='string'&&!T[p.t])makeCustom(p.t)}
+ finally{S=previous}
+}
 function readSnapshot(id){
  if(!validId(id))throw new Error('Invalid project identifier');
  const text=localStorage.getItem(PREFIX+id);
  if(!text)throw new Error('Saved project not found. It may have been cleared in browser storage.');
  const pack=JSON.parse(text);
  if(pack?.schema!=='wireforge.saved-project.v1'||!pack.project)throw new Error('Saved project has an unsupported structure');
+ ensureProjectTypes(pack.project);
  const report=validateBackupObject(pack.project);
  if(report.errors.length)throw new Error('This save needs repair: '+report.errors.slice(0,2).join('; '));
  return pack;
@@ -77,7 +86,7 @@ function loadNamed(id){
   if(!confirm('Load "'+pack.name+'"? This replaces your active working drawing. Save your current project first.'))return false;
   // Do not overwrite active S before the saved payload passes validation.
   const project=clone(pack.project);
-  for(const p of project.parts)if(!T[p.t])makeCustom(p.t);
+  ensureProjectTypes(project);
   S=Object.assign(S,{wfFormboard:null},project,{wfVaultId:id,wfProjectName:pack.name,tab:'project'});
   S.nid=Math.max(Number(S.nid)||0,...S.parts.map(p=>+p.id||0),...S.wires.map(w=>+w.id||0))+1;
   selection=null;pending=null;
@@ -125,6 +134,7 @@ async function importFile(file){
  try{
   const raw=JSON.parse(await file.text());
   const payload=raw?.schema==='wireforge.saved-project.v1'?raw.project:raw;
+  ensureProjectTypes(payload);
   const check=validateBackupObject(payload);
   if(check.errors.length)throw new Error(check.errors.slice(0,3).join('; '));
   if(!confirm('Open this project file and replace the current drawing? Save your work first.'))return;
@@ -329,6 +339,8 @@ function init(){
  });
  document.addEventListener('change',e=>{if(e.target?.id==='wfLabFilter'){labFilter=e.target.value;renderLab()}});
  document.addEventListener('input',e=>{if(e.target?.id==='wfLabSearch'){labQuery=e.target.value.toLowerCase();const start=e.target.selectionStart;renderLab();const field=$('wfLabSearch');field?.focus();try{field?.setSelectionRange(start,start)}catch{}}});
+ // Rebuild runtime connector types after browser refresh; T is in-memory.
+ ensureProjectTypes(S);
  // Detect browser save failures in the underlying editor autosave.
  saveStatus();
 }
