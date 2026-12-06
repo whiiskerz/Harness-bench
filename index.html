@@ -2106,6 +2106,9 @@ document.getElementById('wfMoreTools').addEventListener('click',e=>{
  e.currentTarget.textContent=extra.hidden?'＋ Advanced tools':'− Hide advanced tools';
 });
 function showTab(k){
+  // Imported backups can contain runtime-generated connector types. Rebuild
+  // any missing catalog entries before any tab renderer touches the drawing.
+  (S.parts||[]).forEach(p=>{if(p&&typeof p.t==='string'&&!T[p.t])makeCustom(p.t)});
   if(!NAV_CORE.has(k)){
    const extra=document.getElementById('wfAdvancedNav'),toggle=document.getElementById('wfMoreTools');
    if(extra&&toggle){extra.hidden=false;toggle.setAttribute('aria-expanded','true');toggle.textContent='− Hide advanced tools';}
