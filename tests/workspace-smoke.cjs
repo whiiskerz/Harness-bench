@@ -57,7 +57,7 @@ const testFormboard=require('./formboard-browser.cjs');
   await page.waitForFunction(()=>S.wires[0].sig==='Smoke modified circuit');
   assert.equal(await page.evaluate(()=>S.wfVaultId),null);
   const primaryTabs=await page.locator('#tabs [data-tab]').evaluateAll(nodes=>nodes.map(n=>n.dataset.tab));
-  assert.deepEqual(primaryTabs,['draw','formboard','connectors','parts'],'Only the four focused workspaces should be in primary navigation');
+  assert.deepEqual(primaryTabs,['draw','formboard','parts','connections'],'Primary navigation mirrors harness.design core views');
   await page.evaluate(()=>showTab('lab'));
   await page.locator('#wfLabFrom').waitFor();
   assert.equal(await page.locator('.wf-pro-kpi').count(),4);
