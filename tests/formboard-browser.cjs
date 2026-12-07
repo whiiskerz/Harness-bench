@@ -30,7 +30,10 @@ module.exports=async function testFormboard(browser,url='http://127.0.0.1:8765/i
   await page.waitForFunction(()=>!!window.WFFormboard);
   const original=await read();
   await page.locator('#tabs [data-tab="formboard"]').click();
-  await act('advanced').click();
+  const moreTools=page.locator('.fb-more-tools');
+  await moreTools.locator('summary').click();
+  assert.ok(await moreTools.locator('.fb-actions').isVisible(),'More tools exposes advanced Layout actions');
+  await moreTools.locator('summary').click();
   const savedProject=()=>page.evaluate(()=>JSON.stringify({state:S,saved:localStorage.getItem(KEY)}));
   const beforeMockup=await savedProject();
   await page.locator('.fb-more-tools summary').click();
