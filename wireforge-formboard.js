@@ -1099,7 +1099,7 @@ function wiringSheet(g){
  const parts=new Map(g.nodes.filter(n=>n.partId!=null&&part(n.partId)).map(n=>[n.partId,n]));
  const role=n=>{
   const p=part(n.partId),t=p&&T[p.t];if(!p||!t)return 2;
-  if(t.fam==='mxecu'||t.fam==='mx'||/MaxxECU|\\bECU\\b/i.test(p.name))return 0;
+  if(t.fam==='mxecu'||t.fam==='mx'||/MaxxECU|ECU/i.test(p.name))return 0;
   if(t.bulk||['splice','sgnd','stud','fuse6','relay','relay4','pdb','inl','bmwbig','bmwsmall'].includes(p.t)||/bulkhead|breakout|splice|junction|distribution|relay|fuse|power bus/i.test(p.name))return 1;
   return 2;
  };
@@ -1133,7 +1133,7 @@ function wiringSheet(g){
   const d='M'+ax+' '+a.y+'H'+lane+'V'+b.y+'H'+bx;
   lines.push('<g data-wiredetail="'+w.id+'"><path d="'+d+'" fill="none" stroke="'+h(cpart(w.color,0)||'#54717d')+'" stroke-width="1.7"/><path d="'+d+'" fill="none" stroke="transparent" stroke-width="9"><title>'+h(wireName(w))+'</title></path></g>');
  });
- const height=Math.max(180,...bottom)+35,width=colX[2]+blockW+260;
+ const height=Math.max(180,...bottom)+35,width=colX[2]+blockW+400;
  return '<div class="ds-schematic">'+(!parts.size?'<p>Place a connector in Design to see its cavities here.</p>':'')+'<svg role="group" aria-label="Left-to-right connector schematic with ECU, junction and device columns" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><text x="55" y="25" class="ds-comp-title">ECU / CONTROLLER</text><text x="505" y="25" class="ds-comp-title">BREAKOUT / DISTRIBUTION</text><text x="955" y="25" class="ds-comp-title">SENSORS / LOADS</text>'+lines.join('')+blocks.join('')+'</svg></div>';
 }
 function landingPanel(g){
