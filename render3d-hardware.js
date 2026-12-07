@@ -316,7 +316,7 @@ export function hardwareRenderer({mesh,group,labels,textSprite,colorOf,sceneData
     {x:-.27,z:-.27,label:'STUD 1 · B+ · CONSTANT 12V'},
     {x:.22,z:-.27,label:'STUD 2 · IGN / START TRIGGER'}
    ];
-   const portsOut=[];
+   const portsOut=[],details=[];
    for(const q of studDefs){
     cylinder(assembly,'Starter stud insulating boss',.105,.09,q.x,.99,q.z,black,20);
     cylinder(assembly,'Threaded starter ring-terminal stud',.043,.20,q.x,1.12,q.z,copper,16);
@@ -325,9 +325,13 @@ export function hardwareRenderer({mesh,group,labels,textSprite,colorOf,sceneData
     nut.name='Starter stud hex nut';nut.position.set(q.x,1.235,q.z);
     const eye=mesh(new THREE.TorusGeometry(.074,.018,8,24),metal('#d4a64f'),assembly);
     eye.name='Ring-terminal eye visual';eye.position.set(q.x,1.275,q.z);eye.rotation.x=Math.PI/2;
-    portsOut.push(assembly.localToWorld(new THREE.Vector3(q.x,1.29,q.z)));
+    const position=assembly.localToWorld(new THREE.Vector3(q.x,1.29,q.z));
+    const rearCenter=assembly.localToWorld(new THREE.Vector3(q.x,1.235,q.z));
+    const direction=new THREE.Vector3(0,1,0).applyQuaternion(assembly.quaternion).normalize();
+    portsOut.push(position.clone());
+    details.push({position:position.clone(),rearCenter:rearCenter.clone(),direction,index:portsOut.length-1,used:false,cavity:q.label,family:'starter stud',partId:p.id,rotation:assembly.rotation.y});
    }
-   setPorts(p,portsOut);
+   setPorts(p,portsOut);portDetails.set(String(p.id),details);
    addLabel('STARTER · B+ / IGN',cx,.60,cz,1.35);
  }
  function power(p){
