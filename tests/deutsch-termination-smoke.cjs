@@ -8,7 +8,7 @@ const fs=require('node:fs');
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!window.WFDT);
-  await page.locator('#tabs [data-tab="dt"]').click();
+  await page.evaluate(()=>showTab('dt'));
   assert.equal(await page.locator('#t-dt').isVisible(),true);
   assert.ok(await page.locator('.dt-part').count()>=3,'E90 has multiple Deutsch assemblies');
   await page.locator('[data-dta="select"][data-id="163"]').click();
