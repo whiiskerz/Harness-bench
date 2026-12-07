@@ -194,7 +194,7 @@ function renderVault(){
  const root=$('t-vault');if(!root)return;const rows=snapshotList(),name=metaName();
  root.innerHTML='<div class="wf-pro-hero"><div class="wf-eyebrow">WIRE FORGE / PROJECT MANAGEMENT</div><h2>Project Vault</h2><p>Keep multiple harness designs in this browser. Name versions, export portable backups and reopen previous builds without losing your current wiring editor tools.</p>'+
  '<div class="wf-pro-hero-actions"><button class="btn primary" data-wfv="quick">Save active project</button><button class="btn" data-wfv="as">Save a new copy</button><button class="btn" data-wfv="exportCurrent">Download active backup</button></div></div>'+
- '<div class="wf-pro-notice"><b>Where your work lives</b><p>Loomwright auto-saves your active work in this browser. The named projects below are separate snapshots and update only when you click Save to Browser. Clearing site data, changing browsers or private mode can remove both. Download JSON backups for long-term storage.</p></div>'+
+ '<div class="wf-pro-notice"><b>Where your work lives</b><p>Loomwright automatically saves your active harness and continuously updates its recovery copy after edits. Imported and blank projects are added to the vault automatically too. Clearing site data, changing browsers or private mode can remove browser saves. Download JSON backups for long-term storage.</p></div>'+
  (oldProjects().length?'<div class="wf-pro-notice"><b>Have older saved designs?</b><p>'+oldProjects().length+' saved design(s) from the earlier Backup tab can be safely copied into Project Vault without deleting the originals. <button class="btn" data-wfv="migrate" style="margin-top:9px">Bring older saves into Vault</button></p></div>':'')+
  '<div class="wf-pro-vault-top"><div><h3>Saved projects <span class="wf-pro-counter">'+rows.length+' / '+MAX_SAVES+'</span></h3><p class="muted">Active project: '+escText(name)+'</p></div><div class="wf-pro-vault-tools"><button class="btn" data-wfv="import">Import JSON</button><button class="btn" data-wfv="blank">New blank project</button></div></div>'+
  '<div class="wf-pro-project-grid">'+(rows.map(projectCard).join('')||'<div class="wf-pro-empty"><b>Your project library is empty</b><p>Use “Save active project” to create a named recovery point. You can come back to it anytime on this device.</p><button class="btn primary" data-wfv="quick">Save your first project</button></div>')+'</div>'+
@@ -339,7 +339,11 @@ function scheduleAutosave(){
 }
 function onAutosave(ok){
  saveStatus(ok);
- if(ok&&projectId())scheduleAutosave();
+ if(!ok)return;
+ // Every active drawing gets a named recovery snapshot. Imported projects and
+ // new blank drawings also enter the vault automatically on their next edit.
+ if(!projectId()){saveNamed({name:metaName()});return}
+ scheduleAutosave();
 }
 function init(){
  $('wfQuickSave')?.addEventListener('click',()=>saveNamed());
