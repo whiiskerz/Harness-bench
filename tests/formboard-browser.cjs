@@ -53,6 +53,7 @@ module.exports=async function testFormboard(browser,url='http://127.0.0.1:8765/i
   await page.keyboard.press('Escape');
   assert.equal(await mockup.isVisible(),false);
   assert.equal(await savedProject(),beforeMockup,'Opening and using the mockup leaves the active project and browser save untouched');
+  await page.locator('.fb-more-tools summary').click();
   await act('seed').click();
   assert.equal(await read(),original,'Starter layout must preserve electrical records byte for byte');
   assert.equal(await page.evaluate(()=>WFFormboard.report().rows.filter(r=>r.cut!==null).length),0);
