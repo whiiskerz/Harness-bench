@@ -1228,6 +1228,7 @@ function createCustomConnector(){
  S.wfCustom[id]={name,pn,cat:'conn',short:'Custom',layout:'vertical',pins};
  T[id]={id,name,labeled:true,fam:'dt',sub:pn?'Housing P/N '+pn:'Custom connector · '+count+' cavities',pn,cat:'conn',pins,pinGridCols:1,gridCellW:92,gridRowH:22};
  addPart(id);
+ renderLib();
  toast(name+' added · '+count+' cavities in a vertical column');
 }
 function renderLib(){
