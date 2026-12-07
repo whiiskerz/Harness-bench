@@ -204,7 +204,7 @@ a{color:var(--accent)}
 <nav id="tabs"></nav>
 
 <section id="t-project" hidden></section><section id="t-blueprint" hidden></section><section id="t-dt" hidden></section><section id="t-vault" hidden></section><section id="t-lab" hidden></section>
-<section id="t-studio" hidden></section>
+<section id="t-studio" hidden></section><section id="t-connectors" hidden></section><section id="t-parts" hidden></section>
 <section id="t-sim" hidden></section>
 <section id="t-pro" hidden><div class="wf-pro-head"><div><span class="pill">PRO WORKSPACE · PREVIEW</span><h2>Harness Production Studio</h2><p class="muted">Reusable cavity maps, drawing layers, branch schedules, build reports and restore points. Manufacturer geometry and electrical suitability require independent verification.</p></div><div class="row"><button class="btn primary" type="button" id="wf3dProLaunch">◈ Render 3D</button><button class="btn primary" id="proPrint">Print build pack</button></div></div><div class="row"><button class="btn" data-tab="formboard">Physical formboard & measured cut list</button></div><div id="proRoot"></div></section>
 <section id="t-draw">
@@ -247,7 +247,7 @@ a{color:var(--accent)}
     <button class="btn" data-act="tk" id="tkBtn" aria-pressed="false">Trunk line</button>
     <button class="btn" data-act="can" id="canBtn" aria-pressed="false">CAN pair</button>
     <button class="btn" data-act="toggleRoute" id="routeBtn">Routing: 90°</button>
-    <label><span>New wire gauge</span><select id="defAwg"></select></label>
+    <label><span>Wire type</span><select id="defWireType"><option>TXL</option><option>GXL</option><option>SXL</option><option>Shielded 2-core</option><option>Shielded 4-core</option><option>Shielded 6-core</option><option>CAN twisted pair</option><option>Coax</option></select></label><label><span>New wire gauge</span><select id="defAwg"></select></label>
     <label><span>New wire color</span><input id="defColor" placeholder="RED"></label>
     <label><span>Scale (px per in)</span><input id="scale" type="number" min="0.5" step="0.5" inputmode="decimal"></label>
   </div>
@@ -1174,7 +1174,7 @@ function canTap(ref){
   canQ.push(ref);pending=ref;
   if(canQ.length<4){draw();hint();return}
   const[a,b,c,d]=canQ.map(parseRef);commit();const tid=nid();
-  const mk=(A,B,sig,col)=>{const w=mkW(A,B,{id:nid(),sig,awg:20,color:col,tw:tid,loom:S.def.loom||null});S.wires.push(w);nameEnds(w);return w};
+  const mk=(A,B,sig,col)=>{const w=mkW(A,B,{id:nid(),sig,awg:20,wireType:'CAN twisted pair',color:col,tw:tid,loom:S.def.loom||null});S.wires.push(w);nameEnds(w);return w};
   const w1=mk(a,b,'CAN H','YEL');mk(c,d,'CAN L','GRN');
   canMode=false;canQ=[];pending=null;S.examples=false;selection={type:'wire',id:w1.id};save();syncBar();renderInsp();draw();hint();toast('CAN pair added and twisted');
 }
@@ -1184,7 +1184,7 @@ function pinTap(ref){
   if(!pending){pending=ref;selection=null;renderInsp();draw();hint();return}
   if(pending===ref){pending=null;draw();hint();return}
   const A=parseRef(pending),B=parseRef(ref),ex=usedOn(A.p,A.i)[0],pt=part(A.p),thru=!!(pt&&(T[pt.t].bulk||T[pt.t].node)&&ex);
-  const w=mkW(A,B,{id:nid(),sig:pinSig(A)||pinSig(B),awg:(thru?ex.awg:+S.def.awg)||18,color:(thru?ex.color:S.def.color)||'',loom:(thru?ex.loom:S.def.loom)||null});
+  const w=mkW(A,B,{id:nid(),sig:pinSig(A)||pinSig(B),awg:(thru?ex.awg:+S.def.awg)||18,wireType:S.def.wireType||'TXL',color:(thru?ex.color:S.def.color)||'',loom:(thru?ex.loom:S.def.loom)||null});
   commit();S.wires.push(w);nameEnds(w);S.examples=false;pending=null;selection={type:'wire',id:w.id};save();renderInsp();draw();hint();
   const bad=getChk().find(x=>x.lvl==='bd'&&x.wires.has(w.id));if(bad)toast('Incompatible: '+bad.plain.split(' Joined:')[0]);
 }
@@ -1419,7 +1419,7 @@ function renderInspBase(){
      <div class="call"><b>Move a wire end</b>${['a','b'].map(k=>{const r=w[k],pp=part(r.p);return `<div class="two"><label><span>End ${k.toUpperCase()} part</span><select data-we="${k}" data-wk="p">${S.parts.map(q=>`<option value="${q.id}" ${q.id===r.p?'selected':''}>${esc(q.name)}</option>`).join('')}</select></label><label><span>Pin</span><select data-we="${k}" data-wk="i">${(T[pp.t].node?[{p:'node'}]:T[pp.t].pins).map((pin,i)=>`<option value="${i}" ${i===r.i?'selected':''}>${esc(String(pin.p)+(plabel(pp,i)?' · '+plabel(pp,i):''))}</option>`).join('')}</select></label></div>`}).join('')}<p class="muted">Pick a different part or pin to move that end of the wire.</p></div>
      <label><span>Signal / what it does</span><input data-wi="sig" value="${esc(w.sig)}"></label><button class="btn" data-act="nameNetwork">Apply name to connected circuit (${connectedWires(w.id).size} wires)</button>
      <div class="two">
-      <label><span>Wire construction</span><select data-wi="wireType">${['TXL','GXL','SXL','Shielded 2-core','Shielded 4-core','Shielded 6-core','CAN twisted pair','Coax'].map(x=>`<option ${((w.wireType||'TXL')===x)?'selected':''}>${x}</option>`).join('')}</select></label><label><span>Gauge</span><select data-wi="awg">${gs}</select></label>
+      <label><span>Wire construction</span><select data-wi="wireType">${['TXL','GXL','SXL','Shielded 2-core','Shielded 4-core','Shielded 6-core','CAN twisted pair','Coax'].map(x=>`<option ${((w.wireType||'TXL')===x)?'selected':''}>${x}</option>`).join('')}</select></label><label><span>Wire construction</span><select data-wi="wireType">${['TXL','GXL','SXL','Shielded 2-core','Shielded 4-core','Shielded 6-core','CAN twisted pair','Coax'].map(x=>`<option ${((w.wireType||'TXL')===x)?'selected':''}>${x}</option>`).join('')}</select></label><label><span>Gauge</span><select data-wi="awg">${gs}</select></label>
       <label><span>Color</span><div class="cw"><i class="chip" style="background:${colorOf(w.color)}"></i><input data-wi="color" value="${esc(w.color)}" placeholder="GRN/WHT"></div></label>
       <label><span>Length (in)</span><input data-wi="len" type="number" min="0" step="1" inputmode="decimal" value="${+w.len>0?w.len:''}" placeholder="auto ${autoLen(w)}"></label>
       <label><span>Current (A)</span><input data-wi="amps" type="number" min="0" step="0.1" inputmode="decimal" value="${w.amps||''}"></label>
@@ -2156,27 +2156,20 @@ function proAttach(){
  document.getElementById('proPrint')?.addEventListener('click',()=>{showTab('pro');document.body.classList.add('wf-pro-print');window.print();setTimeout(()=>document.body.classList.remove('wf-pro-print'),1000)});
 }
 
-const TABS=[['project','Overview'],['blueprint','E90 Blueprint'],['dt','Deutsch Assemblies'],['formboard','Physical Formboard'],['draw','Harness Designer'],['lab','Validation Lab'],['vault','Project Vault'],['pro','Production Studio'],['mock','Loom Studio'],['studio','Connector Studio'],['wires','Wire list'],['cut','Cut list'],['pins','Pinouts'],['book','Harness Book'],['bom','Parts & BOM'],['checks','Circuit Checks'],['electrical','Electrical Checker'],['power','Power Budget'],['ecu','MaxxECU Pinout'],['sim','Test Sim'],['build','Build tracker'],['notes','Notes'],['save','Project Backup']];
-const RENDER={formboard:()=>window.WFFormboard?.render?.(),dt:()=>window.WFDT?.render?.(),blueprint:()=>window.WFBlueprint?.render?.(),lab:()=>window.WFPro?.renderLab?.(),vault:()=>window.WFPro?.renderVault?.(),pro:rPro,project:rProject,studio:rStudio,mock:rMock,wires:rWires,cut:rCut,pins:rPins,book:rBook,bom:rBom,checks:rChecks,electrical:rElectrical,power:rPower,ecu:rEcu,sim:rSim,build:rBuild,notes:rNotes,save:rSave};
+const TABS=[['draw','Schematic'],['formboard','Layout'],['connectors','Connectors'],['parts','Parts'],['project','Overview'],['blueprint','E90 Blueprint'],['dt','Deutsch Assemblies'],['formboard','Physical Formboard'],['draw','Harness Designer'],['lab','Validation Lab'],['vault','Project Vault'],['pro','Production Studio'],['mock','Loom Studio'],['studio','Connector Studio'],['wires','Wire list'],['cut','Cut list'],['pins','Pinouts'],['book','Harness Book'],['bom','Parts & BOM'],['checks','Circuit Checks'],['electrical','Electrical Checker'],['power','Power Budget'],['ecu','MaxxECU Pinout'],['sim','Test Sim'],['build','Build tracker'],['notes','Notes'],['save','Project Backup']];
+const RENDER={connectors:()=>renderCatalogTab('connectors'),parts:()=>renderCatalogTab('parts'),formboard:()=>window.WFFormboard?.render?.(),dt:()=>window.WFDT?.render?.(),blueprint:()=>window.WFBlueprint?.render?.(),lab:()=>window.WFPro?.renderLab?.(),vault:()=>window.WFPro?.renderVault?.(),pro:rPro,project:rProject,studio:rStudio,mock:rMock,wires:rWires,cut:rCut,pins:rPins,book:rBook,bom:rBom,checks:rChecks,electrical:rElectrical,power:rPower,ecu:rEcu,sim:rSim,build:rBuild,notes:rNotes,save:rSave};
 const tabsEl=document.getElementById('tabs');
 const TAB_GROUP={formboard:'Design',dt:'Connectors',blueprint:'Workspace',lab:'Validation',vault:'Project',pro:'Build',project:'Workspace',draw:'Design',mock:'Design',studio:'Connectors',wires:'Documentation',cut:'Documentation',pins:'Documentation',book:'Documentation',bom:'Documentation',checks:'Validation',electrical:'Validation',power:'Validation',ecu:'Connectors',sim:'Validation',build:'Build',notes:'Project',save:'Project'};
-const NAV_CORE=new Set(['project','blueprint','draw','formboard','dt','lab','vault','pro']);
+const NAV_CORE=new Set(['draw','formboard','connectors','parts']);
 const navBtn=([k,l])=>'<button type="button" role="tab" data-tab="'+k+'">'+l+'</button>';
-const navCore=TABS.filter(([k])=>NAV_CORE.has(k)).map(navBtn).join('');
+const navCore=[['draw','Schematic'],['formboard','Layout'],['connectors','Connectors'],['parts','Parts']].map(navBtn).join('');
 let lastAdvancedGroup='';
 const navAdvanced=TABS.filter(([k])=>!NAV_CORE.has(k)).map(([k,l])=>{
  const group=TAB_GROUP[k]||'Tools',heading=group!==lastAdvancedGroup?'<div class="nav-label">'+group+'</div>':'';
  lastAdvancedGroup=group;return heading+navBtn([k,l]);
 }).join('');
-tabsEl.innerHTML='<div class="nav-label">CORE WORKSPACE</div>'+navCore+
- '<button class="wf-more-trigger" id="wfMoreTools" type="button" aria-controls="wfAdvancedNav" aria-expanded="false">＋ Advanced tools</button>'+
- '<div class="wf-nav-advanced" id="wfAdvancedNav" role="group" aria-label="Additional professional tools" hidden>'+navAdvanced+'</div>';
-document.getElementById('wfMoreTools').addEventListener('click',e=>{
- e.stopPropagation();
- const extra=document.getElementById('wfAdvancedNav');extra.hidden=!extra.hidden;
- e.currentTarget.setAttribute('aria-expanded',String(!extra.hidden));
- e.currentTarget.textContent=extra.hidden?'＋ Advanced tools':'− Hide advanced tools';
-});
+tabsEl.innerHTML=navCore;
+
 function showTab(k){
   // Imported backups can contain runtime-generated connector types. Rebuild
   // any missing catalog entries before any tab renderer touches the drawing.
@@ -2217,6 +2210,7 @@ function rSim(){
 }
 function syncBar(){
   document.getElementById('defAwg').innerHTML=Object.keys(AMPS).sort((a,b)=>b-a).map(g=>`<option value="${g}" ${+S.def.awg===+g?'selected':''}>${g} AWG</option>`).join('');
+  const wt=document.getElementById('defWireType');if(wt)wt.value=S.def.wireType||'TXL';
   document.getElementById('defColor').value=S.def.color||'';
   document.getElementById('scale').value=S.scale;
   document.getElementById('fwBtn').setAttribute('aria-pressed',S.fw!=null);
@@ -2316,6 +2310,7 @@ document.addEventListener('click',e=>{
   if(d.studiopick){S.studioSelected=+d.studiopick;save();rStudio();return;}
   if(d.tab)return showTab(d.tab);
   if(d.add)return addPart(d.add);
+   if(d.material){S.materials=S.materials||[];const item=PARTS_CATALOG.find(x=>x.id===d.material);if(item){const row=S.materials.find(x=>x.id===item.id);if(row)row.qty++;else S.materials.push({id:item.id,name:item.name,spec:item.spec,unit:item.unit,qty:1});save();renderCatalogTab('parts');toast('Added '+item.name)}return;}
    if(d.createCustom)return createCustomConnector();
   if(d.sw){const w=S.wires.find(x=>x.id===(selection&&selection.id));if(w){commit();w.color=d.sw;save();renderInsp();draw()}return}
   if(d.copy)return copy(CSVS[d.copy](),b);
@@ -2420,6 +2415,7 @@ document.addEventListener('input',e=>{
    if(t.id==='wireSearch'||t.id==='wireFilter'){if(t.id==='wireSearch')S.wireSearch=t.value;else S.wireFilter=t.value;const pos=t.selectionStart;rWires();const n=document.getElementById(t.id);if(n){n.focus();if(t.id==='wireSearch')try{n.setSelectionRange(pos,pos)}catch(_){}}return}
   if(t.id==='lq'||t.id==='libFamily'){const q=(document.getElementById('lq')?.value||'').toLowerCase(),fam=document.getElementById('libFamily')?.value||'';document.querySelectorAll('#lib .connector-card').forEach(x=>{x.hidden=(!!q&&!x.dataset.cardName.includes(q))||(!!fam&&x.dataset.family!==fam)});document.querySelectorAll('#lib .catalog-group').forEach(g=>{const cards=[...g.querySelectorAll('.connector-card')],shown=cards.some(x=>!x.hidden);g.hidden=!shown;if(q&&shown)g.open=true});return}
   if(t.id==='defAwg'){S.def.awg=+t.value;return save()}
+   if(t.id==='defWireType'){S.def.wireType=t.value;return save()}
   if(t.id==='defColor'){S.def.color=t.value;return save()}
   if(t.id==='scale'){S.scale=Math.max(.5,+t.value||4);save();return draw()}
   if(t.id==='strip'){S.strip=t.value===''?0:+t.value;save();const p=t.selectionStart;rCut();const n=document.getElementById('strip');n.focus();try{n.setSelectionRange(p,p)}catch(_){}return}
