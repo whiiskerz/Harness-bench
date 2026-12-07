@@ -388,7 +388,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <link rel="stylesheet" href="./wireforge-premium.css?v=037-lead">
 <link rel="stylesheet" href="./wireforge-dt-visual.css?v=037-lead">
 <script>
-const APP_VERSION='0.53.0-maxxecu-wire-exits';
+const APP_VERSION='0.54.0-shielded-wire-construction';
 const CREATOR_HANDLE='@whiiskerzbuilt';
 document.getElementById('appVersion').textContent='v'+APP_VERSION;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1559,7 +1559,13 @@ function renderInspBase(){
      <label><span>Signal / what it does</span><input data-wi="sig" value="${esc(w.sig)}"></label><button class="btn" data-act="nameNetwork">Apply name to connected circuit (${connectedWires(w.id).size} wires)</button>
      <div class="row"><button class="btn" data-act="netBranch">Add branch to this net</button>${/sensor[\s_-]*gnd|sensor[\s_-]*ground/i.test((w.sig||'')+' '+(w.circuitType||''))?'<button class="btn primary" data-act="sensorGroundSplit">Split sensor GND</button>':''}</div>
      <div class="two">
-      <label><span>Wire construction</span><select data-wi="wireType">${['TXL','GXL','SXL','Shielded 2-core','Shielded 4-core','Shielded 6-core','CAN twisted pair','Coax'].map(x=>`<option ${((w.wireType||'TXL')===x)?'selected':''}>${x}</option>`).join('')}</select></label><label><span>Wire ident / marking</span><input data-wi="ident" value="${esc(w.ident||'')}" placeholder="e.g. ECU-CAN-H"></label><label><span>Gauge</span><select data-wi="awg">${gs}</select></label>
+      <label><span>Wire construction</span><select data-wi="wireType">${['TXL','GXL','SXL','Shielded twisted pair','Shielded 2-core','Shielded 3-core','Shielded 4-core','Shielded 6-core','CAN twisted pair','Coax'].map(x=>`<option ${((w.wireType||'TXL')===x)?'selected':''}>${x}</option>`).join('')}</select></label><label><span>Wire ident / marking</span><input data-wi="ident" value="${esc(w.ident||'')}" placeholder="e.g. ECU-CAN-H"></label>
+      <label><span>Shield / drain termination</span><select data-wi="shieldTerm">
+       <option value="" ${!w.shieldTerm?'selected':''}>Not shielded / not applicable</option>
+       <option value="ECU end only" ${w.shieldTerm==="ECU end only"?'selected':''}>ECU end only · MaxxECU default</option>
+       <option value="Isolated at both ends" ${w.shieldTerm==="Isolated at both ends"?'selected':''}>Drain isolated at both ends</option>
+       <option value="Per component manual" ${w.shieldTerm==="Per component manual"?'selected':''}>Per component manufacturer instructions</option>
+      </select></label><label><span>Gauge</span><select data-wi="awg">${gs}</select></label>
       <label><span>Color</span><div class="cw"><i class="chip" style="background:${colorOf(w.color)}"></i><input data-wi="color" value="${esc(w.color)}" placeholder="GRN/WHT"></div></label>
       <label><span>Length (in)</span><input data-wi="len" type="number" min="0" step="1" inputmode="decimal" value="${+w.len>0?w.len:''}" placeholder="auto ${autoLen(w)}"></label>
       <label><span>Current (A)</span><input data-wi="amps" type="number" min="0" step="0.1" inputmode="decimal" value="${w.amps||''}"></label>
