@@ -291,7 +291,7 @@ a{color:var(--accent)}
 <div id="toast" class="toast" hidden></div>
 <footer class="app-footer"><span>Loomwright <b id="appVersion">v0.27.0-assembly-preview</b></span><span>Built by <b>@whiiskerzbuilt</b></span><a href="CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></footer>
 
-<style id="wfBlackglassTheme">.parts-section{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.parts-section>h3{margin:0 0 10px;font-size:15px}.parts-section .catalog-tools{margin:10px 0}
+<style id="wfBlackglassTheme">.connection-table{table-layout:auto;min-width:780px}.connection-table th{resize:horizontal;overflow:hidden;min-width:70px}.connection-table .table-sort{padding:4px 6px;border:0;background:transparent;color:inherit;font:inherit;font-weight:650;cursor:pointer;white-space:nowrap}.connection-table .table-sort:hover{color:var(--accent)}.connection-table td{white-space:nowrap}.parts-section{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.parts-section>h3{margin:0 0 10px;font-size:15px}.parts-section .catalog-tools{margin:10px 0}
 /* Visual-only refresh. Semantic good/warning/error colors stay distinct. */
 :root:not([data-theme="light"]){
  --bg:#080d14;--panel:#111923;--panel2:#1a2531;--line:#2c3b49;--grid:#253441;
@@ -1592,9 +1592,12 @@ const empty=(m)=>`<div class="call">${m}</div>`;
 function rWires(){
   const q=String(S.wireSearch||'').trim().toLowerCase(),filter=S.wireFilter||'all';
   const filtered=S.wires.map((w,i)=>({w,i})).filter(({w})=>{const text=[w.id,w.sig,w.color,w.awg,w.fuse,w.fa,endName(w.a),endName(w.b)].join(' ').toLowerCase();if(q&&!text.includes(q))return false;if(filter==='missing')return !w.sig||!w.color||!(+w.len>0);if(filter==='powered')return (+w.amps||0)>0;return true});
+  const sortKey=S.connectionSort||'index',sortDir=S.connectionSortDir||1;
+  const sortValue=({w,i})=>({index:i,signal:w.sig||plabelOf(w.a)||plabelOf(w.b)||'',from:endName(w.a),to:endName(w.b),awg:+w.awg||0,color:w.color||'',length:wlen(w)})[sortKey];
+  if(sortKey!=='index')filtered.sort((a,b)=>{const x=sortValue(a),y=sortValue(b);return(typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),undefined,{numeric:true,sensitivity:'base'}))*sortDir;});else if(sortDir<0)filtered.reverse();
   const target=document.getElementById('t-connections')||document.getElementById('t-wires');
   target.innerHTML=`<h2>Connections</h2><div class="row"><label style="flex:1;min-width:200px"><span>Search signals, parts, pins, color, gauge, fuse</span><input id="wireSearch" value="${esc(S.wireSearch||'')}" placeholder="e.g. GPO2, fuel pump, red, 10 AWG"></label><label><span>Filter</span><select id="wireFilter"><option value="all" ${filter==='all'?'selected':''}>All wires</option><option value="missing" ${filter==='missing'?'selected':''}>Missing name, color or entered length</option><option value="powered" ${filter==='powered'?'selected':''}>Has current value</option></select></label><span class="pill">${filtered.length} / ${S.wires.length} wires</span></div>
-   ${filtered.length?`<div class="tw"><table><thead><tr><th>#</th><th>Signal</th><th>From</th><th>To</th><th>AWG</th><th>Color</th><th class="num">Length (in)</th><th></th></tr></thead><tbody>
+   ${filtered.length?`<div class="tw"><table><thead><tr><th><button class="table-sort" data-wsort="index">#</button></th><th><button class="table-sort" data-wsort="signal">Signal</button></th><th><button class="table-sort" data-wsort="from">From</button></th><th><button class="table-sort" data-wsort="to">To</button></th><th><button class="table-sort" data-wsort="awg">AWG</button></th><th><button class="table-sort" data-wsort="color">Color</button></th><th class="num"><button class="table-sort" data-wsort="length">Length (in)</button></th><th></th></tr></thead><tbody>
    ${filtered.map(({w,i})=>`<tr><td class="mono">${i+1}</td><td>${esc(w.sig||plabelOf(w.a)||plabelOf(w.b)||'(unnamed)')}</td><td>${esc(endName(w.a))}</td><td>${esc(endName(w.b))}</td><td class="mono">${w.awg}</td><td>${dotColor(w.color)} ${esc(w.color)}</td><td class="num mono">${wlen(w)}${+w.len>0?'':'<span class="nt"> auto</span>'}</td><td><button class="btn" data-edit="${w.id}">Edit</button></td></tr>`).join('')}</tbody></table></div>
    <div class="row"><button class="btn" data-copy="wires">Copy wire list as CSV</button><button class="btn" data-act="downloadWires">Download wire list CSV</button><button class="btn primary" data-act="downloadXlsx">Export Excel workbook</button></div>`:empty(S.wires.length?'No wires match your filters.':'No wires yet. Go to Draw and tap two pins.')}`;
 }
@@ -2347,6 +2350,7 @@ document.addEventListener('click',e=>{
   if(d.sw){const w=S.wires.find(x=>x.id===(selection&&selection.id));if(w){commit();w.color=d.sw;save();renderInsp();draw()}return}
   if(d.copy)return copy(CSVS[d.copy](),b);
   if(d.ecuPin){S.ecuSelected=d.ecuPin;save();rEcu();return;}
+  if(d.wsort){const key=d.wsort;S.connectionSortDir=S.connectionSort===key?-(S.connectionSortDir||1):1;S.connectionSort=key;rWires();return;}
   if(d.edit){selection={type:'wire',id:+d.edit};showTab('draw');return}
   if(d.auditWire){selection={type:'wire',id:+d.auditWire};showTab('draw');return}
   switch(d.act){
