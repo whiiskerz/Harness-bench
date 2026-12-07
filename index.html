@@ -389,7 +389,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <link rel="stylesheet" href="./wireforge-premium.css?v=037-lead">
 <link rel="stylesheet" href="./wireforge-dt-visual.css?v=037-lead">
 <script>
-const APP_VERSION='0.43.0-connections-table';
+const APP_VERSION='0.44.0-side-exits-100plus';
 const CREATOR_HANDLE='@whiiskerzbuilt';
 document.getElementById('appVersion').textContent='v'+APP_VERSION;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -851,7 +851,7 @@ function dims(p){
   const t=T[p.t];if(t.node)return{w:24,h:24};
   const n=t.pins.length,rh=rowH(t),mb=Math.max(0,...t.pins.map(x=>x.blk||0));
   if(t.bulk){const b=bgeo(p);return{w:b.w,h:b.h}}
-  if(t.pinGridCols){const cols=t.pinGridCols,cw=t.gridCellW||78,grh=t.gridRowH||22,rows=Math.ceil(n/cols);return{w:24+cols*cw,h:HDR+rows*grh+16,grid:true,cols,cw,grh,rows}}
+  if(t.pinGridCols){const cols=t.pinGridCols,cw=t.gridCellW||78,grh=t.gridRowH||22,rows=Math.ceil(n/cols),sideExit=['mxrace48','mxrace32','mxpig48','mxpig32'].includes(p.t);return{w:(sideExit?40:24)+cols*cw+(sideExit?20:0),h:HDR+rows*grh+16,grid:true,cols,cw,grh,rows}}
   const a=mockArt(p),sc=Math.min(1,(IW-14)/a.w);
   return{w:IW+pcol(p),h:HDR+Math.max(n*rh,a.h*sc+14)+16,a,sc};
 }
@@ -874,7 +874,7 @@ function bgeo(p){
     const rows=Math.ceil(b.m/(b.m>14?2:1));b.leg=cy+b.R+18;b.rows=rows;y=b.leg+rows*12+14});
   res.legend=info.map(b=>({y:b.leg,cols:b.m>14?2:1,ids:b.ids}));res.h=y;return BG[key]=res;
 }
-const pinY=(p,i)=>{const t=T[p.t];if(t.bulk)return p.y+bgeo(p).pos[i].y;if(['mxrace48','mxrace32','mxpig48','mxpig32'].includes(p.t)){const cols=t.pinGridCols||8,cw=t.gridCellW||54,grh=t.gridRowH||38,row=Math.floor(i/cols);return p.y+HDR+7+row*grh+grh+5;}return p.y+HDR+8+i*rowH(t)+rowH(t)/2+gapOf(t,i)};
+const pinY=(p,i)=>{const t=T[p.t];if(t.bulk)return p.y+bgeo(p).pos[i].y;if(['mxrace48','mxrace32','mxpig48','mxpig32'].includes(p.t)){const cols=t.pinGridCols||8,grh=t.gridRowH||38,row=Math.floor(i/cols);return p.y+HDR+7+row*grh+grh/2;}return p.y+HDR+8+i*rowH(t)+rowH(t)/2+gapOf(t,i)};
 let SIDE={};
 function computeSides(){
   SIDE={};
@@ -887,7 +887,7 @@ function anc(p,i,tx,s){
   const t=T[p.t];if(t.node)return{x:p.x,y:p.y,dir:0};
   const y=pinY(p,i),w=pw(p),left=t.bulk?((s||'L')==='L'):((SIDE[p.id]||'R')==='L');
   if(t.bulk){const q=bgeo(p).pos[i];return{x:p.x+q.x,y,dir:left?-1:1}}
-  if(['mxrace48','mxrace32','mxpig48','mxpig32'].includes(p.t)){const cols=t.pinGridCols||8,cw=t.gridCellW||54,col=i%cols,x0=p.x+12;return{x:x0+col*cw+(cw-4)/2,y,dir:0,vertical:true};}
+  if(['mxrace48','mxrace32','mxpig48','mxpig32'].includes(p.t)){const cw=t.gridCellW||54,col=i%(t.pinGridCols||1),x0=p.x+20;return{x:x0+col*cw+(left?-8:cw-4+8),y,dir:left?-1:1,side:true};}
   return{x:left?p.x:p.x+w,y,dir:left?-1:1};
 }
 const ROUTE_R=9;
@@ -1080,14 +1080,14 @@ function partSVG(p){
   if(sub)s.push(`<text class="ps" x="${p.x+14}" y="${p.y+29}">${esc(sub.length>34?sub.slice(0,33)+'…':sub)}</text>`);
   const dot=(cx,y,ref,used)=>`<circle class="pd${pending===ref?' pend':used?' used':''}" cx="${cx}" cy="${y}" r="5"/><circle data-pin="${ref}" class="hit" cx="${cx}" cy="${y}" r="11"/>`;
   if(t.pinGridCols){
-    const cols=t.pinGridCols,cw=t.gridCellW||78,grh=t.gridRowH||22,x0=p.x+12,y0=p.y+HDR+7;
+    const cols=t.pinGridCols,cw=t.gridCellW||78,grh=t.gridRowH||22,sideExit=['mxrace48','mxrace32','mxpig48','mxpig32'].includes(p.t),x0=p.x+(sideExit?20:12),y0=p.y+HDR+7;
     t.pins.forEach((pin,i)=>{const col=i%cols,row=Math.floor(i/cols),x=x0+col*cw,y=y0+row*grh,ref=p.id+':'+i,used=usedOn(p.id,i).length>0,pd=pending===ref,fn=plabel(p,i)||'Unassigned';
       s.push(`<rect x="${x}" y="${y}" width="${cw-4}" height="${grh-3}" rx="3" fill="var(--panel2)" stroke="var(--line)" stroke-width="1"/>`);
       s.push(`<text x="${x+5}" y="${y+8}" font-size="7.5" font-family="monospace" fill="var(--mute)">${esc(pin.p)}</text>`);
       s.push(`<text x="${x+5}" y="${y+17}" font-size="8.5" fill="var(--fg)">${esc(fn.length>14?fn.slice(0,13)+'…':fn)}</text>`);
-      const verticalExit=['mxrace48','mxrace32','mxpig48','mxpig32'].includes(p.t),pinX=x+(cw-4)/2,pinY0=y+grh-3;
-      if(verticalExit)s.push(`<path d="M${pinX} ${pinY0}v8" stroke="var(--mute)" stroke-width="2" stroke-linecap="round"/>`);
-      s.push(`<circle class="pd${pd?' pend':used?' used':''}" cx="${verticalExit?pinX:x+cw-13}" cy="${verticalExit?pinY0+8:y+grh/2-1}" r="4.5"/><rect data-pin="${ref}" x="${x}" y="${y}" width="${cw-4}" height="${grh-3}" fill="transparent" style="cursor:pointer"/>`);
+      const sideExit=['mxrace48','mxrace32','mxpig48','mxpig32'].includes(p.t),pinY0=y+grh/2-1,pinX=sideExit?(x+(SIDE[p.id]==='L'?-8:cw+4)):x+cw-13;
+      if(sideExit)s.push(`<path d="M${SIDE[p.id]==='L'?x:x+cw-4} ${pinY0}h${SIDE[p.id]==='L'?-8:8}" stroke="var(--mute)" stroke-width="2" stroke-linecap="round"/>`);
+      s.push(`<circle class="pd${pd?' pend':used?' used':''}" cx="${pinX}" cy="${pinY0}" r="4.5"/><rect data-pin="${ref}" x="${x}" y="${y}" width="${cw-4}" height="${grh-3}" fill="transparent" style="cursor:pointer"/>`);
     });
   }else if(t.bulk){
     const bg=bgeo(p);
@@ -1599,7 +1599,7 @@ function rWires(){
   const sortValue=({w,i})=>({index:i,signal:w.sig||plabelOf(w.a)||plabelOf(w.b)||'',ident:w.ident||'',from:endName(w.a),to:endName(w.b),type:w.wireType||'TXL',awg:+w.awg||0,color:w.color||'',length:wlen(w)})[sortKey];
   if(sortKey!=='index')filtered.sort((a,b)=>{const x=sortValue(a),y=sortValue(b);return(typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),undefined,{numeric:true,sensitivity:'base'}))*sortDir;});else if(sortDir<0)filtered.reverse();
   const target=document.getElementById('t-connections')||document.getElementById('t-wires');
-  target.innerHTML=`<h2>Connections</h2><div class="row"><label style="flex:1;min-width:200px"><span>Search signals, parts, pins, color, gauge, fuse</span><input id="wireSearch" value="${esc(S.wireSearch||'')}" placeholder="e.g. GPO2, fuel pump, red, 10 AWG"></label><label><span>Filter</span><select id="wireFilter"><option value="all" ${filter==='all'?'selected':''}>All wires</option><option value="missing" ${filter==='missing'?'selected':''}>Missing name, color or entered length</option><option value="powered" ${filter==='powered'?'selected':''}>Has current value</option></select></label><span class="pill">${filtered.length} / ${S.wires.length} wires</span></div>
+  target.innerHTML=`<h2>Connections</h2><div class="row"><label style="flex:1;min-width:200px"><span>Search signals, parts, pins, color, gauge, fuse</span><input id="wireSearch" value="${esc(S.wireSearch||'')}" placeholder="e.g. GPO2, fuel pump, red, 10 AWG"></label><label><span>Filter</span><select id="wireFilter"><option value="all" ${filter==='all'?'selected':''}>All wires</option><option value="missing" ${filter==='missing'?'selected':''}>Missing name, color or entered length</option><option value="powered" ${filter==='powered'?'selected':''}>Has current value</option></select></label><span class="pill">${filtered.length} shown · ${S.wires.length} total · no 100-connection plan cap</span></div>
    ${filtered.length?`<div class="tw"><table><thead><tr><th><button class="table-sort" data-wsort="index">#</button></th><th><button class="table-sort" data-wsort="signal">Signal</button></th><th><button class="table-sort" data-wsort="ident">Ident</button></th><th><button class="table-sort" data-wsort="from">From</button></th><th><button class="table-sort" data-wsort="to">To</button></th><th><button class="table-sort" data-wsort="type">Construction</button></th><th><button class="table-sort" data-wsort="awg">AWG</button></th><th><button class="table-sort" data-wsort="color">Color</button></th><th class="num"><button class="table-sort" data-wsort="length">Length (in)</button></th><th></th></tr></thead><tbody>
    ${filtered.map(({w,i})=>`<tr><td class="mono">${i+1}</td><td>${esc(w.sig||plabelOf(w.a)||plabelOf(w.b)||'(unnamed)')}</td><td class="mono">${esc(w.ident||'—')}</td><td>${esc(endName(w.a))}</td><td>${esc(endName(w.b))}</td><td>${esc(w.wireType||'TXL')}</td><td class="mono">${w.awg}</td><td>${dotColor(w.color)} ${esc(w.color)}</td><td class="num mono">${wlen(w)}${+w.len>0?'':'<span class="nt"> auto</span>'}</td><td><button class="btn" data-swap-wire="${w.id}" title="Reverse connection direction">↔</button> <button class="btn" data-edit="${w.id}">Edit</button></td></tr>`).join('')}</tbody></table></div>
    <div class="row"><button class="btn" data-copy="wires">Copy wire list as CSV</button><button class="btn" data-act="downloadWires">Download wire list CSV</button><button class="btn primary" data-act="downloadXlsx">Export Excel workbook</button></div>`:empty(S.wires.length?'No wires match your filters.':'No wires yet. Go to Draw and tap two pins.')}`;
