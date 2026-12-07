@@ -2349,7 +2349,7 @@ document.addEventListener('click',e=>{
   if(d.tab)return showTab(d.tab);
   if(d.add)return addPart(d.add);
    if(d.openPart){selection={type:'part',id:d.openPart};showTab('draw');return;}
-   if(d.partsCustomCreate){const put=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v};put('customConnName',document.getElementById('partsCustomName')?.value||'');put('customConnPN',document.getElementById('partsCustomPN')?.value||'');put('customConnCount',document.getElementById('partsCustomCount')?.value||'12');createCustomConnector();return;}
+   if(d.partsCustomCreate){const put=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v};put('customConnName',document.getElementById('partsCustomName')?.value||'');put('customConnPN',document.getElementById('partsCustomPN')?.value||'');put('customConnCount',document.getElementById('partsCustomCount')?.value||'12');createCustomConnector();renderCatalogTab('parts');return;}
    if(d.material){S.materials=S.materials||[];const item=PARTS_CATALOG.find(x=>x.id===d.material);if(item){const row=S.materials.find(x=>x.id===item.id);if(row)row.qty++;else S.materials.push({id:item.id,name:item.name,spec:item.spec,unit:item.unit,qty:1});save();renderCatalogTab('parts');toast('Added '+item.name)}return;}
    if(d.createCustom)return createCustomConnector();
   if(d.sw){const w=S.wires.find(x=>x.id===(selection&&selection.id));if(w){commit();w.color=d.sw;save();renderInsp();draw()}return}
