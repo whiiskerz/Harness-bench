@@ -63,7 +63,12 @@ function textSprite(text,color='#e8edf4',size=25){
  return sprite;
 }
 function spliceNode(p,parent){
- const pos=vec({x:p.x,y:p.y},.25),parallel=p.spliceMode==='parallel';
+ const pos=vec({x:p.x,y:p.y},.25);
+ if(p.t!=='splice'){
+  const terminal=mesh(new THREE.SphereGeometry(.15,14,10),makeMaterial('#b7a27b',.4,.3),parent,{kind:'part',id:p.id,part:p});
+  terminal.position.copy(pos);return;
+ }
+ const parallel=p.spliceMode==='parallel';
  const shell=makeMaterial('#252b32',.16,.56),metal=makeMaterial('#c58a43',.72,.28),seal=makeMaterial('#111820',.02,.88);
  const barrel=mesh(new THREE.CylinderGeometry(.075,.075,.43,18),shell,parent,{kind:'part',id:p.id,part:p});
  barrel.name=parallel?'Parallel splice heat-shrink barrel':'Inline splice heat-shrink barrel';
