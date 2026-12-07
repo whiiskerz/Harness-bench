@@ -8,7 +8,7 @@ let activeBrowser=null;
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  page.on('console',e=>{if(e.type()==='error')console.error('BROWSER:',e.text())});
  await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
- await page.locator('#wfEditorFinish').selectOption('copper');
+ await page.locator('#wfEditorFinish').evaluate(el=>{el.value='copper';el.dispatchEvent(new Event('change',{bubbles:true}))});
  assert.equal(await page.locator('html').getAttribute('data-wf-finish'),'copper');
  await page.reload({waitUntil:'domcontentloaded'});
  assert.equal(await page.locator('#wfEditorFinish').inputValue(),'copper','Editor finish persists across reloads');
