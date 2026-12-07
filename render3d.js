@@ -242,7 +242,7 @@ function build(sceneData,resetCamera=true){
      p:[p.position.x,p.position.y,p.position.z],direction:[p.direction.x,p.direction.y,p.direction.z],
      rearCenter:[p.rearCenter.x,p.rearCenter.y,p.rearCenter.z]}))
  }));
- window.__WF3D_STATS={models:{...hardware.models},paintedWires,paintedSleeves,paintedMateLeads,assembledPairs:hardware.mateSummaries.size,wireCount:sceneData.wires.length,
+ window.__WF3D_STATS={models:{...hardware.models},spliceNodes:sceneData.parts.filter(p=>p.t==='splice'||p.t==='sgnd').length,paintedWires,paintedSleeves,paintedMateLeads,assembledPairs:hardware.mateSummaries.size,wireCount:sceneData.wires.length,
   distinctRearCavities:window.__WF3D_REAR_PORTS.reduce((n,p)=>n+p.exits.length,0),
  auditedRearEnds:exitAudit.reduce((n,p)=>n+(p.fromError!==null?1:0)+(p.toError!==null?1:0),0)};
  if($('hardwareMix'))$('hardwareMix').textContent=Object.entries(hardware.models).filter(([,n])=>n>0).map(([k,n])=>n+' '+k).join(' · ');
