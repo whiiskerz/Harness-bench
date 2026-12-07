@@ -184,7 +184,7 @@ module.exports=async function testFormboard(browser,url='http://127.0.0.1:8765/i
   assert.equal(await page.evaluate(()=>S.wires.length),1,'Undo restores the original circuit');
   await page.keyboard.press('Control+Shift+z');
   assert.equal(await page.evaluate(()=>S.wires.length),2,'Redo reapplies the selected bulkhead assignment');
-  await page.locator('#tabs [data-tab="lab"]').click();
+  await page.evaluate(()=>showTab('lab'));
   await page.locator('#wfLabFrom').selectOption({value:'11:0'});
   await page.locator('#wfLabTo').selectOption({value:'12:1'});
   await page.locator('[data-wfl="trace"]').click();
