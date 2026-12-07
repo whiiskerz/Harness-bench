@@ -389,7 +389,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <link rel="stylesheet" href="./wireforge-premium.css?v=037-lead">
 <link rel="stylesheet" href="./wireforge-dt-visual.css?v=037-lead">
 <script>
-const APP_VERSION='0.46.0-gauge-ls-connectors';
+const APP_VERSION='0.47.0-continuous-recovery';
 const CREATOR_HANDLE='@whiiskerzbuilt';
 document.getElementById('appVersion').textContent='v'+APP_VERSION;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -806,6 +806,7 @@ const nid=()=>S.nid++;
 const part=id=>S.parts.find(p=>p.id===+id);
 const wireById=id=>S.wires.find(w=>w.id===+id);
 const LCOL=['#ff8a1f','#4a86e8','#3fae6a','#e0584a','#b07cf0','#2fb5c9'];
+const wireStrokeWidth=awg=>({8:6.2,10:5.4,12:4.8,14:4.2,16:3.7,18:3.2,20:2.8,22:2.4,24:2.1})[+awg]||3.2;
 function newLoom(){S.looms=S.looms||[];const l={id:nid(),name:'Loom '+(S.looms.length+1),cover:'Split loom',color:LCOL[S.looms.length%LCOL.length]};S.looms.push(l);return l}
 let selection=null,pending=null,canMode=false,canQ=[];
 /* ---------- twisted pair + loom drawing ---------- */
@@ -1046,7 +1047,7 @@ function draw(){
     const g=geo(w);if(!g)return;
     const sel=(selection&&selection.type==='wire'&&selection.id===w.id)||MSEL.has(w.id);
     const lmi=LM[w.id],PD=!lmi&&!!(w.tw&&PAIR[w.tw]&&PAIR[w.tw].length===2),dd=lmi?lmi.d:g.path;
-    const c=cpart(w.color,0)||'var(--mute)',c2=cpart(w.color,1),d=lmi?dd:(w.tw?twistD(g,twPhase(w)):g.path),awg=+w.awg||20,sw=({8:6.2,10:5.4,12:4.8,14:4.2,16:3.7,18:3.2,20:2.8,22:2.4,24:2.1})[awg]||3.2;
+    const c=cpart(w.color,0)||'var(--mute)',c2=cpart(w.color,1),d=lmi?dd:(w.tw?twistD(g,twPhase(w)):g.path),sw=wireStrokeWidth(w.awg);
     out.push(`<g opacity="${network.size && !network.has(w.id) ? 0.23 : 1}">`);
     if(sel||network.has(w.id))out.push(`<path d="${dd}" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" opacity=".5"/>`);
     if(ERR.w.has(w.id))out.push(`<path d="${dd}" fill="none" stroke="var(--bad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="3 7" opacity=".85"/>`);
@@ -2797,7 +2798,7 @@ proAttach();
 if(S.tab==='draw'&&!S.view)requestAnimationFrame(fit);
 </script>
 
-<input type="file" id="wfOpenImport" accept=".json,application/json" hidden aria-label="Import Loomwright or harness.design project JSON"><div id="wfProToast" class="wf-pro-toast" role="status" aria-live="polite" hidden></div><script src="./wireforge-hd-import.js?v=038-hd" defer></script><script src="./wireforge-workspace.js?v=038-autosave-splices" defer></script>
+<input type="file" id="wfOpenImport" accept=".json,application/json" hidden aria-label="Import Loomwright or harness.design project JSON"><div id="wfProToast" class="wf-pro-toast" role="status" aria-live="polite" hidden></div><script src="./wireforge-hd-import.js?v=038-hd" defer></script><script src="./wireforge-workspace.js?v=039-continuous-recovery" defer></script>
 <script src="./wireforge-library.js?v=037-lead" defer></script><script src="./wireforge-export.js?v=037-lead" defer></script><script src="./wireforge-pigtails.js?v=037-lead" defer></script><script src="./wireforge-blueprint.js?v=037-lead" defer></script><script src="./wireforge-formboard-art.js?v=037-lead" defer></script><script src="./wireforge-hd30-demo.js?v=037-lead" defer></script><script src="./wireforge-formboard.js?v=041-clean-layout" defer></script>
 <script type="module" src="./wireforge-dt-assemblies.js?v=037-lead"></script>
 </body></html>
