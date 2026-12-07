@@ -29,7 +29,7 @@ function saveStatus(ok=true){
  const item=currentMeta();
  status.dataset.state=ok?'saved':'error';
  status.textContent=ok?(item?'Autosave on · '+item.name:'Autosave on · Unsaved named project'):'Browser storage unavailable — export a backup';
- status.title=ok?'Working changes are stored automatically. Named vault snapshots update only when you click Save to Browser.':'Browser storage write failed. Download a project backup.';
+ status.title=ok?'The active named harness is updated automatically after editor changes.':'Browser storage write failed. Download a project backup.';
 }
 function ensureProjectTypes(project){
  // Restore custom connector definitions from the incoming backup before
@@ -193,7 +193,7 @@ function projectCard(m){
 function renderVault(){
  const root=$('t-vault');if(!root)return;const rows=snapshotList(),name=metaName();
  root.innerHTML='<div class="wf-pro-hero"><div class="wf-eyebrow">WIRE FORGE / PROJECT MANAGEMENT</div><h2>Project Vault</h2><p>Keep multiple harness designs in this browser. Name versions, export portable backups and reopen previous builds without losing your current wiring editor tools.</p>'+
- '<div class="wf-pro-hero-actions"><button class="btn primary" data-wfv="quick">Save active project</button><button class="btn" data-wfv="as">Save a new copy</button><button class="btn" data-wfv="exportCurrent">Download active backup</button></div></div>'+
+ '<div class="wf-pro-hero-actions"><button class="btn primary" data-wfv="quick">Save now</button><button class="btn" data-wfv="as">Save a new copy</button><button class="btn" data-wfv="exportCurrent">Download active backup</button></div></div>'+
  '<div class="wf-pro-notice"><b>Where your work lives</b><p>Loomwright automatically saves your active harness and continuously updates its recovery copy after edits. Imported and blank projects are added to the vault automatically too. Clearing site data, changing browsers or private mode can remove browser saves. Download JSON backups for long-term storage.</p></div>'+
  (oldProjects().length?'<div class="wf-pro-notice"><b>Have older saved designs?</b><p>'+oldProjects().length+' saved design(s) from the earlier Backup tab can be safely copied into Project Vault without deleting the originals. <button class="btn" data-wfv="migrate" style="margin-top:9px">Bring older saves into Vault</button></p></div>':'')+
  '<div class="wf-pro-vault-top"><div><h3>Saved projects <span class="wf-pro-counter">'+rows.length+' / '+MAX_SAVES+'</span></h3><p class="muted">Active project: '+escText(name)+'</p></div><div class="wf-pro-vault-tools"><button class="btn" data-wfv="import">Import JSON</button><button class="btn" data-wfv="blank">New blank project</button></div></div>'+
