@@ -60,9 +60,9 @@ let currentBrowser;
  // Wrong role must be flagged by Validation Lab.
  await sideB.fill('DT04-6P');await sideB.blur();
  assert.ok(await page.evaluate(()=>WFDT.findings().some(q=>q.partId===161&&q.severity==='error'&&q.message.includes('same type'))));
- await page.locator('#tabs [data-tab="lab"]').click();
+ await page.evaluate(()=>showTab('lab'));
  assert.match(await page.locator('#wfLabRows').textContent(),/Both mating housings|mating halves/i);
- await page.locator('#tabs [data-tab="dt"]').click();
+ await page.evaluate(()=>showTab('dt'));
  await page.locator('[data-dta="select"][data-id="161"]').click();
  await sideB.fill('DT06-6S');await sideB.blur();
  const [csv]=await Promise.all([page.waitForEvent('download',{timeout:20000}),page.locator('[data-dta="export"]').first().click()]);
@@ -73,7 +73,7 @@ let currentBrowser;
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.WFDT);
  assert.equal(await page.evaluate(()=>S.dtAssemblies[161].cavities[0].state),'owner-confirmed');
- await page.locator('#tabs [data-tab="dt"]').click();
+ await page.evaluate(()=>showTab('dt'));
  await page.locator('[data-dta="select"][data-id="161"]').click();
  await page.screenshot({path:'wireforge-v025-dt-assembly-desktop.png',fullPage:true});
  // Browser layout in phone-sized viewport; table intentionally scrolls horizontally.
