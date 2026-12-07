@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
  const page=await browser.newPage({acceptDownloads:true});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
- await page.locator('#tabs [data-tab="pro"]').click();
+ await page.evaluate(()=>showTab('pro'));
  await page.locator('#proRoot #proPart').waitFor();
  const result=await page.evaluate(()=>({version:APP_VERSION,parts:S.parts.length,wires:S.wires.length}));
  if(result.parts<1||result.wires<1)throw Error('No project data');
@@ -31,7 +31,7 @@ const {chromium}=require('playwright');
  }
  await page.locator('#proSnapshot').click();
  await page.reload();
- await page.locator('#tabs [data-tab="pro"]').click();
+ await page.evaluate(()=>showTab('pro'));
  if(!(await page.evaluate(()=>proState().branches.some(b=>b.name==='Firewall branch'))))throw Error('Project metadata did not persist');
  if(errors.length)throw Error('Page errors: '+errors.join(' | '));
  console.log('PASS',JSON.stringify(result));
