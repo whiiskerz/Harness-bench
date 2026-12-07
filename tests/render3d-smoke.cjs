@@ -73,6 +73,7 @@ let activeBrowser=null;
  await page.locator('#itemList button').first().click();
  await page.locator('[data-view="rear"]').click();
  assert.match(await page.locator('#viewMode').textContent(),/WIRE SIDE/,'MaxxECU multiway connector also exposes a wire-side view');
+ await page.locator('[data-hardware-focus="deutsch"]').click();
  await page.locator('#isolateRuns').click();
  const isolated=await page.evaluate(()=>window.__WF3D_FOCUS);
  assert.ok(isolated.active&&isolated.visible>0&&isolated.hidden>0,'isolation should keep connected wires and hide unrelated runs');
