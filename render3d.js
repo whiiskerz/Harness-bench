@@ -355,9 +355,10 @@ function fit(){
  controls.update();
 }
 function rearView(){
- const part=activeScene?.parts.find(p=>String(p.id)===String(selectedMeta?.id)&&hardwareClass(p)==='deutsch')
-   ||activeScene?.parts.find(p=>hardwareClass(p)==='deutsch');
- if(!part){toastRearNotice('Add a Deutsch connector to preview wire-side exits.');return}
+ const isConnector=p=>['deutsch','connector'].includes(hardwareClass(p));
+ const part=activeScene?.parts.find(p=>String(p.id)===String(selectedMeta?.id)&&isConnector(p))
+   ||activeScene?.parts.find(isConnector);
+ if(!part){toastRearNotice('Add a multiway connector to preview wire-side exits.');return}
  const first=hardware?.portInfo(part.id,0);
  if(!first)return;
  const center=first.rearCenter.clone();
