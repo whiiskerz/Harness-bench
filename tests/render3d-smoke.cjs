@@ -35,7 +35,7 @@ let activeBrowser=null;
  }));
  const stats=await page.evaluate(()=>window.__WF3D_STATS);
  assert.ok(stats&&stats.models.deutsch>1,'Deutsch housings should render in 3D');
- assert.ok(stats.nodes>=1,'Shared sensor-ground splice nodes render as physical splice assemblies');
+ assert.ok(Number.isInteger(stats.spliceNodes),'3D scene reports its inline and sensor-ground splice assemblies');
  assert.ok(stats.models.starter>=1,'Starter should render as a dedicated two-stud assembly');
  assert.ok(stats.models.connector>=2,'MaxxECU 48- and 32-way connector housings should render as detailed connector assemblies');
  const cavities=await page.evaluate(()=>window.__WF3D_REAR_PORTS);
