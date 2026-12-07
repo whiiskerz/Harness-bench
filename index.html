@@ -388,7 +388,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <link rel="stylesheet" href="./wireforge-premium.css?v=037-lead">
 <link rel="stylesheet" href="./wireforge-dt-visual.css?v=037-lead">
 <script>
-const APP_VERSION='0.50.0-branch-net-labels';
+const APP_VERSION='0.51.0-sensor-pinouts-schematic-flow';
 const CREATOR_HANDLE='@whiiskerzbuilt';
 document.getElementById('appVersion').textContent='v'+APP_VERSION;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2875,6 +2875,6 @@ if(S.tab==='draw'&&!S.view)requestAnimationFrame(fit);
 </script>
 
 <input type="file" id="wfOpenImport" accept=".json,application/json" hidden aria-label="Import Loomwright or harness.design project JSON"><div id="wfProToast" class="wf-pro-toast" role="status" aria-live="polite" hidden></div><script src="./wireforge-hd-import.js?v=038-hd" defer></script><script src="./wireforge-workspace.js?v=039-continuous-recovery" defer></script>
-<script src="./wireforge-library.js?v=037-lead" defer></script><script src="./wireforge-export.js?v=037-lead" defer></script><script src="./wireforge-pigtails.js?v=037-lead" defer></script><script src="./wireforge-blueprint.js?v=037-lead" defer></script><script src="./wireforge-formboard-art.js?v=043-real-connectors" defer></script><script src="./wireforge-hd30-demo.js?v=037-lead" defer></script><script src="./wireforge-formboard.js?v=045-preserve-manual-routing" defer></script>
+<script src="./wireforge-library.js?v=037-lead" defer></script><script src="./wireforge-export.js?v=037-lead" defer></script><script src="./wireforge-pigtails.js?v=037-lead" defer></script><script src="./wireforge-blueprint.js?v=037-lead" defer></script><script src="./wireforge-formboard-art.js?v=043-real-connectors" defer></script><script src="./wireforge-hd30-demo.js?v=037-lead" defer></script><script src="./wireforge-formboard.js?v=046-schematic-flow-sensors" defer></script>
 <script type="module" src="./wireforge-dt-assemblies.js?v=037-lead"></script>
 </body></html>
