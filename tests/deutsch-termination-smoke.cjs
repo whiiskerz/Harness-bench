@@ -45,7 +45,7 @@ const fs=require('node:fs');
   assert.match(text,/Side A physical state/);assert.match(text,/Side A evidence/);
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!window.WFDT);
-  await page.locator('#tabs [data-tab="dt"]').click();
+  await page.evaluate(()=>showTab('dt'));
   const persisted=await page.evaluate(()=>WFDT.candidates().find(x=>x.partId===163).cavities[0]);
   assert.equal(persisted.a.terminationState,'owner-confirmed','Physical confirmation survives reload');
   assert.equal(persisted.b.state,'owner-confirmed');
