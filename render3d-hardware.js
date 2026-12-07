@@ -15,6 +15,7 @@ export function hardwareClass(part){
  if(type==='dual'||type==='e90leash1'||/leash (?:dual|single|relay)/.test(name))return 'leash';
  if(/^relay(?:4|5)?$/.test(type)||/relay (?:socket|module)/.test(name))return 'relay';
  if(deutschFamily(part)||/^(?:e90)?dt(?:m|p)?\d+/i.test(type))return 'deutsch';
+ if(/^starter$/.test(type)||/starter motor/.test(name))return 'starter';
  if(/^(?:mxrace(?:48|32)|mxpig(?:48|32)|mol\d+)$/.test(type)||/(?:maxxecu.*(?:connector|pigtail|flying lead)|molex.*\d+[- ]?pin|hd30|autosport|mil.?spec connector)/.test(name+' '+type))return 'connector';
  if(/^mxrace/.test(type)||(/maxxecu/.test(name)&&/ecu|race/i.test(name)))return 'ecu';
  if(/^(?:pdb|gbus|fuse|bat|bmwbig|bmwsmall|starter|speedwayalt)/.test(type))return 'power';
@@ -37,7 +38,7 @@ export function cavityGrid(n){
 const v=(x,y,z)=>new THREE.Vector3(x,y,z);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function hardwareRenderer({mesh,group,labels,textSprite,colorOf,sceneData,assemblyOptions={}}){
- const ports=new Map(),portDetails=new Map(),matePortDetails=new Map(),mateSummaries=new Map(),models={deutsch:0,connector:0,leash:0,relay:0,ecu:0,power:0,generic:0},scale=78;
+ const ports=new Map(),portDetails=new Map(),matePortDetails=new Map(),mateSummaries=new Map(),models={deutsch:0,connector:0,starter:0,leash:0,relay:0,ecu:0,power:0,generic:0},scale=78;
  const plastic=(color,roughness=.68)=>new THREE.MeshPhysicalMaterial({color,roughness,metalness:.045,clearcoat:.12,clearcoatRoughness:.34});
  const metal=(color='#b2bdc7')=>new THREE.MeshStandardMaterial({color,roughness:.34,metalness:.75});
  const rubber=plastic('#20252c',.84),shadow=plastic('#11171d',.76);
@@ -300,6 +301,35 @@ export function hardwareRenderer({mesh,group,labels,textSprite,colorOf,sceneData
    setPorts(p,Array.from({length:n},(_,i)=>v(cx+(i%cols-(cols-1)/2)*.14,.34,cz-depth*.55)));
    addLabel('MAXXECU · RACE',cx,.63,cz,1.58);
  }
+ function starter(p){
+   const {cx,cz}=place(p),assembly=new THREE.Group();
+   assembly.name='Starter motor · two ring-terminal studs';
+   assembly.position.set(cx,0,cz);group.add(assembly);
+   const iron=plastic('#303943',.72),nose=plastic('#737d86',.56),black=plastic('#171d24',.84),copper=metal('#c58a43');
+   const body=cylinder(assembly,'Starter motor main cylindrical housing',.34,1.12,0,.48,0,iron,32,{kind:'part',id:p.id,part:p});
+   body.rotation.z=Math.PI/2;
+   const rear=cylinder(assembly,'Starter rear end cap',.30,.12,-.60,.48,0,nose,28);rear.rotation.z=Math.PI/2;
+   const front=cylinder(assembly,'Starter drive-end nose housing',.25,.36,.63,.48,0,nose,28);front.rotation.z=Math.PI/2;
+   const sol=cylinder(assembly,'Starter solenoid cylinder',.17,.77,-.02,.83,-.20,black,24);sol.rotation.z=Math.PI/2;
+   const cap=cylinder(assembly,'Solenoid end cap',.16,.09,.37,.83,-.20,nose,24);cap.rotation.z=Math.PI/2;
+   const studDefs=[
+    {x:-.27,z:-.27,label:'STUD 1 · B+ · CONSTANT 12V'},
+    {x:.22,z:-.27,label:'STUD 2 · IGN / START TRIGGER'}
+   ];
+   const portsOut=[];
+   for(const q of studDefs){
+    cylinder(assembly,'Starter stud insulating boss',.105,.09,q.x,.99,q.z,black,20);
+    cylinder(assembly,'Threaded starter ring-terminal stud',.043,.20,q.x,1.12,q.z,copper,16);
+    const washer=cylinder(assembly,'Starter ring-terminal washer',.09,.025,q.x,1.19,q.z,silver,20);
+    const nut=mesh(new THREE.CylinderGeometry(.075,.075,.065,6),silver,assembly);
+    nut.name='Starter stud hex nut';nut.position.set(q.x,1.235,q.z);
+    const eye=mesh(new THREE.TorusGeometry(.074,.018,8,24),metal('#d4a64f'),assembly);
+    eye.name='Ring-terminal eye visual';eye.position.set(q.x,1.275,q.z);eye.rotation.x=Math.PI/2;
+    portsOut.push(assembly.localToWorld(new THREE.Vector3(q.x,1.29,q.z)));
+   }
+   setPorts(p,portsOut);
+   addLabel('STARTER · B+ / IGN',cx,.60,cz,1.35);
+ }
  function power(p){
    const {cx,cz}=place(p),n=p.pins?.length||2,size=Math.max(.78,Math.min(1.38,.64+.09*n));
    box(group,'Distribution insulated base',size,.17,.73,cx,.13,cz,plastic('#2c3540'),.06,{kind:'part',id:p.id,part:p});
@@ -367,7 +397,7 @@ export function hardwareRenderer({mesh,group,labels,textSprite,colorOf,sceneData
  function build(p){
    const kind=hardwareClass(p);
    models[kind]=(models[kind]||0)+1;
-   ({deutsch,connector,leash,relay,ecu,power,generic})[kind](p);
+   ({deutsch,connector,starter,leash,relay,ecu,power,generic})[kind](p);
    return kind;
  }
  function portInfo(id,pin){
