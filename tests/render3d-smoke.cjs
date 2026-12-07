@@ -15,7 +15,8 @@ let activeBrowser=null;
  await page.evaluate(()=>{
    S.parts.push(
     {id:nid(),t:'mxrace48',name:'Smoke MaxxECU C1 · 48-way',x:3000,y:3000,pl:{}},
-    {id:nid(),t:'mxrace32',name:'Smoke MaxxECU C2 · 32-way',x:3600,y:3000,pl:{}}
+    {id:nid(),t:'mxrace32',name:'Smoke MaxxECU C2 · 32-way',x:3600,y:3000,pl:{}},
+    {id:nid(),t:'starter',name:'Smoke starter motor',x:4200,y:3000,pl:{}}
    );save();
  });
  const original=await page.evaluate(()=>({parts:S.parts.length,wires:S.wires.length,version:APP_VERSION}));
