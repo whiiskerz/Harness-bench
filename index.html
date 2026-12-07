@@ -455,7 +455,7 @@ group('Engine side (LS)',[
  gen('cam3g3','LS cam sensor 3-way · Gen III',3,false,'sens','Rear cam · cavity order verify'),
  gen('cam3g4','LS cam sensor 3-way · Gen IV',3,false,'sens','Front cam · cavity order verify'),
  gen('map3','LS MAP sensor 3-way',3,false,'sens','5V / low reference / signal · cavity order verify'),
- gen('iat2','LS intake air temp 2-way',2,false,'sens','Thermistor · polarity / cavity verify'),
+ lab('iat2','LS intake air temp 2-way',[['SIG','IAT signal to ECU'],['LOW REF','Sensor low reference / ground']],'sens','2-wire NTC thermistor · no 5V supply pin; verify sensor connector cavity order'),
  gen('knock2','Knock sensor 2-way',2,false,'sens','Gen IV'),
  gen('clt2','Coolant temp 2-way',2,false,'sens','Stock CLT'),
  gen('alt2','LS alternator regulator / excite 2-way',2,false,'sens','Alternator-specific · verify connector')
@@ -506,7 +506,7 @@ function maven(id,name,shell,ns){
 group('Maven connectors · single',[[18,8],[18,20],[18,21],[24,16],[24,29],[24,35],[24,47]].map(([sh,n])=>maven('mv'+sh+'_'+n,'Maven '+n+'-way · shell '+sh,sh,[n])));
 group('Maven connectors · dual',[[29,29],[35,29],[47,29],[35,35],[35,47],[47,47],[16,16],[47,16],[35,16],[29,16]].map(([a,b])=>maven('mvd_'+a+'_'+b,'Maven dual '+a+' + '+b+' way',null,[a,b])));
 group('Power & starting',[
- lab('starter','Starter motor',[['B+','Battery + (big stud, constant)'],['S','Ignition + (small stud)']],'pwr','Starter'),
+ lab('starter','Starter motor · dual ring-terminal studs',[['STUD 1 · B+','Constant battery 12V · large ring terminal'],['STUD 2 · IGN','Ignition / starter-trigger feed · separate ring terminal']],'pwr','Two physically separate threaded ring-terminal studs. Stud 1 is constant battery positive; stud 2 is the ignition/trigger connection. Confirm starter terminal markings and required trigger circuit before energizing.'),
  lab('bmwbig','BMW big stud (unfused 12V)',[['B+','Unfused 12V (starter, alternator, main feed)']],'pwr','OEM BMW'),
  lab('bmwsmall','BMW small stud (fused 12V)',[['12V','Fused 12V (rear battery box)']],'pwr','OEM BMW')
 ]);
