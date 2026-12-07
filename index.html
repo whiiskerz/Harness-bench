@@ -448,15 +448,15 @@ group('Engine side (LS)',[
  lab('tps3','LS TPS 3-pin (cable throttle)',[['A','+5V'],['B','Sensor ground'],['C','TPS signal']],'mx','Mechanical throttle'),
  gen('jpt2','Bosch JPT 2-way',2,false,'sens','Injector'),
  gen('coil4','Ignition coil 4-way',4,false,'sens','LS coil'),
- gen('oilp3','LS oil pressure sensor 3-way',3,false,'sens','5V / low reference / signal · cavity order verify'),
- gen('crank3g3','LS crank sensor 3-way · Gen III 24x',3,false,'sens','24x crank · cavity order verify'),
- gen('crank3g4','LS crank sensor 3-way · Gen IV 58x',3,false,'sens','58x crank · cavity order verify'),
- gen('cam3g3','LS cam sensor 3-way · Gen III',3,false,'sens','Rear cam · cavity order verify'),
- gen('cam3g4','LS cam sensor 3-way · Gen IV',3,false,'sens','Front cam · cavity order verify'),
- gen('map3','LS MAP sensor 3-way',3,false,'sens','5V / low reference / signal · cavity order verify'),
- lab('iat2','LS intake air temp 2-way',[['SIG','IAT signal to ECU'],['LOW REF','Sensor low reference / ground']],'sens','2-wire NTC thermistor · no 5V supply pin; verify sensor connector cavity order'),
- gen('knock2','Knock sensor 2-way',2,false,'sens','Gen IV'),
- gen('clt2','Coolant temp 2-way',2,false,'sens','Stock CLT'),
+ lab('oilp3','GM LS 3-wire oil pressure sensor',[['A','Low reference / sensor ground'],['B','+5V reference'],['C','Pressure signal → AIN4']],'sens','Common LS 3-wire pressure sender mapping (A/B/C); confirm exact sender part number and connector face before crimping'),
+ lab('crank3g3','GM LS crank sensor · Gen III 24x',[['A','TRIGGER signal'],['B','Trigger GND'],['C','+5V supply']],'sens','MaxxECU LS trigger diagram: A signal, B sensor GND, C +5V'),
+ lab('crank3g4','GM LS crank sensor · Gen IV 58x',[['A','TRIGGER signal'],['B','Trigger GND'],['C','+5V supply']],'sens','MaxxECU LS trigger diagram: A signal, B sensor GND, C +5V'),
+ lab('cam3g3','GM LS cam sensor · Gen III',[['A','HOME signal'],['B','Trigger GND'],['C','+5V supply']],'sens','Gen III rear cam pinout per MaxxECU trigger documentation'),
+ lab('cam3g4','GM LS cam sensor · Gen IV',[['A','+5V supply'],['B','Trigger GND'],['C','HOME signal']],'sens','Gen IV front cam pinout per MaxxECU trigger documentation; A/C are reversed vs Gen III'),
+ lab('map3','GM LS 3-wire MAP sensor',[['A','Sensor ground / low reference'],['B','MAP signal → 0–5V AIN'],['C','+5V reference']],'sens','Common GM LS MAP sensor A/B/C mapping; verify the exact MAP sensor part number'),
+ lab('iat2','GM 2-wire IAT thermistor',[['A','IAT signal → ECU temperature input'],['B','Sensor low reference / ground']],'sens','2-wire NTC thermistor; no external +5V pin. Thermistor is electrically non-polarized'),
+ lab('knock2','GM Gen IV knock sensor 2-way',[['A','Knock signal (sensor-specific)'],['B','Knock return / shield (sensor-specific)']],'sens','Confirm exact GM sensor and harness diagram; do not assume this is a generic ground'),
+ lab('clt2','GM 2-wire coolant temperature thermistor',[['A','CLT signal → ECU CLT input'],['B','Sensor low reference / ground']],'sens','2-wire NTC thermistor; no external +5V pin. Thermistor is electrically non-polarized'),
  gen('alt2','LS alternator regulator / excite 2-way',2,false,'sens','Alternator-specific · verify connector')
 ]);
 group('Deutsch DT',[2,3,4,6,8,12].map(n=>gen('dt'+n,'DT '+n+'-way',n,true,'dt','Deutsch DT')));
@@ -514,7 +514,7 @@ const canhub=m=>lab('canhub'+m,'CAN hub '+m+'-port',Array.from({length:m},(_,i)=
 group('CAN & data',[canhub(4),canhub(6),lab('cansplit','CAN1 DT twisted splitter — 1-in / 3-out',[['H-IN','CAN H from ECU'],['L-IN','CAN L from ECU'],['H-OUT1','CAN H · branch 1'],['L-OUT1','CAN L · branch 1'],['H-OUT2','CAN H · branch 2'],['L-OUT2','CAN L · branch 2'],['H-OUT3','CAN H · branch 3'],['L-OUT3','CAN L · branch 3']],'sens','Installed twisted CAN splitter; no CAN hub installed')]);
 group('Sensors & loads',[
  lab('ac-tap','BMW X126 A/C pressure signal tap',[['SIG','OEM black/white wire · signal tap only']],'sens','No added sensor power or ground'),
- lab('sens3','3-wire sensor',[['5V','Supply'],['GND','Sensor ground'],['SIG','Signal']],'sens','Sensor'),
+ lab('sens3','Generic 3-wire 0–5V transducer',[['5V','+5V reference (logical function)'],['GND','Sensor low reference (logical function)'],['SIG','0–5V signal (logical function)']],'sens','Logical function pins only — physical cavity order is sensor-model-specific; map to the exact datasheet before crimping'),
  lab('sens2','2-wire sensor',[['SIG','Signal'],['GND','Ground']],'sens','Sensor'),
  lab('load2','2-wire load',[['+','Power'],['−','Ground / switched']],'sens','Pump, valve, heater')
 ]);
@@ -618,9 +618,9 @@ function e90ProjectStarter(){
    mk(124,'gnd',-800,520,'Trunk accessory ground bus reference'),
    mk(125,'sens3',-850,280,'Fuel pressure sensor — 0–100 psi / AIN6'),
    mk(126,'ac-tap',-850,460,'BMW X126 A/C pressure signal tap — black/white wire · signal only'),
-   mk(127,'sens3',-850,640,'Oil pressure sensor — AIN4'),
-   mk(128,'sens2',-850,820,'Coolant temp sensor — CLT (verify sensor type)'),
-   mk(129,'sens2',-850,1000,'Intake air temp sensor — IAT (verify sensor type)'),
+   mk(127,'oilp3',-850,640,'Oil pressure sensor — AIN4'),
+   mk(128,'clt2',-850,820,'Coolant temp sensor — CLT'),
+   mk(129,'iat2',-850,1000,'Intake air temp sensor — IAT'),
    mk(130,'e90dt4shifter',650,760,'BMW / 8HP shifter signal interface — verify exact mapping'),
    mk(131,'load2',950,450,'Valved mufflers — output assignment unresolved (verify ECU config)'),
    mk(142,'mxpedal',0,0,'E-pedal 6-pin'),
@@ -632,7 +632,7 @@ function e90ProjectStarter(){
    mk(148,'relay',0,0,'Nitrous purge relay (86 from GPO15)'),
    mk(149,'bmwsmall',0,0,'Small stud — fused 12V (engine bay)'),
    
-   mk(151,'sens3',0,0,'Nitrous pressure sensor — AIN2'),
+   mk(151,'sens3',0,0,'Nitrous pressure transducer — AIN2 (physical cavity order TBD)'),
    mk(152,'dt6',0,0,'OEM BMW pedal (DBW) — pin numbers match MaxxECU pedal plug'),
    mk(154,'dt12',0,0,'BMW X6021 — paddles'),
    mk(155,'splice',0,0,'5V sensor splice'),
