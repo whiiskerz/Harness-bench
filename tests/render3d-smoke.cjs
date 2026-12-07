@@ -12,6 +12,12 @@ let activeBrowser=null;
  assert.equal(await page.locator('html').getAttribute('data-wf-finish'),'copper');
  await page.reload({waitUntil:'domcontentloaded'});
  assert.equal(await page.locator('#wfEditorFinish').inputValue(),'copper','Editor finish persists across reloads');
+ await page.evaluate(()=>{
+   S.parts.push(
+    {id:nid(),t:'mxrace48',name:'Smoke MaxxECU C1 · 48-way',x:3000,y:3000,pl:{}},
+    {id:nid(),t:'mxrace32',name:'Smoke MaxxECU C2 · 32-way',x:3600,y:3000,pl:{}}
+   );save();
+ });
  const original=await page.evaluate(()=>({parts:S.parts.length,wires:S.wires.length,version:APP_VERSION}));
  assert.ok(original.parts>1,'starter project should contain parts');
  assert.ok(original.wires>1,'starter project should contain wires');
@@ -29,7 +35,7 @@ let activeBrowser=null;
  const stats=await page.evaluate(()=>window.__WF3D_STATS);
  assert.ok(stats&&stats.models.deutsch>1,'Deutsch housings should render in 3D');
  assert.ok(stats.models.starter>=1,'Starter should render as a dedicated two-stud assembly');
- assert.ok(stats.models.connector>=1,'MaxxECU and Molex multiway connector housings should render as detailed connector assemblies');
+ assert.ok(stats.models.connector>=2,'MaxxECU 48- and 32-way connector housings should render as detailed connector assemblies');
  const starterAudit=await page.evaluate(()=>{const p=S.parts.find(q=>q.t==='starter');return p?window.__WF3D_REAR_PORTS.find(q=>String(q.id)===String(p.id)):null});
  assert.ok(starterAudit&&starterAudit.exits.length===2,'Starter exposes two independent ring-terminal stud connection points');
  assert.notDeepEqual(starterAudit.exits[0].p,starterAudit.exits[1].p,'Starter B+ and IGN studs must be physically distinct');
