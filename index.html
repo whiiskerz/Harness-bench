@@ -389,7 +389,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <link rel="stylesheet" href="./wireforge-premium.css?v=037-lead">
 <link rel="stylesheet" href="./wireforge-dt-visual.css?v=037-lead">
 <script>
-const APP_VERSION='0.45.0-autosave-splices';
+const APP_VERSION='0.46.0-gauge-ls-connectors';
 const CREATOR_HANDLE='@whiiskerzbuilt';
 document.getElementById('appVersion').textContent='v'+APP_VERSION;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -449,8 +449,16 @@ group('Engine side (LS)',[
  lab('tps3','LS TPS 3-pin (cable throttle)',[['A','+5V'],['B','Sensor ground'],['C','TPS signal']],'mx','Mechanical throttle'),
  gen('jpt2','Bosch JPT 2-way',2,false,'sens','Injector'),
  gen('coil4','Ignition coil 4-way',4,false,'sens','LS coil'),
+ gen('oilp3','LS oil pressure sensor 3-way',3,false,'sens','5V / low reference / signal · cavity order verify'),
+ gen('crank3g3','LS crank sensor 3-way · Gen III 24x',3,false,'sens','24x crank · cavity order verify'),
+ gen('crank3g4','LS crank sensor 3-way · Gen IV 58x',3,false,'sens','58x crank · cavity order verify'),
+ gen('cam3g3','LS cam sensor 3-way · Gen III',3,false,'sens','Rear cam · cavity order verify'),
+ gen('cam3g4','LS cam sensor 3-way · Gen IV',3,false,'sens','Front cam · cavity order verify'),
+ gen('map3','LS MAP sensor 3-way',3,false,'sens','5V / low reference / signal · cavity order verify'),
+ gen('iat2','LS intake air temp 2-way',2,false,'sens','Thermistor · polarity / cavity verify'),
  gen('knock2','Knock sensor 2-way',2,false,'sens','Gen IV'),
- gen('clt2','Coolant temp 2-way',2,false,'sens','Stock CLT')
+ gen('clt2','Coolant temp 2-way',2,false,'sens','Stock CLT'),
+ gen('alt2','LS alternator regulator / excite 2-way',2,false,'sens','Alternator-specific · verify connector')
 ]);
 group('Deutsch DT',[2,3,4,6,8,12].map(n=>gen('dt'+n,'DT '+n+'-way',n,true,'dt','Deutsch DT')));
 group('Molex',[
@@ -1038,15 +1046,15 @@ function draw(){
     const g=geo(w);if(!g)return;
     const sel=(selection&&selection.type==='wire'&&selection.id===w.id)||MSEL.has(w.id);
     const lmi=LM[w.id],PD=!lmi&&!!(w.tw&&PAIR[w.tw]&&PAIR[w.tw].length===2),dd=lmi?lmi.d:g.path;
-    const c=cpart(w.color,0)||'var(--mute)',c2=cpart(w.color,1),d=lmi?dd:(w.tw?twistD(g,twPhase(w)):g.path);
+    const c=cpart(w.color,0)||'var(--mute)',c2=cpart(w.color,1),d=lmi?dd:(w.tw?twistD(g,twPhase(w)):g.path),awg=+w.awg||20,sw=({8:6.2,10:5.4,12:4.8,14:4.2,16:3.7,18:3.2,20:2.8,22:2.4,24:2.1})[awg]||3.2;
     out.push(`<g opacity="${network.size && !network.has(w.id) ? 0.23 : 1}">`);
     if(sel||network.has(w.id))out.push(`<path d="${dd}" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" opacity=".5"/>`);
     if(ERR.w.has(w.id))out.push(`<path d="${dd}" fill="none" stroke="var(--bad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="3 7" opacity=".85"/>`);
     if(w.wfShield)out.push(`<path d="${dd}" fill="none" stroke="#62879c" stroke-width="12" stroke-opacity=".55" stroke-dasharray="5 4" pointer-events="none"><title>${esc(w.wfShield.part)} · shield ${esc(w.wfShield.id)}</title></path>`);
     if(PD&&PAIR[w.tw][0]===w)out.push(pairSVG(PAIR[w.tw]));
-    if(!PD)out.push(`<path d="${d}" fill="none" stroke="${w.tw?'#000':'var(--mute)'}" stroke-width="${w.tw?5.6:6}" stroke-linecap="round" stroke-linejoin="round" opacity="${w.tw?.55:.5}"/>`);
-    if(!PD)out.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`);
-    if(c2&&!PD)out.push(`<path d="${d}" fill="none" stroke="${c2}" stroke-width="3.6" stroke-dasharray="7 9"/>`);
+    if(!PD)out.push(`<path d="${d}" fill="none" stroke="${w.tw?'#000':'var(--mute)'}" stroke-width="${sw+2.2}" stroke-linecap="round" stroke-linejoin="round" opacity="${w.tw?.55:.5}"/>`);
+    if(!PD)out.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`);
+    if(c2&&!PD)out.push(`<path d="${d}" fill="none" stroke="${c2}" stroke-width="${sw}" stroke-dasharray="7 9"/>`);
     out.push(`<path data-wire="${w.id}" d="${dd}" fill="none" stroke="transparent" stroke-width="18" style="cursor:pointer"/>`);
     if(sel){out.push(`<text class="wl" x="${g.mid.x}" y="${g.mid.y-16}" text-anchor="middle">${w.measuredOnly&&!w.len?'Length TBD':wlen(w)+' in'}</text>`);handles.push(`<circle data-vh="${w.id}" cx="${g.mid.x}" cy="${g.mid.y}" r="9" fill="var(--accent)" stroke="var(--bg)" stroke-width="2" style="cursor:grab"/>`)}
     out.push('</g>');
