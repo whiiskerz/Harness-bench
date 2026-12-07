@@ -39,17 +39,23 @@ function seed(parts,wires){
 }
 function syncAutoLayout(g,parts,wires){
  let changed=false;
+ const startingNodes=g.nodes.length;
+ const autoRoutes=g.autoLayout===true||startingNodes===0||(g.segments.length===0&&startingNodes>0&&g.nodes.every(n=>n.partId!=null));
+ if(startingNodes===0){g.autoLayout=true;changed=true;}
  const placed=new Set(g.nodes.filter(n=>n.partId!=null).map(n=>key(n.partId)));
- // Every placed part gets a real hardware symbol, even before its first wire is routed.
+ // Every assigned part gets a hardware symbol. Existing hand-built formboards
+ // keep their intentional breakouts and manual routing instead of being rewired.
  const ordered=(parts||[]).slice().sort((a,b)=>(a.x||0)-(b.x||0)||(a.y||0)-(b.y||0));
  const cols=Math.max(2,Math.ceil(Math.sqrt(Math.max(ordered.length,1)*1.45)));
  ordered.forEach(p=>{
   if(placed.has(key(p.id)))return;
-  const i=g.nodes.length, x=150+(i%cols)*190, y=110+Math.floor(i/cols)*130;
+  const i=g.nodes.length;
+  const x=startingNodes===0?150+(i%cols)*190:Math.max(150,...g.nodes.map(n=>n.x))+190+Math.floor((i-startingNodes)/6)*190;
+  const y=startingNodes===0?110+Math.floor(i/cols)*130:110+((i-startingNodes)%6)*130;
   addNode(g,x,y,p.name||'Connector '+p.id,p.id);placed.add(key(p.id));changed=true;
  });
- // One physical loom segment per connector pair. All circuits sharing that
- // pair are collected by analyze() into the same bundle, not drawn as loose lines.
+ // On an automatically staged layout, one physical loom segment is created
+ // per connector pair. Every circuit on that pair is bundled on the same run.
  const pairs=new Map();
  for(const w of wires||[]){
   const a=key(w.a?.p),b=key(w.b?.p);
@@ -59,6 +65,7 @@ function syncAutoLayout(g,parts,wires){
   pairs.get(id).count++;
  }
  const nodeFor=new Map(g.nodes.filter(n=>n.partId!=null).map(n=>[key(n.partId),n]));
+ if(!autoRoutes)return changed;
  for(const pair of pairs.values()){
   const na=nodeFor.get(pair.a),nb=nodeFor.get(pair.b);
   if(!na||!nb||path(g,na.id,nb.id)!==null)continue;
