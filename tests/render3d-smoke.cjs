@@ -28,7 +28,11 @@ let activeBrowser=null;
  }));
  const stats=await page.evaluate(()=>window.__WF3D_STATS);
  assert.ok(stats&&stats.models.deutsch>1,'Deutsch housings should render in 3D');
+ assert.ok(stats.models.starter>=1,'Starter should render as a dedicated two-stud assembly');
  assert.ok(stats.models.connector>=1,'MaxxECU and Molex multiway connector housings should render as detailed connector assemblies');
+ const starterAudit=await page.evaluate(()=>{const p=S.parts.find(q=>q.t==='starter');return p?window.__WF3D_REAR_PORTS.find(q=>String(q.id)===String(p.id)):null});
+ assert.ok(starterAudit&&starterAudit.exits.length===2,'Starter exposes two independent ring-terminal stud connection points');
+ assert.notDeepEqual(starterAudit.exits[0].p,starterAudit.exits[1].p,'Starter B+ and IGN studs must be physically distinct');
  const cavities=await page.evaluate(()=>window.__WF3D_REAR_PORTS);
  assert.ok(cavities.length>=2,'Deutsch models must expose rear cavity port positions');
  for(const connector of cavities){
