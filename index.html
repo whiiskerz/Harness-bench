@@ -429,10 +429,10 @@ group('DEUTSCH HD30 demo mating halves',[
  {...gen('demo_fused12','Local fused ECU 12V supply',1,false,'pwr','Fuse rating and supply side TBD',''),pins:[{p:'OUT',l:'Fused 12V output'},{p:'IN',l:'Supply input (source TBD)'}]}
 ]);
 group('MaxxECU Gen1 RACE connectors',[
- {id:'mxrace48',name:'MaxxECU Gen1 RACE · 48-pin main Molex',fam:'mxecu',sub:'V1 / RACE / PRO · main connector',pn:'48 cavities',desc:'Functions transcribed from the supplied RACE pinout reference; verify cavity face/orientation against official documentation.',pinGridCols:1,gridCellW:82,gridRowH:22,pins:MAXXECU_MAIN.map(r=>({p:r[0],l:r[1]}))},
- {id:'mxrace32',name:'MaxxECU Gen1 RACE · 32-pin black Connector 2',fam:'mxecu',sub:'Connector 2 · EGT / knock / I/O',pn:'32 cavities',desc:'Functions transcribed from the supplied RACE pinout reference; verify cavity face/orientation against official documentation.',pinGridCols:1,gridCellW:82,gridRowH:22,pins:MAXXECU_AUX.map(r=>({p:r[0],l:r[1]}))},
- {id:'mxpig48',pigtail:true,name:'MaxxECU Gen1 RACE C1 · 48-pin prewired pigtail',fam:'mxecu',sub:'Connector option · each lead starts at its ECU cavity, loose end',pn:'48 leads',desc:'Prewired pigtail template. Functions from the RACE V1/RACE/PRO table; wire size, contacts, lengths and destinations TBD until entered.',pinGridCols:1,gridCellW:82,gridRowH:22,pins:MAXXECU_MAIN.map(r=>({p:r[0],l:r[1]}))},
- {id:'mxpig32',pigtail:true,name:'MaxxECU Gen1 RACE C2 · 32-pin black prewired pigtail',fam:'mxecu',sub:'Connector option · each lead starts at its ECU cavity, loose end',pn:'32 leads',desc:'Prewired pigtail template. Functions from the RACE Connector 2 table; wire size, contacts, lengths and destinations TBD until entered.',pinGridCols:1,gridCellW:82,gridRowH:22,pins:MAXXECU_AUX.map(r=>({p:r[0],l:r[1]}))},
+ {id:'mxrace48',name:'MaxxECU Gen1 RACE · 48-pin main Molex',fam:'mxecu',sub:'V1 / RACE / PRO · main connector',pn:'48 cavities',desc:'Functions transcribed from the supplied RACE pinout reference; verify cavity face/orientation against official documentation.',pinGridCols:8,gridCellW:54,gridRowH:38,pins:MAXXECU_MAIN.map(r=>({p:r[0],l:r[1]}))},
+ {id:'mxrace32',name:'MaxxECU Gen1 RACE · 32-pin black Connector 2',fam:'mxecu',sub:'Connector 2 · EGT / knock / I/O',pn:'32 cavities',desc:'Functions transcribed from the supplied RACE pinout reference; verify cavity face/orientation against official documentation.',pinGridCols:8,gridCellW:54,gridRowH:38,pins:MAXXECU_AUX.map(r=>({p:r[0],l:r[1]}))},
+ {id:'mxpig48',pigtail:true,name:'MaxxECU Gen1 RACE C1 · 48-pin prewired pigtail',fam:'mxecu',sub:'Connector option · each lead starts at its ECU cavity, loose end',pn:'48 leads',desc:'Prewired pigtail template. Functions from the RACE V1/RACE/PRO table; wire size, contacts, lengths and destinations TBD until entered.',pinGridCols:8,gridCellW:54,gridRowH:38,pins:MAXXECU_MAIN.map(r=>({p:r[0],l:r[1]}))},
+ {id:'mxpig32',pigtail:true,name:'MaxxECU Gen1 RACE C2 · 32-pin black prewired pigtail',fam:'mxecu',sub:'Connector option · each lead starts at its ECU cavity, loose end',pn:'32 leads',desc:'Prewired pigtail template. Functions from the RACE Connector 2 table; wire size, contacts, lengths and destinations TBD until entered.',pinGridCols:8,gridCellW:54,gridRowH:38,pins:MAXXECU_AUX.map(r=>({p:r[0],l:r[1]}))},
  {id:'mxsho_a',pigtail:true,suppliedLeads:true,name:'MaxxECU Race flying lead · Connector A (supplier sheet)',fam:'mxecu',sub:'Shoayer universal harness · 48 leads · housing 643203311',pn:'48 leads',desc:'Prewired flying lead. Wire color, gauge and circuit as printed on the supplier sheet. SHIELDED = shielded multi-core cable; core count shown, core colors and gauge not stated. Lengths not stated.',pinGridCols:4,gridCellW:82,gridRowH:22,pins:WF_SHOAYER.A.map(r=>({p:r.pin,l:r.fn}))},
  {id:'mxsho_b',pigtail:true,suppliedLeads:true,name:'MaxxECU Race flying lead · Connector B (supplier sheet)',fam:'mxecu',sub:'Shoayer universal harness · 32 leads · housing 643193211',pn:'32 leads',desc:'Prewired flying lead. Wire color, gauge and circuit as printed on the supplier sheet. SHIELDED = shielded multi-core cable; core count shown, core colors and gauge not stated. Lengths not stated.',pinGridCols:4,gridCellW:82,gridRowH:22,pins:WF_SHOAYER.B.map(r=>({p:r.pin,l:r.fn}))}
 ]);
@@ -874,7 +874,7 @@ function bgeo(p){
     const rows=Math.ceil(b.m/(b.m>14?2:1));b.leg=cy+b.R+18;b.rows=rows;y=b.leg+rows*12+14});
   res.legend=info.map(b=>({y:b.leg,cols:b.m>14?2:1,ids:b.ids}));res.h=y;return BG[key]=res;
 }
-const pinY=(p,i)=>{const t=T[p.t];if(t.bulk)return p.y+bgeo(p).pos[i].y;return p.y+HDR+8+i*rowH(t)+rowH(t)/2+gapOf(t,i)};
+const pinY=(p,i)=>{const t=T[p.t];if(t.bulk)return p.y+bgeo(p).pos[i].y;if(['mxrace48','mxrace32','mxpig48','mxpig32'].includes(p.t)){const cols=t.pinGridCols||8,cw=t.gridCellW||54,grh=t.gridRowH||38,row=Math.floor(i/cols);return p.y+HDR+7+row*grh+grh+5;}return p.y+HDR+8+i*rowH(t)+rowH(t)/2+gapOf(t,i)};
 let SIDE={};
 function computeSides(){
   SIDE={};
@@ -887,6 +887,7 @@ function anc(p,i,tx,s){
   const t=T[p.t];if(t.node)return{x:p.x,y:p.y,dir:0};
   const y=pinY(p,i),w=pw(p),left=t.bulk?((s||'L')==='L'):((SIDE[p.id]||'R')==='L');
   if(t.bulk){const q=bgeo(p).pos[i];return{x:p.x+q.x,y,dir:left?-1:1}}
+  if(['mxrace48','mxrace32','mxpig48','mxpig32'].includes(p.t)){const cols=t.pinGridCols||8,cw=t.gridCellW||54,col=i%cols,x0=p.x+12;return{x:x0+col*cw+(cw-4)/2,y,dir:0,vertical:true};}
   return{x:left?p.x:p.x+w,y,dir:left?-1:1};
 }
 const ROUTE_R=9;
@@ -918,9 +919,10 @@ function orthoRoute(w,A,B,pa,pb){
 }
 function orthoRoute0(w,A,B,pa,pb){
   const ST=18,lane=laneOf(w),da=A.dir||(B.x>=A.x?1:-1),db=B.dir||(A.x>=B.x?1:-1);
-  const A1={x:A.x+da*ST,y:A.y},B1={x:B.x+db*ST,y:B.y};let pts;
+  const A1=A.vertical?{x:A.x,y:A.y+ST}:{x:A.x+da*ST,y:A.y},B1=B.vertical?{x:B.x,y:B.y+ST}:{x:B.x+db*ST,y:B.y};let pts;
   const ex=[pa.id,pb.id];
-  if(da===1&&db===-1&&B1.x>A1.x+10)pts=pickRoute(X=>[A,{x:X,y:A.y},{x:X,y:B.y},B],(A1.x+B1.x)/2+lane,12,ex);
+  if(A.vertical||B.vertical){let ym=(A1.y+B1.y)/2+lane;if(Math.abs(A1.y-B1.y)<10)ym=Math.max(A1.y,B1.y)+36+lane;pts=pickRoute(Y=>[A,A1,{x:A1.x,y:Y},{x:B1.x,y:Y},B1,B],ym,12,ex);}
+  else if(da===1&&db===-1&&B1.x>A1.x+10)pts=pickRoute(X=>[A,{x:X,y:A.y},{x:X,y:B.y},B],(A1.x+B1.x)/2+lane,12,ex);
   else if(da===db)pts=pickRoute(X=>[A,{x:X,y:A.y},{x:X,y:B.y},B],da===1?Math.max(A1.x,B1.x)+Math.abs(lane)+6:Math.min(A1.x,B1.x)-Math.abs(lane)-6,da*12,ex);
   else{let ym=(A.y+B.y)/2+lane;if(Math.abs(A.y-B.y)<10)ym=A.y+36+lane;pts=pickRoute(Y=>[A,A1,{x:A1.x,y:Y},{x:B1.x,y:Y},B1,B],ym,12,ex)}
   if(!FASTROUTE&&obstacleHits(pts,ex)>0){
@@ -1083,7 +1085,9 @@ function partSVG(p){
       s.push(`<rect x="${x}" y="${y}" width="${cw-4}" height="${grh-3}" rx="3" fill="var(--panel2)" stroke="var(--line)" stroke-width="1"/>`);
       s.push(`<text x="${x+5}" y="${y+8}" font-size="7.5" font-family="monospace" fill="var(--mute)">${esc(pin.p)}</text>`);
       s.push(`<text x="${x+5}" y="${y+17}" font-size="8.5" fill="var(--fg)">${esc(fn.length>14?fn.slice(0,13)+'…':fn)}</text>`);
-      s.push(`<circle class="pd${pd?' pend':used?' used':''}" cx="${x+cw-13}" cy="${y+grh/2-1}" r="4.5"/><rect data-pin="${ref}" x="${x}" y="${y}" width="${cw-4}" height="${grh-3}" fill="transparent" style="cursor:pointer"/>`);
+      const verticalExit=['mxrace48','mxrace32','mxpig48','mxpig32'].includes(p.t),pinX=x+(cw-4)/2,pinY0=y+grh-3;
+      if(verticalExit)s.push(`<path d="M${pinX} ${pinY0}v8" stroke="var(--mute)" stroke-width="2" stroke-linecap="round"/>`);
+      s.push(`<circle class="pd${pd?' pend':used?' used':''}" cx="${verticalExit?pinX:x+cw-13}" cy="${verticalExit?pinY0+8:y+grh/2-1}" r="4.5"/><rect data-pin="${ref}" x="${x}" y="${y}" width="${cw-4}" height="${grh-3}" fill="transparent" style="cursor:pointer"/>`);
     });
   }else if(t.bulk){
     const bg=bgeo(p);
