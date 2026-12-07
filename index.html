@@ -486,6 +486,7 @@ group('Terminals & power',[
  nodeT('r516','Ring terminal 5/16 in','term','Crimp ring. Match to wire gauge and stud.'),
  nodeT('r38','Ring terminal 3/8 in','term','Crimp ring. Match to wire gauge and stud.'),
  nodeT('splice','Splice','term','Splice. Pick the hardware to suit.'),
+ nodeT('sgnd','Sensor ground distribution splice','sens','Shared sensor-ground reference only. Branch to sensor low-reference pins; never connect to chassis or engine ground.'),
  nodeT('gnd','Ground stud','term','Stud or ground point.'),
  nodeT('dist','Stud / junction','term','Single stud or junction.'),
  lab('bat','Battery',[['+','Positive'],['−','Negative']],'pwr','Battery')
@@ -807,7 +808,7 @@ const wireById=id=>S.wires.find(w=>w.id===+id);
 const LCOL=['#ff8a1f','#4a86e8','#3fae6a','#e0584a','#b07cf0','#2fb5c9'];
 const wireStrokeWidth=awg=>({8:6.2,10:5.4,12:4.8,14:4.2,16:3.7,18:3.2,20:2.8,22:2.4,24:2.1})[+awg]||3.2;
 function newLoom(){S.looms=S.looms||[];const l={id:nid(),name:'Loom '+(S.looms.length+1),cover:'Split loom',color:LCOL[S.looms.length%LCOL.length]};S.looms.push(l);return l}
-let selection=null,pending=null,canMode=false,canQ=[];
+let selection=null,pending=null,canMode=false,canQ=[],branchMode=null;
 /* ---------- twisted pair + loom drawing ---------- */
 function resamp(pts,M){const T0=pts[pts.length-1].s||1,o=[];let k=0;for(let j=0;j<M;j++){const t=T0*j/(M-1);while(k<pts.length-2&&pts[k+1].s<t)k++;const a=pts[k],b=pts[k+1],u=b.s>a.s?(t-a.s)/(b.s-a.s):0;o.push({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,nx:a.nx+(b.nx-a.nx)*u,ny:a.ny+(b.ny-a.ny)*u})}return o}
 function pairSVG(pr){
@@ -1078,6 +1079,16 @@ function partSVG(p){
   const t=T[p.t],g=dims(p),w=g.w,sel=selection&&selection.type==='part'&&selection.id===p.id;
   if(t.node){
     const used=usedOn(p.id,0).length>0,pd=pending===p.id+':0';
+    if(p.t==='sgnd'){
+      return `<g class="${sel?'sel':''}" data-part="${p.id}">
+       <path d="M${p.x-31} ${p.y}h62" stroke="#aab3bd" stroke-width="8" stroke-linecap="round"/>
+       <path d="M${p.x-31} ${p.y}h62" stroke="#48a875" stroke-width="3" stroke-linecap="round"/>
+       <path d="M${p.x-15} ${p.y-16}v16m15-25v25m15-16v16" stroke="#48a875" stroke-width="3" stroke-linecap="round"/>
+       <rect x="${p.x-17}" y="${p.y-10}" width="34" height="20" rx="6" fill="#24382e" stroke="#86c69e" stroke-width="1.5"/>
+       <circle data-pin="${p.id}:0" class="pd${pd?' pend':used?' used':''}" cx="${p.x}" cy="${p.y}" r="7"/>
+       <circle data-pin="${p.id}:0" class="hit" cx="${p.x}" cy="${p.y}" r="13"/>
+       <text class="pl" x="${p.x}" y="${p.y+34}" text-anchor="middle">${esc(p.name||'Sensor GND')}</text></g>`;
+    }
     if(p.t==='splice'){
       const parallel=p.spliceMode==='parallel';
       return `<g class="${sel?'sel':''}" data-part="${p.id}">
@@ -1235,6 +1246,7 @@ function insertSplice(mode='inline'){
 }
 function pinTap(ref){
   if(canMode)return canTap(ref);
+  if(branchMode)return branchTap(ref);
   if(!pending){pending=ref;selection=null;renderInsp();draw();hint();return}
   if(pending===ref){pending=null;draw();hint();return}
   const A=parseRef(pending),B=parseRef(ref),ex=usedOn(A.p,A.i)[0],pt=part(A.p),thru=!!(pt&&(T[pt.t].bulk||T[pt.t].node)&&ex);
@@ -1242,9 +1254,66 @@ function pinTap(ref){
   commit();S.wires.push(w);nameEnds(w);S.examples=false;pending=null;selection={type:'wire',id:w.id};save();renderInsp();draw();hint();
   const bad=getChk().find(x=>x.lvl==='bd'&&x.wires.has(w.id));if(bad)toast('Incompatible: '+bad.plain.split(' Joined:')[0]);
 }
+function finishBranchMode(){
+ if(!branchMode)return;
+ const count=branchMode.count||0;branchMode=null;pending=null;
+ save();renderInsp();draw();hint();toast('Branching finished · '+count+' branch'+(count===1?'':'es')+' added');
+}
+function branchNodeFromWire(w,kind='splice'){
+ if(!w)return null;const g=geo(w);if(!g)return null;commit();
+ const id=nid(),node={id,t:kind,x:Math.round(g.mid.x/10)*10,y:Math.round(g.mid.y/10)*10,name:kind==='sgnd'?'Sensor ground distribution':'Net branch splice',spliceMode:'parallel',pl:{}};
+ S.parts.push(node);const w2=Object.assign({},w,{id:nid(),a:{p:id,i:0},tw:null});delete w2.v;w.b={p:id,i:0};delete w.v;w.tw=null;
+ S.wires.splice(S.wires.indexOf(w)+1,0,w2);selection={type:'part',id};pending=null;save();renderInsp();draw();return node;
+}
+function startNetBranch(){
+ const w=wireById(selection&&selection.id);if(!w)return toast('Select a wire first, then start a branch');
+ const node=branchNodeFromWire(w,'splice');if(!node)return toast('Could not place a branch splice');
+ branchMode={stage:'branches',nodeId:node.id,signal:w.sig||'Branch',template:{awg:w.awg,wireType:w.wireType,color:w.color,loom:w.loom,circuitType:w.circuitType},count:0};
+ hint();toast('Branch splice ready · tap each destination pin, then Finish branching');
+}
+function startSensorGroundSplit(){
+ const w=wireById(selection&&selection.id);
+ if(w){
+  if(!/sensor[\s_-]*gnd|sensor[\s_-]*ground/i.test((w.sig||'')+' '+(w.circuitType||'')))return toast('Select the ECU sensor-ground wire, not engine or chassis ground');
+  const node=branchNodeFromWire(w,'sgnd');if(!node)return toast('Could not place sensor-ground splice');
+  branchMode={stage:'branches',nodeId:node.id,signal:'Sensor GND',circuitType:'sensor-ground',template:{awg:w.awg,wireType:w.wireType,color:w.color||'BRN',loom:w.loom},count:0};
+  hint();toast('Sensor-ground splice ready · tap each sensor low-reference pin, then Finish');
+ }else{
+  branchMode={stage:'source',signal:'Sensor GND',circuitType:'sensor-ground',template:{awg:+S.def.awg||22,wireType:S.def.wireType||'TXL',color:S.def.color||'BRN',loom:S.def.loom||null},count:0};
+  selection=null;pending=null;renderInsp();draw();hint();toast('Tap the MaxxECU SENSOR GND pin first');
+ }
+}
+function branchTap(ref){
+ const B=parseRef(ref);
+ if(branchMode.stage==='source'){
+  const source=part(B.p);if(!source||T[source.t]?.node)return toast('Choose the MaxxECU sensor-ground connector pin');
+  const label=(pinSig(B)||'').toLowerCase();
+  if(!label.includes('sensor')||(!label.includes('gnd')&&!label.includes('ground')))return toast('That pin is not identified as SENSOR GND. Choose the MaxxECU SENSOR GND pin.');
+  const existing=usedOn(B.p,B.i)[0];
+  if(existing){
+   if(!/sensor[\s_-]*gnd|sensor[\s_-]*ground/i.test((existing.sig||'')+' '+(existing.circuitType||'')))return toast('That pin already carries a different circuit');
+   const node=branchNodeFromWire(existing,'sgnd');if(!node)return toast('Could not place sensor-ground splice');
+   branchMode.stage='branches';branchMode.nodeId=node.id;branchMode.count=0;
+  }else{
+   const anchor=anc(source,B.i),id=nid(),node={id,t:'sgnd',x:snap(anchor.x+(anchor.dir||1)*100),y:snap(anchor.y+36),name:'Sensor ground distribution',spliceMode:'parallel',pl:{}};
+   commit();S.parts.push(node);
+   const wire=mkW(B,{p:id,i:0},{id:nid(),sig:'Sensor GND',awg:branchMode.template.awg,wireType:branchMode.template.wireType,color:branchMode.template.color,loom:branchMode.template.loom,circuitType:'sensor-ground'});
+   S.wires.push(wire);nameEnds(wire);branchMode.stage='branches';branchMode.nodeId=id;
+  }
+  S.examples=false;selection={type:'part',id:branchMode.nodeId};save();renderInsp();draw();hint();toast('Sensor-ground splice created · tap the sensor ground pins to branch');return;
+ }
+ const node=part(branchMode.nodeId);if(!node||B.p===node.id)return;
+ const dest=part(B.p);if(!dest)return;
+ const label=(pinSig(B)||endName(B)).toLowerCase();
+ if(['gnd','gbus12'].includes(dest.t)||label.includes('chassis ground')||label.includes('engine ground'))return toast('Blocked: sensor ground must not connect to chassis or engine ground');
+ if(usedOn(B.p,B.i).length)return toast('That pin already has a connection');
+ const meta=branchMode.template||{},w=mkW({p:node.id,i:0},B,{id:nid(),sig:branchMode.signal||'SENSOR GND',awg:+meta.awg||22,wireType:meta.wireType||'TXL',color:meta.color||'BRN',loom:meta.loom||null,circuitType:branchMode.circuitType||'sensor-ground'});
+ commit();S.wires.push(w);nameEnds(w);S.examples=false;branchMode.count=(branchMode.count||0)+1;selection={type:'wire',id:w.id};save();renderInsp();draw();hint();
+}
 function hint(){
   const h=document.getElementById('hint');
-  if(canMode)h.textContent=['CAN pair: tap the CAN H start pin','CAN pair: tap the CAN H end pin','CAN pair: tap the CAN L start pin','CAN pair: tap the CAN L end pin'][canQ.length];
+  if(branchMode)h.textContent=branchMode.stage==='source'?'Sensor-ground split: tap the MaxxECU SENSOR GND pin.':'Sensor-ground / net branch: tap each destination pin, then press Finish branching.';
+  else if(canMode)h.textContent=['CAN pair: tap the CAN H start pin','CAN pair: tap the CAN H end pin','CAN pair: tap the CAN L start pin','CAN pair: tap the CAN L end pin'][canQ.length];
   else if(pending)h.textContent='Wire starts at '+endName(parseRef(pending))+'. Tap the pin it goes to.';
   else if(selection&&selection.type==='wire')h.textContent='Wire selected. Edit it on the right, or tap two pins to run another.';
   else h.textContent='Tap a pin, then its destination pin, to run a wire. Routing: 90° keeps corners square; switch to Curved when needed. Drag the round wire handle to add a bend. Drag a part to move it; drag empty space to pan.';
@@ -1486,6 +1555,7 @@ function renderInspBase(){
      <p class="nt">${esc(endName(w.a))}<br>→ ${esc(endName(w.b))}</p>
      <div class="call"><b>Move a wire end</b>${['a','b'].map(k=>{const r=w[k],pp=part(r.p);return `<div class="two"><label><span>End ${k.toUpperCase()} part</span><select data-we="${k}" data-wk="p">${S.parts.map(q=>`<option value="${q.id}" ${q.id===r.p?'selected':''}>${esc(q.name)}</option>`).join('')}</select></label><label><span>Pin</span><select data-we="${k}" data-wk="i">${(T[pp.t].node?[{p:'node'}]:T[pp.t].pins).map((pin,i)=>`<option value="${i}" ${i===r.i?'selected':''}>${esc(String(pin.p)+(plabel(pp,i)?' · '+plabel(pp,i):''))}</option>`).join('')}</select></label></div>`}).join('')}<p class="muted">Pick a different part or pin to move that end of the wire.</p></div>
      <label><span>Signal / what it does</span><input data-wi="sig" value="${esc(w.sig)}"></label><button class="btn" data-act="nameNetwork">Apply name to connected circuit (${connectedWires(w.id).size} wires)</button>
+     <div class="row"><button class="btn" data-act="netBranch">Add branch to this net</button>${/sensor[\s_-]*gnd|sensor[\s_-]*ground/i.test((w.sig||'')+' '+(w.circuitType||''))?'<button class="btn primary" data-act="sensorGroundSplit">Split sensor GND</button>':''}</div>
      <div class="two">
       <label><span>Wire construction</span><select data-wi="wireType">${['TXL','GXL','SXL','Shielded 2-core','Shielded 4-core','Shielded 6-core','CAN twisted pair','Coax'].map(x=>`<option ${((w.wireType||'TXL')===x)?'selected':''}>${x}</option>`).join('')}</select></label><label><span>Wire ident / marking</span><input data-wi="ident" value="${esc(w.ident||'')}" placeholder="e.g. ECU-CAN-H"></label><label><span>Gauge</span><select data-wi="awg">${gs}</select></label>
       <label><span>Color</span><div class="cw"><i class="chip" style="background:${colorOf(w.color)}"></i><input data-wi="color" value="${esc(w.color)}" placeholder="GRN/WHT"></div></label>
@@ -1507,7 +1577,8 @@ function renderInspBase(){
      <div class="row"><button class="btn" data-act="useAsDefault">Use gauge + color for new wires</button><button class="btn danger" data-act="delWire">Delete wire</button></div>`;
   }else{
     el.innerHTML=`<h2>Inspector</h2><p class="muted">Tap a part or a wire to edit it. Press <b>+ Add part</b> to bring in connectors, relays, sensors and splices.</p>
-     <p class="muted"><b>${S.parts.length}</b> parts • <b>${S.wires.length}</b> wires • <b>${(S.zones||[]).length}</b> zones</p><div class="row"><button class="btn" data-act="newZone">+ Add work zone</button></div>${loomPanel()}`;
+     <p class="muted"><b>${S.parts.length}</b> parts • <b>${S.wires.length}</b> wires • <b>${(S.zones||[]).length}</b> zones</p><div class="row"><button class="btn" data-act="newZone">+ Add work zone</button></div>
+     <div class="card"><b>Quick circuit tools</b><p class="muted">Split a shared sensor reference cleanly, or branch any selected net through a splice.</p><div class="row"><button class="btn primary" data-act="sensorGroundSplit">Sensor GND splitter</button></div></div>${branchMode?'<div class="row"><button class="btn primary" data-act="finishBranch">Finish branching</button><button class="btn" data-act="cancelBranch">Cancel</button></div>':''}${loomPanel()}`;
   }
 }
 
@@ -2428,6 +2499,10 @@ document.addEventListener('click',e=>{
    case'resetRoute':{const w=wireById(selection&&selection.id);if(w){commit();delete w.v;save();draw()}break}
    case'spliceHere':insertSplice('inline');break;
    case'parallelSplice':insertSplice('parallel');break;
+   case'sensorGroundSplit':startSensorGroundSplit();break;
+   case'netBranch':startNetBranch();break;
+   case'finishBranch':finishBranchMode();break;
+   case'cancelBranch':branchMode=null;pending=null;renderInsp();draw();hint();toast('Branching cancelled');break;
    case'flip':{const p=part(selection&&selection.id);if(p){commit();p.flip=(SIDE[p.id]||'R')==='R'?'L':'R';save();draw()}break}
    case'newLoom':{commit();newLoom();save();renderInsp();if(S.tab==='mock')rMock();break}
    case'delLoom':{commit();S.looms=S.looms.filter(l=>l.id!==+d.lid);S.wires.forEach(w=>{if(w.loom===+d.lid)w.loom=null});if(S.def.loom===+d.lid)S.def.loom=null;save();renderInsp();draw();if(S.tab==='mock')rMock();break}
