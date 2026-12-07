@@ -224,7 +224,7 @@ a{color:var(--accent)}
 <section id="t-sim" hidden></section>
 <section id="t-pro" hidden><div class="wf-pro-head"><div><span class="pill">PRO WORKSPACE · PREVIEW</span><h2>Harness Production Studio</h2><p class="muted">Reusable cavity maps, drawing layers, branch schedules, build reports and restore points. Manufacturer geometry and electrical suitability require independent verification.</p></div><div class="row"><button class="btn primary" type="button" id="wf3dProLaunch">◈ Render 3D</button><button class="btn primary" id="proPrint">Print build pack</button></div></div><div class="row"><button class="btn" data-tab="formboard">Physical formboard & measured cut list</button></div><div id="proRoot"></div></section>
 <section id="t-draw">
-<div class="wf-draw-intro"><div><div class="wb-eyebrow">HARNESS / SCHEMATIC</div><h2>Schematic</h2><p>Connect connector cavities with wires. Add parts from the Connectors and Parts tabs, then drag components to arrange the schematic.</p></div><div class="wf-draw-intro-actions"><button class="btn primary" data-tab="blueprint">E90 Blueprint</button><button class="btn" data-tab="formboard">Physical Formboard</button><button class="btn" data-tab="lab">Validation Lab</button></div></div>
+<div class="wf-draw-intro"><div><div class="wb-eyebrow">HARNESS / SCHEMATIC</div><h2>Schematic</h2><p>Connect connector cavities with wires. Add connectors and parts from Parts, then drag components to arrange the schematic.</p></div><div class="wf-draw-intro-actions"><button class="btn primary" data-tab="blueprint">E90 Blueprint</button><button class="btn" data-tab="formboard">Physical Formboard</button><button class="btn" data-tab="lab">Validation Lab</button></div></div>
 <details class="wf-advanced" id="wfAdvanced"><summary>Advanced engineering tools <small>Routing audit · branches · cut lists · snap · locking</small></summary>
 <section class="wf-phase card" id="wfPhasePanel" aria-label="Harness engineering tools">
 <h3>Engineering workbench <span class="pill">ADVANCED</span></h3>
@@ -389,7 +389,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <link rel="stylesheet" href="./wireforge-premium.css?v=037-lead">
 <link rel="stylesheet" href="./wireforge-dt-visual.css?v=037-lead">
 <script>
-const APP_VERSION='0.39.0-focused-harness-builder';
+const APP_VERSION='0.40.0-harness-design-workspaces';
 const CREATOR_HANDLE='@whiiskerzbuilt';
 document.getElementById('appVersion').textContent='v'+APP_VERSION;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
