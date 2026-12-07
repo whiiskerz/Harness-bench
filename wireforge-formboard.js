@@ -45,7 +45,7 @@ function syncAutoLayout(g,parts,wires){
  const cols=Math.max(2,Math.ceil(Math.sqrt(Math.max(ordered.length,1)*1.45)));
  ordered.forEach(p=>{
   if(placed.has(key(p.id)))return;
-  const i=g.nodes.length, x=150+(i%cols)*260, y=110+Math.floor(i/cols)*170;
+  const i=g.nodes.length, x=150+(i%cols)*190, y=110+Math.floor(i/cols)*130;
   addNode(g,x,y,p.name||'Connector '+p.id,p.id);placed.add(key(p.id));changed=true;
  });
  // One physical loom segment per connector pair. All circuits sharing that
