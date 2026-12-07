@@ -58,6 +58,17 @@ const testFormboard=require('./formboard-browser.cjs');
   assert.equal(await page.evaluate(()=>S.wfVaultId),null);
   const primaryTabs=await page.locator('#tabs [data-tab]').evaluateAll(nodes=>nodes.map(n=>n.dataset.tab));
   assert.deepEqual(primaryTabs,['draw','formboard','parts','connections'],'Primary navigation mirrors harness.design core views');
+  await page.evaluate(()=>showTab('parts'));
+  await page.locator('#connectorSearch').waitFor();
+  await page.locator('#partsSearch').waitFor();
+  await page.evaluate(()=>showTab('connections'));
+  await page.locator('#t-connections table').waitFor();
+  const pinRows=await page.evaluate(()=>{
+   const check=id=>{const p={id:'pin-check-'+id,t:id,x:100,y:100};const pts=T[id].pins.map((_,i)=>anc(p,i));return{cols:T[id].pinGridCols,xs:[...new Set(pts.map(q=>q.x))].length,ys:pts.map(q=>q.y)}};
+   return{c1:check('mxrace48'),c2:check('mxrace32')};
+  });
+  assert.equal(pinRows.c1.cols,1);assert.equal(pinRows.c1.xs,1);assert.equal(pinRows.c1.ys.length,48);
+  assert.equal(pinRows.c2.cols,1);assert.equal(pinRows.c2.xs,1);assert.equal(pinRows.c2.ys.length,32);
   await page.evaluate(()=>showTab('lab'));
   await page.locator('#wfLabFrom').waitFor();
   assert.equal(await page.locator('.wf-pro-kpi').count(),4);
