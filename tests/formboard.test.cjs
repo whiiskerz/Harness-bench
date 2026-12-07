@@ -45,5 +45,5 @@ test('only an untouched legacy four-at-a-time layout is restaged',()=>{
  assert.equal(upgradeStarter(edited,parts,wires),false);
  assert.equal(edited.segments[0].length,15);
  const old=build();assert.equal(upgradeStarter(old,parts,wires),true);
- assert.equal(old.nodes.length,3);assert.equal(old.segments.length,0);assert.equal(old.allowance,3);
+ assert.equal(old.nodes.length,3);assert.equal(old.segments.length,2,'Legacy layout upgrade now restores the two connector-pair loom branches');assert.equal(old.allowance,3);
 });
