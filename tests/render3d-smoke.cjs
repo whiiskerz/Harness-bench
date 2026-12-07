@@ -28,6 +28,7 @@ let activeBrowser=null;
  }));
  const stats=await page.evaluate(()=>window.__WF3D_STATS);
  assert.ok(stats&&stats.models.deutsch>1,'Deutsch housings should render in 3D');
+ assert.ok(stats.models.connector>=1,'MaxxECU and Molex multiway connector housings should render as detailed connector assemblies');
  const cavities=await page.evaluate(()=>window.__WF3D_REAR_PORTS);
  assert.ok(cavities.length>=2,'Deutsch models must expose rear cavity port positions');
  for(const connector of cavities){
