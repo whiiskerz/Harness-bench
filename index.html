@@ -373,7 +373,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <link rel="stylesheet" href="./wireforge-premium.css?v=037-lead">
 <link rel="stylesheet" href="./wireforge-dt-visual.css?v=037-lead">
 <script>
-const APP_VERSION='0.37.0-lead';
+const APP_VERSION='0.38.0-custom-connectors';
 const CREATOR_HANDLE='@whiiskerzbuilt';
 document.getElementById('appVersion').textContent='v'+APP_VERSION;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -388,7 +388,7 @@ const lab=(id,name,labels,fam,sub)=>({id,name,labeled:true,fam,sub:sub||'',pins:
 const mx=(id,name,arr)=>lab(id,name,arr,'mx','MaxxECU LS harness');
 const nodeT=(id,name,fam,note)=>({id,name,node:true,fam,note:note||'',pins:[{p:'1',l:''}]});
 function makeCustom(tid){
-  const u=S.wfCustom?.[tid];if(u&&/^usr/.test(tid)&&!T[tid]){T[tid]={id:tid,name:u.name,labeled:true,fam:'dt',sub:u.pn?'Housing P/N '+u.pn:'Custom part',pn:u.pn,short:u.short,cat:u.cat,pins:u.pins?u.pins.map(x=>({p:String(x.p),l:x.l||''})):u.labels.map((l,i)=>({p:String(l),l:''}))};return;}
+  const u=S.wfCustom?.[tid];if(u&&/^usr/.test(tid)&&!T[tid]){T[tid]={id:tid,name:u.name,labeled:true,fam:'dt',sub:u.pn?'Housing P/N '+u.pn:'Custom part',pn:u.pn,short:u.short,cat:u.cat,pins:u.pins?u.pins.map(x=>({p:String(x.p),l:x.l||''})):u.labels.map((l,i)=>({p:String(l),l:''})),...(u.layout==='vertical'?{pinGridCols:1,gridCellW:92,gridRowH:22}:{})};return;}
   const m=/^(cust|bulk)(\d+)$/.exec(tid);if(!m||T[tid])return;
   const n=Math.max(1,Math.min(60,+m[2]));
   T[tid]=m[1]==='bulk'?Object.assign(gen(tid,'Firewall bulkhead '+n+'-pin',n,true,'bulk','Mil-spec bulkhead'),{bulk:true}):gen(tid,n+'-pin connector',n,false,'dt','Custom');
@@ -1204,7 +1204,7 @@ function connectorThumb(id,face='mating'){
  g.blocks.forEach(b=>s.push('<circle cx="'+b.cx+'" cy="'+b.cy+'" r="'+(b.R+5)+'" fill="#3a4047" stroke="#9aa1ab" stroke-width="1.5"/><circle cx="'+b.cx+'" cy="'+b.cy+'" r="'+b.R+'" fill="#1b1e23" stroke="#9aa1ab"/>'));
  pins.forEach((pin,i)=>{const q=g.pos[i];if(!q)return;const r=({4:5,8:4.5,12:4,16:3.4,20:3})[pin.size||16]||3.5;s.push('<circle cx="'+q.x+'" cy="'+q.y+'" r="'+r+'" fill="#252b33" stroke="#d1d5db" stroke-width=".8"/><text x="'+q.x+'" y="'+(q.y+2)+'" text-anchor="middle" font-size="5" fill="#fff">'+(i+1)+'</text>')});
  return s.join('')+'</svg>';}
- const cols=Math.min(8,Math.max(2,Math.ceil(Math.sqrt(n)))),rows=Math.ceil(n/cols),bw=Math.max(62,cols*22+20),bh=Math.max(44,rows*17+24),sx=100-bw/2,sy=8;
+ const cols=t.pinGridCols?1:Math.min(8,Math.max(2,Math.ceil(Math.sqrt(n)))),rows=Math.ceil(n/cols),bw=Math.max(62,cols*22+20),bh=Math.max(44,rows*17+24),sx=100-bw/2,sy=8;
  s.push('<svg viewBox="0 0 200 '+Math.max(100,bh+16)+'" aria-label="Schematic connector face" style="width:100%;height:116px;display:block;background:var(--panel2);border-radius:6px"><rect x="'+sx+'" y="'+sy+'" width="'+bw+'" height="'+bh+'" rx="8" fill="#3a4047" stroke="#9aa1ab" stroke-width="2"/><rect x="'+(sx+5)+'" y="'+(sy+5)+'" width="'+(bw-10)+'" height="'+(bh-10)+'" rx="5" fill="#1b1e23" stroke="#6d747e"/>');
  pins.forEach((pin,i)=>{const col=face==='wire'?(cols-1-(i%cols)):(i%cols),x=sx+10+col*((bw-20)/Math.max(1,cols-1)),y=sy+13+Math.floor(i/cols)*((bh-26)/Math.max(1,rows-1)),r=({4:5,8:4.5,12:4,16:3.5,20:3})[pin.size||16]||4;s.push('<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#252b33" stroke="#d1d5db" stroke-width=".8"/><text x="'+x+'" y="'+(y+2)+'" text-anchor="middle" font-size="5.5" fill="#fff">'+(i+1)+'</text>')});
  return s.join('')+'</svg>';
@@ -1217,11 +1217,26 @@ function connectorCard(id){
  const search=(t.name+' '+id+' '+meta+' '+(t.desc||'')+' '+(t.fam||'')+' '+pins.map(pin=>pin.p+' '+(pin.l||'')).join(' ')).toLowerCase();
  return '<article class="connector-card" data-card-name="'+esc(search)+'" data-family="'+esc(t.fam||'other')+'"><div class="connector-thumb">'+connectorThumb(id)+'</div><div class="connector-card-main"><div class="connector-card-title">'+esc(t.name||id)+'</div><div class="connector-card-meta">'+pins.length+' pins · '+esc(t.fam||'connector')+(meta?' · '+esc(meta):'')+'</div>'+(sizeText?'<div class="connector-card-meta">'+esc(sizeText)+'</div>':'')+'<div class="connector-card-actions"><button class="btn primary" data-add="'+id+'" data-name="'+esc(search)+'">Add to drawing</button></div><details><summary>View pinout ('+pins.length+')</summary><div class="connector-pin-table"><table><thead><tr><th>Order</th><th>Pin ID</th><th>Function</th><th>Contact</th></tr></thead><tbody>'+rows+'</tbody></table></div></details></div></article>';
 }
+function createCustomConnector(){
+ const count=Math.max(1,Math.min(120,Math.floor(Number(document.getElementById('customConnCount')?.value)||0)));
+ if(!count){toast('Enter a cavity count from 1 to 120');return}
+ const name=(document.getElementById('customConnName')?.value||'').trim()||('Custom '+count+'-cavity connector');
+ const pn=(document.getElementById('customConnPN')?.value||'').trim();
+ let id;do{id='usr'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}while(T[id]||(S.wfCustom&&S.wfCustom[id]));
+ const pins=Array.from({length:count},(_,i)=>({p:String(i+1),l:''}));
+ S.wfCustom=S.wfCustom||{};
+ S.wfCustom[id]={name,pn,cat:'conn',short:'Custom',layout:'vertical',pins};
+ T[id]={id,name,labeled:true,fam:'dt',sub:pn?'Housing P/N '+pn:'Custom connector · '+count+' cavities',pn,cat:'conn',pins,pinGridCols:1,gridCellW:92,gridRowH:22};
+ addPart(id);
+ toast(name+' added · '+count+' cavities in a vertical column');
+}
 function renderLib(){
  const el=document.getElementById('lib');
  const ids=name=>(GROUPS.find(g=>g.name===name)||{ids:[]}).ids;
  const uniq=a=>[...new Set(a)];
+ const customIds=Object.keys(S.wfCustom||{}).filter(id=>T[id]);
  const catalog=[
+  ...(customIds.length?[{name:'My custom connectors',ids:customIds,open:true}]:[]),
   {name:'MaxxECU Gen1 RACE · ECU connectors',ids:ids('MaxxECU Gen1 RACE connectors'),open:true},
   {name:'Deutsch HD30 · shell 24 insert configurations',ids:ids('DEUTSCH HD30 · shell size 24'),open:true},
   {name:'Maven circular connectors',ids:uniq([...ids('Maven connectors · single'),...ids('Maven connectors · dual')]),open:true},
@@ -1235,7 +1250,8 @@ function renderLib(){
  const groups=catalog.map((g,i)=>'<details class="grp catalog-group" '+(g.open?'open':'')+' data-group="'+i+'"><summary><span>'+esc(g.name)+'</span><small>'+g.ids.length+' parts</small></summary><div class="connector-catalog">'+g.ids.map(connectorCard).join('')+'</div></details>').join('');
  const visibleIds=uniq(catalog.flatMap(g=>g.ids));
  const families=[...new Set(visibleIds.map(id=>T[id]?.fam||'other'))].sort().map(f=>'<option value="'+esc(f)+'">'+esc(f.toUpperCase())+'</option>').join('');
- el.innerHTML='<div class="catalog-tools"><label><span>Find a connector / part</span><input id="lq" placeholder="Search Gen1 RACE, DT, Maven, HD30, relay…"></label><label><span>Family</span><select id="libFamily"><option value="">All families</option>'+families+'</select></label></div><p class="muted">Compact catalog · expand a category to browse. ECU cavity functions and HD30 insert contact-size counts use the supplied reference data; cavity layouts are schematic, not manufacturer face-orientation drawings.</p>'+groups;
+ const maker='<section class="card" style="margin-bottom:12px"><div class="hd"><b>Build a custom connector</b><span class="pill">USER DEFINED</span></div><p class="muted">Set the cavity count and Loomwright creates one clickable cavity per row, straight down the connector.</p><div class="two"><label><span>Connector name</span><input id="customConnName" placeholder="e.g. Firewall bulkhead"></label><label><span>Housing / part number (optional)</span><input id="customConnPN" placeholder="Manufacturer P/N"></label><label><span>Number of cavities</span><input id="customConnCount" type="number" min="1" max="120" step="1" value="12" inputmode="numeric"></label></div><div class="row"><button class="btn primary" type="button" data-create-custom="1">Create vertical connector</button></div></section>';
+ el.innerHTML=maker+'<div class="catalog-tools"><label><span>Find a connector / part</span><input id="lq" placeholder="Search Gen1 RACE, DT, Maven, HD30, relay…"></label><label><span>Family</span><select id="libFamily"><option value="">All families</option>'+families+'</select></label></div><p class="muted">Compact catalog · expand a category to browse. ECU cavity functions and HD30 insert contact-size counts use the supplied reference data; cavity layouts are schematic, not manufacturer face-orientation drawings.</p>'+groups;
 }
 function addPart(id){
   let tid=id;
@@ -1844,7 +1860,7 @@ function rStudioBase(){
  if(!p){document.getElementById('t-studio').innerHTML='<h2>Connector Studio</h2><p class="muted">Load the E90 project mock-up or add a part first.</p><button class="btn primary" data-act="loadE90">Load E90 harness mock-up</button>';return}
  S.studioSelected=p.id;S.studioPics=S.studioPics||{};S.studioStatus=S.studioStatus||{};
  const t=T[p.t]||{name:p.name,pins:[{p:'1',l:''}]};const pins=t.pins||[{p:'1',l:''}];const pic=S.studioPics[p.id]||defaultPartPhoto(p);const status=S.studioStatus[p.id]||(defaultPartPhoto(p)?'Reference photo — verify exact part':'Needs photo / verification');
- const cols=Math.min(6,Math.max(2,Math.ceil(Math.sqrt(pins.length))));
+ const cols=t.pinGridCols?1:Math.min(6,Math.max(2,Math.ceil(Math.sqrt(pins.length))));
  const faceArt='<div class="card"><div class="face-head"><b>'+esc(t.name||p.name||p.t)+'</b><span>'+(p.studioFace==='wire'?'WIRE SIDE · MIRRORED':'MATING FACE')+'</span></div>'+connectorThumb(p.t,p.studioFace||'mating')+'<p class="muted">Schematic view only. Confirm the exact manufacturer drawing before terminating wires.</p></div>';
  const face=`<div class="face-grid" style="grid-template-columns:repeat(${cols},minmax(42px,1fr))">${pins.map((pin,i)=>`<div class="face-pin"><b>${esc(pin.p)}</b><span>${esc(pin.l||p.pl?.[i]||'Unassigned')}</span></div>`).join('')}</div>`;
  document.getElementById('t-studio').innerHTML=`<h2>Connector Studio</h2><p class="muted">Build a reusable visual library for the actual parts in your harness. Add a photo URL for each part; pin labels come from the current drawing catalog. Photos and verification labels save in this browser and are included in your JSON backup.</p>
@@ -2247,6 +2263,7 @@ document.addEventListener('click',e=>{
   if(d.studiopick){S.studioSelected=+d.studiopick;save();rStudio();return;}
   if(d.tab)return showTab(d.tab);
   if(d.add)return addPart(d.add);
+   if(d.createCustom)return createCustomConnector();
   if(d.sw){const w=S.wires.find(x=>x.id===(selection&&selection.id));if(w){commit();w.color=d.sw;save();renderInsp();draw()}return}
   if(d.copy)return copy(CSVS[d.copy](),b);
   if(d.ecuPin){S.ecuSelected=d.ecuPin;save();rEcu();return;}
