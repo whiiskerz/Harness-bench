@@ -1638,7 +1638,7 @@ function bomRows(){
     if(b.wired)rows.push([t.name+' terminals',b.wired,'each','One per wire end. Match to wire gauge.']);
     if(t.seal&&b.cav)rows.push([t.name+' cavity plugs',b.cav,'each','Fill every empty cavity.']);
   });
-  const wg={};S.wires.forEach(w=>{const c=String(w.color||'').toUpperCase()||'no color',k=w.awg+' AWG '+c;wg[k]=(wg[k]||0)+cutLen(w)});
+  const wg={};S.wires.forEach(w=>{const c=String(w.color||'').toUpperCase()||'no color',k=(w.wireType||'TXL')+' '+w.awg+' AWG '+c;wg[k]=(wg[k]||0)+cutLen(w)});
   Object.keys(wg).sort().forEach(k=>rows.push(['Wire '+k,(wg[k]/12).toFixed(1),'ft','Total of all cuts, with strip allowance']));
   (S.materials||[]).forEach(m=>rows.push([m.name,m.qty,m.unit,m.spec]));
   return rows;
@@ -2721,7 +2721,7 @@ ensureBook();
 save();
 renderLib();
 syncUndo();
-showTab('project');
+showTab(NAV_CORE.has(S.tab)?S.tab:'draw');
 proAttach();
 if(S.tab==='draw'&&!S.view)requestAnimationFrame(fit);
 </script>
