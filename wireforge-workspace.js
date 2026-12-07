@@ -310,7 +310,37 @@ function inspectFinding(index){
  else return;
  showTab('draw');showMessage('Opened related item in Harness Designer');
 }
-function onAutosave(ok){saveStatus(ok)}
+let autosaveTimer=0;
+function persistActiveSnapshot(){
+ const id=projectId();if(!id)return true;
+ const rows=snapshotList(),meta=rows.find(x=>x.id===id);if(!meta)return false;
+ try{
+  const old=JSON.parse(localStorage.getItem(PREFIX+id)||'null');
+  const now=new Date().toISOString(),project=clone(S);
+  project.wfVaultId=id;project.wfProjectName=meta.name;
+  const pack={schema:'wireforge.saved-project.v1',version:1,createdAt:old?.createdAt||meta.createdAt||now,updatedAt:now,name:meta.name,project};
+  const data=JSON.stringify(pack);
+  localStorage.setItem(PREFIX+id,data);
+  const next={...meta,updatedAt:now,parts:project.parts?.length||0,wires:project.wires?.length||0,bytes:data.length};
+  setList([next,...rows.filter(x=>x.id!==id)]);
+  saveStatus(true);
+  if(S.tab==='vault')renderVault();
+  return true;
+ }catch(e){saveStatus(false);return false}
+}
+function flushAutosave(){
+ if(autosaveTimer){clearTimeout(autosaveTimer);autosaveTimer=0}
+ persistActiveSnapshot();
+}
+function scheduleAutosave(){
+ if(!projectId())return;
+ if(autosaveTimer)clearTimeout(autosaveTimer);
+ autosaveTimer=setTimeout(()=>{autosaveTimer=0;persistActiveSnapshot()},420);
+}
+function onAutosave(ok){
+ saveStatus(ok);
+ if(ok&&projectId())scheduleAutosave();
+}
 function init(){
  $('wfQuickSave')?.addEventListener('click',()=>saveNamed());
  $('wfVaultOpen')?.addEventListener('click',()=>showTab('vault'));
@@ -346,9 +376,13 @@ function init(){
  document.addEventListener('input',e=>{if(e.target?.id==='wfLabSearch'){labQuery=e.target.value.toLowerCase();const start=e.target.selectionStart;renderLab();const field=$('wfLabSearch');field?.focus();try{field?.setSelectionRange(start,start)}catch{}}});
  // Rebuild runtime connector types after browser refresh; T is in-memory.
  ensureProjectTypes(S);
- // Detect browser save failures in the underlying editor autosave.
+ // Create a named recovery record for the active drawing automatically. Every
+ // subsequent editor save updates this record without a manual Save click.
+ if(!projectId()||!currentMeta())saveNamed({name:metaName()});
  saveStatus();
 }
-window.WFPro={renderVault,renderLab,saveNamed,loadNamed,labReport,traceCavities,onAutosave,readSnapshot,snapshotList,importFile,exportCurrent,migrateLegacy};
+window.WFPro={renderVault,renderLab,saveNamed,loadNamed,labReport,traceCavities,onAutosave,readSnapshot,snapshotList,importFile,exportCurrent,migrateLegacy,flushAutosave,persistActiveSnapshot};
+window.addEventListener('pagehide',flushAutosave);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAutosave()});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
