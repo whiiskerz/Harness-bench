@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-import { hardwareRenderer, hardwareClass } from './render3d-hardware.js';
+import { hardwareRenderer, hardwareClass } from './render3d-hardware.js?v=038-real-connectors';
 import { cableRenderer } from './render3d-wiring.js';
 import { pigtailGuides } from './render3d-cavities.mjs';
 import { makePair, pairSummary } from './wireforge-dt-model.mjs';
@@ -63,9 +63,27 @@ function textSprite(text,color='#e8edf4',size=25){
  return sprite;
 }
 function spliceNode(p,parent){
- const pos=vec({x:p.x,y:p.y},.25);
- const m=mesh(new THREE.SphereGeometry(.15,14,10),makeMaterial('#b7a27b',.4,.3),parent,{kind:'part',id:p.id,part:p});
- m.position.copy(pos);
+ const pos=vec({x:p.x,y:p.y},.25),parallel=p.spliceMode==='parallel';
+ const shell=makeMaterial('#252b32',.16,.56),metal=makeMaterial('#c58a43',.72,.28),seal=makeMaterial('#111820',.02,.88);
+ const barrel=mesh(new THREE.CylinderGeometry(.075,.075,.43,18),shell,parent,{kind:'part',id:p.id,part:p});
+ barrel.name=parallel?'Parallel splice heat-shrink barrel':'Inline splice heat-shrink barrel';
+ barrel.position.copy(pos);barrel.rotation.z=Math.PI/2;
+ const core=mesh(new THREE.CylinderGeometry(.041,.041,.37,14),metal,parent);
+ core.name='Crimped copper splice sleeve';core.position.copy(pos);core.rotation.z=Math.PI/2;
+ for(const side of [-1,1]){
+  const ring=mesh(new THREE.TorusGeometry(.066,.012,8,16),metal,parent);
+  ring.name='Splice barrel crimp band';ring.position.copy(pos).add(new THREE.Vector3(side*.13,0,0));ring.rotation.y=Math.PI/2;
+ }
+ if(parallel){
+  const branch=mesh(new THREE.CylinderGeometry(.062,.062,.31,16),shell,parent);
+  branch.name='Parallel splice branch heat-shrink';
+  branch.position.copy(pos).add(new THREE.Vector3(0,0,-.13));branch.rotation.x=Math.PI/2;
+  const branchCore=mesh(new THREE.CylinderGeometry(.034,.034,.27,12),metal,parent);
+  branchCore.name='Parallel splice branch copper sleeve';
+  branchCore.position.copy(pos).add(new THREE.Vector3(0,0,-.13));branchCore.rotation.x=Math.PI/2;
+  const junction=mesh(new THREE.SphereGeometry(.09,14,10),seal,parent);
+  junction.name='Parallel splice junction body';junction.position.copy(pos);
+ }
 }
 function wirePath(w,wireIndex){
  const raw=Array.isArray(w.points)?w.points:[];
