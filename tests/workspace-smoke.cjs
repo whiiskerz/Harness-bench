@@ -10,8 +10,10 @@ const testFormboard=require('./formboard-browser.cjs');
   await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!window.WFPro);
   assert.equal(await page.locator('#wfQuickSave').count(),1);
-  const original=await page.evaluate(()=>({parts:S.parts.length,wires:S.wires.length,version:APP_VERSION}));
+  const original=await page.evaluate(()=>({parts:S.parts.length,wires:S.wires.length,version:APP_VERSION,activeId:S.wfVaultId,saves:WFPro.snapshotList().length}));
   assert.ok(original.parts>15&&original.wires>15);
+  assert.ok(original.activeId,'An active named recovery project is created automatically');
+  assert.ok(original.saves>=1,'Project Vault creates a recovery entry without a manual save');
   assert.match(original.version,/^0\.\d+\.\d+/,'Valid version format, independent of new features');
   await page.locator('#wfQuickSave').click();
   const first=await page.evaluate(()=>{
@@ -26,13 +28,14 @@ const testFormboard=require('./formboard-browser.cjs');
   assert.equal(await page.locator('.wf-pro-project').count(),2);
   const active=await page.evaluate(()=>S.wfVaultId);
   await page.evaluate(()=>{S.wires[0].sig='Smoke modified circuit';save()});
-  await page.locator('[data-wfv="quick"]').first().click();
+  await page.waitForFunction(()=>WFPro.readSnapshot(S.wfVaultId).project.wires[0].sig==='Smoke modified circuit',{timeout:5000});
   const saved=await page.evaluate(()=>({
    saves:WFPro.snapshotList(),
-   old:WFPro.readSnapshot(WFPro.snapshotList().find(x=>x.id!==S.wfVaultId).id).project.wires[0].sig,
-   active:WFPro.readSnapshot(S.wfVaultId).project.wires[0].sig
+   active:WFPro.readSnapshot(S.wfVaultId).project.wires[0].sig,
+   updated:WFPro.snapshotList().find(x=>x.id===S.wfVaultId).updatedAt
   }));
-  assert.notEqual(saved.old,saved.active);assert.equal(saved.active,'Smoke modified circuit');
+  assert.equal(saved.active,'Smoke modified circuit','The named recovery snapshot updates automatically without pressing Save');
+  assert.ok(saved.updated,'Autosave updates the saved project timestamp');
   const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('[data-wfv="export"][data-id="'+active+'"]').click()]);
   const exported=fs.readFileSync(await dl.path(),'utf8'),pack=JSON.parse(exported);
   assert.match(dl.suggestedFilename(),/\.json$/);
@@ -81,6 +84,19 @@ const testFormboard=require('./formboard-browser.cjs');
   assert.equal(pinRows.c1.cols,1);assert.equal(pinRows.c1.xs,1);assert.equal(pinRows.c1.ys.length,48);
   assert.equal(pinRows.c2.cols,1);assert.equal(pinRows.c2.xs,1);assert.equal(pinRows.c2.ys.length,32);
   const sidePorts=await page.evaluate(()=>{const p={id:'side-port-check',t:'mxrace48',x:100,y:100};const right=anc(p,0),last=anc(p,47);SIDE[p.id]='L';const left=anc(p,0);delete SIDE[p.id];return{right,left,last,boxWidth:pw(p)}});
+  const spliceCheck=await page.evaluate(()=>{
+   const backup=JSON.stringify({parts:S.parts,wires:S.wires,nid:S.nid}),originalWire=S.wires[0];
+   selection={type:'wire',id:originalWire.id};insertSplice('parallel');
+   const node=S.parts.find(p=>p.t==='splice'&&p.spliceMode==='parallel');
+   const connected=S.wires.filter(w=>w.a.p===node?.id||w.b.p===node?.id).length,armed=pending===node?.id+':0';
+   const rendered=document.querySelector('#cv').innerHTML.includes('Parallel splice');
+   const o=JSON.parse(backup);S.parts=o.parts;S.wires=o.wires;S.nid=o.nid;pending=null;selection=null;save();draw();
+   return{node:!!node,connected,armed,rendered};
+  });
+  assert.ok(spliceCheck.node,'Parallel splice node is created');
+  assert.equal(spliceCheck.connected,2,'Original conductor is split through the splice node');
+  assert.ok(spliceCheck.armed,'Next pin tap is armed as a parallel branch');
+  assert.ok(spliceCheck.rendered,'Parallel splice has a visible physical-style splice body');
   assert.equal(sidePorts.right.dir,1,'48-way connector exits from the right side');
   assert.equal(sidePorts.left.dir,-1,'48-way connector can exit from the left side');
   assert.ok(sidePorts.right.y<sidePorts.last.y,'Each 48-way cavity has its own vertically aligned side exit');
