@@ -40,7 +40,7 @@ let activeBrowser=null;
  assert.ok(stats.models.starter>=1,'Starter should render as a dedicated two-stud assembly');
  assert.ok(stats.models.connector>=2,'MaxxECU 48- and 32-way connector housings should render as detailed connector assemblies');
  const cavities=await page.evaluate(()=>window.__WF3D_REAR_PORTS);
- const starterPart=state.source.parts.find(p=>p.t==='starter');
+ const starterPart=state.source.parts.find(p=>p.type==='starter'||/starter motor/i.test(p.name||''));
  const starterAudit=cavities.find(q=>String(q.id)===String(starterPart?.id));
  assert.ok(starterAudit&&starterAudit.exits.length===2,'Starter exposes two independent ring-terminal stud connection points');
  assert.notDeepEqual(starterAudit.exits[0].p,starterAudit.exits[1].p,'Starter B+ and IGN studs must be physically distinct');
