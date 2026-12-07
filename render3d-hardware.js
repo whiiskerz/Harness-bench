@@ -346,7 +346,7 @@ export function hardwareRenderer({mesh,group,labels,textSprite,colorOf,sceneData
      String(w.b?.p)===String(p.id)?Number(w.b?.i):-1
    ]));
    for(let i=0;i<n;i++){
-     const col=i%cols,row=Math.floor(i/cols),x=(col-(cols-1)/2)*stepX,y=caseY+(Math.floor(n/cols)-row-(Math.floor(n/cols)-1)/2)*stepY;
+     const col=i%cols,row=Math.floor(i/cols),x=(col-(cols-1)/2)*stepX,y=caseY+((layout.rows-1)/2-row)*stepY;
      const meta={kind:'cavity',id:p.id,part:p,pin:p.pins?.[i],index:i,side:'A'};
      const face=cylinder(assembly,'Connector front cavity '+(i+1),radius*1.35,.025,x,y,front+.11,shadow,16,meta);face.rotation.x=Math.PI/2;
      const contact=cylinder(assembly,used.has(i)?'Installed contact visual':'Empty cavity contact placeholder',radius*.68,.035,x,y,front+.13,used.has(i)?gold:insert,16);contact.rotation.x=Math.PI/2;
