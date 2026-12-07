@@ -1097,31 +1097,45 @@ function studioParts(){
 }
 function wiringSheet(g){
  const parts=new Map(g.nodes.filter(n=>n.partId!=null&&part(n.partId)).map(n=>[n.partId,n]));
- const groups=[...parts.values()].sort((a,b)=>a.x-b.x||a.y-b.y);
- const pins=new Map(),blocks=[],lines=[];
- const columns=Math.min(3,Math.max(1,groups.length)),bottom=Array(columns).fill(65);
- for(const [i,n] of groups.entries()){
-  const p=part(n.partId),t=T[p.t],col=Math.min(columns-1,Math.floor(i*columns/groups.length));
-  const x=col*395+90,y=bottom[col],height=t.pins.length*15+38;
-  bottom[col]+=height+55;
-  const pinRows=t.pins.map((pin,i)=>{
-   const cy=y+32+i*15;
-   pins.set(p.id+'/'+i,{x,y:cy,right:x+187,col});
-   return '<circle cx="'+x+'" cy="'+cy+'" r="2.3"/><circle cx="'+(x+187)+'" cy="'+cy+'" r="2.3"/><text x="'+(x+7)+'" y="'+(cy+3)+'">'+h(pin.p+'   '+(plabel(p,i)||'').slice(0,20))+'</text>';
-  }).join('');
-  blocks.push('<g class="ds-block" data-wirepart="'+p.id+'" role="button" tabindex="0" aria-label="'+h(p.name)+'"><rect x="'+x+'" y="'+y+'" width="187" height="'+height+'" rx="3"/><text class="ds-comp-title" x="'+(x+7)+'" y="'+(y+15)+'">'+h(p.name.slice(0,26))+'</text>'+pinRows+'</g>');
- }
- for(const w of S.wires){
-  const a=pins.get(w.a.p+'/'+w.a.i),b=pins.get(w.b.p+'/'+w.b.i);if(!a||!b)continue;
-  const ax=a.col<=b.col?a.right:a.x,bx=b.col<a.col||a.col===b.col?b.right:b.x;
-  const lane=a.col===b.col?Math.max(ax,bx)+18+(w.id%11)*4:(ax+bx)/2+(w.id%13-6)*4;
+ const role=n=>{
+  const p=part(n.partId),t=p&&T[p.t];if(!p||!t)return 2;
+  if(t.fam==='mxecu'||t.fam==='mx'||/MaxxECU|\\bECU\\b/i.test(p.name))return 0;
+  if(t.bulk||['splice','sgnd','stud','fuse6','relay','relay4','pdb','inl','bmwbig','bmwsmall'].includes(p.t)||/bulkhead|breakout|splice|junction|distribution|relay|fuse|power bus/i.test(p.name))return 1;
+  return 2;
+ };
+ const columns=[[],[],[]];
+ for(const n of parts.values())columns[role(n)].push(n);
+ columns.forEach(col=>col.sort((a,b)=>(Number(a.y)||0)-(Number(b.y)||0)||String(part(a.partId)?.name||'').localeCompare(String(part(b.partId)?.name||''))));
+ const pins=new Map(),blocks=[],lines=[],colX=[55,505,955],blockW=220,bottom=[55,55,55];
+ columns.forEach((col,ci)=>{
+  for(const n of col){
+   const p=part(n.partId),t=T[p.t],x=colX[ci],y=bottom[ci],height=Math.max(58,t.pins.length*18+38);
+   bottom[ci]+=height+34;
+   const pinRows=t.pins.map((pin,i)=>{
+    const cy=y+34+i*18;
+    pins.set(p.id+'/'+i,{left:x,right:x+blockW,y:cy,col:ci});
+    return '<circle cx="'+x+'" cy="'+cy+'" r="2.6"/><circle cx="'+(x+blockW)+'" cy="'+cy+'" r="2.6"/><text x="'+(x+8)+'" y="'+(cy+4)+'">'+h(pin.p+'   '+(plabel(p,i)||'').slice(0,25))+'</text>';
+   }).join('');
+   blocks.push('<g class="ds-block" data-wirepart="'+p.id+'" role="button" tabindex="0" aria-label="'+h(p.name)+'"><rect x="'+x+'" y="'+y+'" width="'+blockW+'" height="'+height+'" rx="4"/><text class="ds-comp-title" x="'+(x+8)+'" y="'+(y+17)+'">'+h(p.name.slice(0,30))+'</text>'+pinRows+'</g>');
+  }
+ });
+ const routed=S.wires.map(w=>({w,a:pins.get(w.a.p+'/'+w.a.i),b:pins.get(w.b.p+'/'+w.b.i)})).filter(q=>q.a&&q.b).sort((u,v)=>{
+  const ug=Math.min(u.a.col,u.b.col),vg=Math.min(v.a.col,v.b.col);
+  return ug-vg||u.a.y-v.a.y||u.b.y-v.b.y||u.w.id-v.w.id;
+ });
+ const laneCount=new Map(),laneTotals=new Map();
+ routed.forEach(q=>{const k=Math.min(q.a.col,q.b.col)+':'+Math.max(q.a.col,q.b.col);laneTotals.set(k,(laneTotals.get(k)||0)+1);});
+ routed.forEach(({w,a,b})=>{
+  const lo=Math.min(a.col,b.col),hi=Math.max(a.col,b.col),key=lo+':'+hi,idx=laneCount.get(key)||0;laneCount.set(key,idx+1);
+  let ax,bx,lane;
+  if(a.col===b.col){ax=a.right;bx=b.right;lane=colX[a.col]+blockW+24+idx*5;}
+  else{ax=a.col<b.col?a.right:a.left;bx=a.col<b.col?b.left:b.right;const gapLeft=colX[lo]+blockW,gapRight=colX[hi];lane=(gapLeft+gapRight)/2+(idx-(laneTotals.get(key)-1)/2)*4;}
   const d='M'+ax+' '+a.y+'H'+lane+'V'+b.y+'H'+bx;
-  lines.push('<g data-wiredetail="'+w.id+'"><path d="'+d+'" fill="none" stroke="'+h(cpart(w.color,0)||'#54717d')+'" stroke-width="1.5"/><path d="'+d+'" fill="none" stroke="transparent" stroke-width="8"><title>'+h(wireName(w))+'</title></path></g>');
- }
- const width=columns*395;
- return '<div class="ds-schematic">'+(!groups.length?'<p>Place a connector in Design to see its cavities here.</p>':'')+'<svg role="group" aria-label="Cavity wiring" width="'+width+'" height="'+Math.max(...bottom)+'" viewBox="0 0 '+width+' '+Math.max(...bottom)+'">'+lines.join('')+blocks.join('')+'</svg></div>';
+  lines.push('<g data-wiredetail="'+w.id+'"><path d="'+d+'" fill="none" stroke="'+h(cpart(w.color,0)||'#54717d')+'" stroke-width="1.7"/><path d="'+d+'" fill="none" stroke="transparent" stroke-width="9"><title>'+h(wireName(w))+'</title></path></g>');
+ });
+ const height=Math.max(180,...bottom)+35,width=colX[2]+blockW+260;
+ return '<div class="ds-schematic">'+(!parts.size?'<p>Place a connector in Design to see its cavities here.</p>':'')+'<svg role="group" aria-label="Left-to-right connector schematic with ECU, junction and device columns" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><text x="55" y="25" class="ds-comp-title">ECU / CONTROLLER</text><text x="505" y="25" class="ds-comp-title">BREAKOUT / DISTRIBUTION</text><text x="955" y="25" class="ds-comp-title">SENSORS / LOADS</text>'+lines.join('')+blocks.join('')+'</svg></div>';
 }
-
 function landingPanel(g){
  const a=g.nodes.find(n=>n.id===view.landing?.src),b=g.nodes.find(n=>n.id===view.landing?.dst);
  if(!a)return '';
@@ -1376,7 +1390,7 @@ function loadLSBulkheadDemo(){
  const can=wires.filter(w=>/^CAN [HL]$/.test(w.sig));if(can.length===2){const pair=next++;can.forEach(w=>w.tw=pair);} const shield=next++;for(const w of wires.filter(w=>w.a.p===1&&['E3','H2','H3','H4'].includes(T[parts[0].t].pins[w.a.i].p)))w.wfShield={id:shield,part:'Trigger shielding example · verify cable and termination',from:'ECU',to:'Remote end TBD'};
  /* Vehicle side from the owner's E90 LS circuit names. Pins/colors/gauges are SUGGESTED; destinations beyond the bulkhead are examples. */
  const devs=new Map(),extraLooms=[];
- const VEH=[[/^CLT/,'clt','sens2','Coolant temp sensor (CLT)','SIG'],[/^IAT/,'iat','sens2','Intake air temp sensor (IAT)','SIG'],[/^AIN 4/,'oil','sens3','Oil pressure sensor (AIN4)','SIG'],[/^AIN 2/,'ntp','sens3','Nitrous pressure sensor (AIN2)','SIG'],[/^AIN 6/,'fpr','sens3','Fuel pressure sensor (AIN6)','SIG'],[/^DIN 5/,'flex','flex','Flex fuel sensor (DIN5)','SIG'],[/^DIN 1/,'brk','bmwx60001if','BMW X60001 DME box (brake, fan)','38'],[/^GPO 5/,'fan','bmwx60001if','BMW X60001 DME box (brake, fan)','20'],[/^GPO 6/,'ac','relay','A/C compressor relay','85'],[/^GPO 4/,'ssr','ssr','Nitrous SSR (GPO4 trigger)','3'],[/^CAN H/,'can','cansplit','Installed CAN1 DT splitter','H-IN'],[/^CAN L/,'can','cansplit','Installed CAN1 DT splitter','L-IN']];
+ const VEH=[[/^CLT/,'clt','clt2','Coolant temp sensor (CLT)','A'],[/^IAT/,'iat','iat2','Intake air temp sensor (IAT)','A'],[/^AIN 4/,'oil','oilp3','Oil pressure sensor (AIN4)','C'],[/^AIN 2/,'ntp','sens3','Nitrous pressure transducer (AIN2)','SIG'],[/^AIN 6/,'fpr','sens3','Fuel pressure transducer (AIN6)','SIG'],[/^DIN 5/,'flex','flex','Flex fuel sensor (DIN5)','SIG'],[/^DIN 1/,'brk','bmwx60001if','BMW X60001 DME box (brake, fan)','38'],[/^GPO 5/,'fan','bmwx60001if','BMW X60001 DME box (brake, fan)','20'],[/^GPO 6/,'ac','relay','A/C compressor relay','85'],[/^GPO 4/,'ssr','ssr','Nitrous SSR (GPO4 trigger)','3'],[/^CAN H/,'can','cansplit','Installed CAN1 DT splitter','H-IN'],[/^CAN L/,'can','cansplit','Installed CAN1 DT splitter','L-IN']];
  {
   const loomV=12,nodeOf=id=>g.nodes.find(n=>n.partId===id);
   const bo=[addNode(g,1040,180,'Vehicle breakout · main'),addNode(g,1040,490,'Vehicle breakout · aux')];
@@ -1431,9 +1445,9 @@ function loadLSBulkheadDemo(){
   // 5 engine sensors: dedicated returns, crank/cam
   const sRet=dev('stud','Sensor GND return junction (ECU-referenced; never chassis or engine GND)',1700,330),tRet=dev('stud','Trigger GND return junction (dedicated)',1700,-600);
   const bS=bn('5 · Engine sensor branch',1040,-560);lk(nd(4),bS,'');lk(bS,nd(tRet.id),'');
-  const crank=dev('sens3','Crank sensor (type TBD · shield drain at ECU end only)',1260,-640),cam=dev('sens3','Cam sensor (type TBD · shield drain at ECU end only)',1260,-720);
+  const crank=dev('crank3g3','LS Gen III 24x crank sensor · shield drain at ECU end only',1260,-640),cam=dev('cam3g3','LS Gen III rear cam sensor · shield drain at ECU end only',1260,-720);
   lk(bS,nd(crank.id),'');lk(bS,nd(cam.id),'');
-  const gp=d=>d.t==='stud'?0:T[d.t].pins.findIndex(q=>/GND/i.test(q.p+q.l)),sg=d=>T[d.t].pins.findIndex(q=>/SIG/i.test(q.p));
+  const gp=d=>d.t==='stud'?0:T[d.t].pins.findIndex(q=>/GND|ground|low reference/i.test(q.p+' '+q.l)),sg=d=>T[d.t].pins.findIndex(q=>/^SIG$/i.test(q.p)||/signal|trigger|home|pressure signal|ain/i.test(q.l));
   fromEcu('TRIGGER',crank,sg(crank),'S01',17,'Crank (TRIGGER)');fromEcu('HOME',cam,sg(cam),'S02',17,'Cam (HOME)');
   const tg=eW('Trigger GND'),sgw=eW('Sensor GND');
   if(tg)wv({p:mateOf(tg).id,i:tg.b.i},{p:tRet.id,i:0},'S03','Trigger GND (dedicated return)',tg.awg,tg.color,17,sug,true);
