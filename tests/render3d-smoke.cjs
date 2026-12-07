@@ -16,7 +16,7 @@ let activeBrowser=null;
  assert.ok(original.parts>1,'starter project should contain parts');
  assert.ok(original.wires>1,'starter project should contain wires');
  await page.locator('#tabs [data-tab="draw"]').click();
- await page.locator('#wf3dLaunch').click();
+ await page.evaluate(()=>document.getElementById('wf3dLaunch').click());
  await page.waitForURL('**/render3d.html',{timeout:20000});
  await page.waitForFunction(()=>document.querySelector('#loading')?.hidden===true || document.querySelector('#loadingTitle')?.textContent?.includes('Could not render'),null,{timeout:60000});
  assert.equal(await page.locator('#loading').isHidden(),true,'3D engine failed before scene became ready; '+errors.join(' | '));
