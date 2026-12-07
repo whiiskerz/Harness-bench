@@ -33,6 +33,7 @@ module.exports=async function testFormboard(browser,url='http://127.0.0.1:8765/i
   await act('advanced').click();
   const savedProject=()=>page.evaluate(()=>JSON.stringify({state:S,saved:localStorage.getItem(KEY)}));
   const beforeMockup=await savedProject();
+  await page.locator('.fb-more-tools summary').click();
   await act('bulkheadMockup').click();
   const mockup=page.getByRole('dialog',{name:'E90 firewall bulkhead mockup'});
   assert.equal(await mockup.isVisible(),true);
@@ -180,6 +181,7 @@ module.exports=async function testFormboard(browser,url='http://127.0.0.1:8765/i
   const mobile=await page.locator('.fb-workspace').boundingBox();
   assert.ok(mobile.width<workspace.width&&mobile.width<=390,'Physical workspace fits a narrow screen');
   const previous=await read();
+  await page.locator('.fb-more-tools summary').click();
   await act('loom').click();
   await act('pinSchedule').click();
   const schedule=page.locator('dialog[open]');
