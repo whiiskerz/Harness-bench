@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.38.1 — Designer freeze fix
+- Fixed the Harness Designer (and Wire list, BOM, Loom Studio, Test Sim) hanging on harnesses with ~90+ wires. The orthogonal router rebuilt every connector's artwork (`dims`/`mockArt`) for every route candidate; part sizes and obstacle rectangles are now computed once per layout (`routeParts`). Opens in about 1 s on the 68-part / 98-wire LS E90 harness.
+- Added `exports/LS_E90_MaxxECU_ZF8HP-wired-Loomwright-v2.json`, rebuilt from the live harness.design document.
+
 ## v0.38 — harness.design import
 - Import project now accepts harness.design JSON (v1.x) directly, as well as Loomwright project files. Converter: `wireforge-hd-import.js`. Connectors, group members (qualified ids), splices, terminals, diodes and resistors become Loomwright parts; wires keep color, gauge (from wire parts) and cavity signals. Lengths stay TBD; missing gauge defaults to 18 AWG and is reported in the import message. Test: `tests/hd-import.test.cjs`.
 

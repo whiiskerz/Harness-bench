@@ -1,0 +1,2429 @@
+{
+ "schema": "wireforge.saved-project.v1",
+ "version": 1,
+ "createdAt": "2026-12-07T02:12:29.257Z",
+ "updatedAt": "2026-12-07T02:12:29.258Z",
+ "name": "LS_E90_MaxxECU_ZF8HP-wired",
+ "project": {
+  "wfProjectName": "LS_E90_MaxxECU_ZF8HP-wired",
+  "parts": [
+   {
+    "id": 1,
+    "t": "cust6",
+    "x": -1488,
+    "y": -324,
+    "name": "6 Fuse Panel",
+    "pl": {
+     "0": "Ignition +12v",
+     "1": "ECU +12v",
+     "2": "8HP Wakeup",
+     "3": "Flex Fuel",
+     "4": "Starlights/ Pump Relays",
+     "5": "Can Keypad"
+    }
+   },
+   {
+    "id": 2,
+    "t": "cust3",
+    "x": -960,
+    "y": 150,
+    "name": "DCT SHIFTER",
+    "pl": {
+     "0": "UPSHIFT",
+     "1": "DOWN SHIFT",
+     "2": "GND"
+    }
+   },
+   {
+    "id": 3,
+    "t": "cust3",
+    "x": -960,
+    "y": 120,
+    "name": "Flex Fuel Sensor",
+    "pl": {
+     "0": "+12v",
+     "1": "GND",
+     "2": "SIgnal Out"
+    }
+   },
+   {
+    "id": 4,
+    "t": "cust2",
+    "x": -1620,
+    "y": 0,
+    "name": "Battery",
+    "pl": {
+     "0": "+12v",
+     "1": "GND"
+    }
+   },
+   {
+    "id": 5,
+    "t": "cust1",
+    "x": -960,
+    "y": 390,
+    "name": "AC COMPRESSOR",
+    "pl": {
+     "0": "AC COMPRESSOR"
+    }
+   },
+   {
+    "id": 6,
+    "t": "cust2",
+    "x": -960,
+    "y": 90,
+    "name": "Nitrous Solenoid",
+    "pl": {
+     "0": "Solenoid trigger",
+     "1": "GND"
+    }
+   },
+   {
+    "id": 7,
+    "t": "cust1",
+    "x": -960,
+    "y": -30,
+    "name": "Rad Fan",
+    "pl": {
+     "0": "PIN 20 PWM"
+    }
+   },
+   {
+    "id": 8,
+    "t": "cust4",
+    "x": -1330,
+    "y": -60,
+    "name": "DT6_PWR",
+    "pl": {
+     "0": "Ignition +12v",
+     "1": "ECU +12v",
+     "2": "IGN PWR",
+     "3": "ECU_SW12V"
+    }
+   },
+   {
+    "id": 9,
+    "t": "cust6",
+    "x": -960,
+    "y": 0,
+    "name": "SUB6_SENSOR",
+    "pl": {
+     "0": "SENSOR_5V",
+     "1": "SENSOR_GND"
+    }
+   },
+   {
+    "id": 10,
+    "t": "cust4",
+    "x": -960,
+    "y": 30,
+    "name": "SUB4_CONTROL",
+    "pl": {
+     "2": "NOS"
+    }
+   },
+   {
+    "id": 11,
+    "t": "cust7",
+    "x": -960,
+    "y": 300,
+    "name": "Connector sxfot2",
+    "pl": {
+     "1": "Pump 1 Output",
+     "2": "Pump 2 Output",
+     "3": "Switched +12",
+     "4": "GPO2",
+     "5": "GPO3",
+     "6": "Switched +12"
+    }
+   },
+   {
+    "id": 12,
+    "t": "cust7",
+    "x": -960,
+    "y": 360,
+    "name": "Connector fmWc0j",
+    "pl": {}
+   },
+   {
+    "id": 13,
+    "t": "cust4",
+    "x": -960,
+    "y": 330,
+    "name": "Connector QceRdy",
+    "pl": {}
+   },
+   {
+    "id": 14,
+    "t": "cust6",
+    "x": -1338,
+    "y": 90,
+    "name": "Connector qc7NiM",
+    "pl": {
+     "1": "FP 1",
+     "2": "FP2",
+     "3": "Starlights",
+     "4": "Valved Mufflers",
+     "5": "NOS GND"
+    }
+   },
+   {
+    "id": 15,
+    "t": "cust4",
+    "x": -960,
+    "y": 270,
+    "name": "Connector F1cMS7",
+    "pl": {
+     "0": "PWR",
+     "1": "GND",
+     "2": "CAN L",
+     "3": "CAN H"
+    }
+   },
+   {
+    "id": 16,
+    "t": "cust2",
+    "x": -960,
+    "y": 420,
+    "name": "BAY STUDS",
+    "pl": {
+     "0": "+12v",
+     "1": "GND"
+    }
+   },
+   {
+    "id": 17,
+    "t": "cust1",
+    "x": -960,
+    "y": 450,
+    "name": "CIG 12v Trigger",
+    "pl": {
+     "0": "CIg 12v trigger"
+    }
+   },
+   {
+    "id": 18,
+    "t": "cust2",
+    "x": -960,
+    "y": 240,
+    "name": "Chassis CAN",
+    "pl": {
+     "0": "CAN H",
+     "1": "CAN L"
+    }
+   },
+   {
+    "id": 19,
+    "t": "cust2",
+    "x": -1330,
+    "y": -150,
+    "name": "StarLights",
+    "pl": {
+     "0": "+12v",
+     "1": "GND"
+    }
+   },
+   {
+    "id": 20,
+    "t": "cust2",
+    "x": -1330,
+    "y": -180,
+    "name": "Valved Mufflers",
+    "pl": {
+     "0": "+12v",
+     "1": "GND"
+    }
+   },
+   {
+    "id": 21,
+    "t": "cust3",
+    "x": -960,
+    "y": -120,
+    "name": "Fuel Pressure Sensor",
+    "pl": {
+     "0": "+5V",
+     "1": "GND",
+     "2": "Signal Out"
+    }
+   },
+   {
+    "id": 22,
+    "t": "cust2",
+    "x": -960,
+    "y": -90,
+    "name": "X6021 OEM Tap (Paddle)",
+    "pl": {
+     "0": "Pin 11 - GND",
+     "1": "Pin 12 - to AIN1"
+    }
+   },
+   {
+    "id": 23,
+    "t": "cust1",
+    "x": -960,
+    "y": -60,
+    "name": "OEM AC Pressure Switch Tap (Posi-Tap)",
+    "pl": {
+     "0": "AC Pressure Switch (OEM)"
+    }
+   },
+   {
+    "id": 24,
+    "t": "cust1",
+    "x": -960,
+    "y": 60,
+    "name": "X60001 OEM Tap (Brake Switch)",
+    "pl": {
+     "0": "Pin 38 - Brake Switch Signal"
+    }
+   },
+   {
+    "id": 25,
+    "t": "cust48",
+    "x": -1554,
+    "y": -174,
+    "name": "MAXXECU RACE C1 — 48-WAY CMC (64320-3311)",
+    "pl": {
+     "0": "GPO 5",
+     "1": "IGN 1",
+     "2": "IGN 2",
+     "3": "GPO 8/TACHO",
+     "4": "GPO 6",
+     "5": "IGN 3",
+     "6": "IGN 4",
+     "7": "GPO 1",
+     "8": "GPO 7",
+     "9": "IGN 5",
+     "10": "IGN 6",
+     "11": "GPO 2",
+     "12": "WBO 2 HEATER -",
+     "13": "IGN 7",
+     "14": "IGN 8",
+     "15": "GPO 3",
+     "16": "CAN H",
+     "17": "CAN L",
+     "18": "GND SHIELD",
+     "19": "GPO 4",
+     "20": "CLT",
+     "21": "IAT",
+     "22": "WBO2 VREF",
+     "23": "WBO2 VS",
+     "24": "+5V SENSOR SUPPLY",
+     "25": "TPS/AIN",
+     "26": "WBO2 IP",
+     "27": "WBO2 RCAL",
+     "28": "SENSOR GND",
+     "29": "TRIGGER GND",
+     "30": "TRIGGER",
+     "31": "HOME",
+     "32": "AIN 1",
+     "33": "AIN 2",
+     "34": "AIN 3",
+     "35": "AIN 4",
+     "36": "INJ 1",
+     "37": "INJ 2",
+     "38": "DIN/VR 1",
+     "39": "DIN/VR 2",
+     "40": "INJ 8",
+     "41": "INJ 7",
+     "42": "INJ 6",
+     "43": "ENGINE GND",
+     "44": "INJ 3",
+     "45": "INJ 4",
+     "46": "INJ 5",
+     "47": "+12V ECU POWER SUPPLY"
+    }
+   },
+   {
+    "id": 26,
+    "t": "cust32",
+    "x": -1500,
+    "y": 90,
+    "name": "MAXXECU RACE C2 — 32-WAY CMC (64319-3211)",
+    "pl": {
+     "0": "EGT 5+",
+     "1": "EGT 6+",
+     "2": "EGT 7+",
+     "3": "EGT 8+",
+     "4": "EGT 5-",
+     "5": "EGT 6-",
+     "6": "EGT 7-",
+     "7": "EGT 8-",
+     "8": "EGT 1+",
+     "9": "EGT 2+",
+     "10": "EGT 3+",
+     "11": "EGT 4+",
+     "12": "EGT 1-",
+     "13": "EGT 2-",
+     "14": "EGT 3-",
+     "15": "EGT 4-",
+     "16": "KNOCK GND — GEN IV dual-knock only; unused on Gen III",
+     "17": "KNOCK 1",
+     "18": "KNOCK 2 — GEN IV only; unused on Gen III",
+     "19": "AIN 6",
+     "20": "AIN 7",
+     "21": "AIN 8",
+     "22": "DIN/VR 4",
+     "23": "DIN /VR 5",
+     "24": "GPO 15 +12V",
+     "25": "GPO 16 +12V",
+     "26": "AIN 5",
+     "27": "ENGINE GND",
+     "28": "MOTOR 2+",
+     "29": "MOTOR 1-",
+     "30": "MOTOR 2-",
+     "31": "MOTOR 1+"
+    }
+   },
+   {
+    "id": 27,
+    "t": "cust2",
+    "x": -1818,
+    "y": -18,
+    "name": "Injector 1",
+    "pl": {}
+   },
+   {
+    "id": 28,
+    "t": "cust2",
+    "x": -1818,
+    "y": 0,
+    "name": "Injector 2",
+    "pl": {}
+   },
+   {
+    "id": 29,
+    "t": "cust2",
+    "x": -1818,
+    "y": 18,
+    "name": "Injector 3",
+    "pl": {}
+   },
+   {
+    "id": 30,
+    "t": "cust2",
+    "x": -1818,
+    "y": 36,
+    "name": "Injector 4",
+    "pl": {}
+   },
+   {
+    "id": 31,
+    "t": "cust2",
+    "x": -1818,
+    "y": 54,
+    "name": "Injector 5",
+    "pl": {}
+   },
+   {
+    "id": 32,
+    "t": "cust2",
+    "x": -1818,
+    "y": 72,
+    "name": "Injector 6",
+    "pl": {}
+   },
+   {
+    "id": 33,
+    "t": "cust2",
+    "x": -1818,
+    "y": 90,
+    "name": "Injector 7",
+    "pl": {}
+   },
+   {
+    "id": 34,
+    "t": "cust2",
+    "x": -1818,
+    "y": 108,
+    "name": "Injector 8",
+    "pl": {}
+   },
+   {
+    "id": 35,
+    "t": "cust4",
+    "x": -1860,
+    "y": -300,
+    "name": "D585 TRUCK COIL 1",
+    "pl": {
+     "0": "A — POWER GROUND",
+     "1": "B — SENSOR / SIGNAL GROUND",
+     "2": "C — IGNITION TRIGGER",
+     "3": "D — SWITCHED +12V"
+    }
+   },
+   {
+    "id": 36,
+    "t": "cust4",
+    "x": -1860,
+    "y": -230,
+    "name": "D585 TRUCK COIL 2",
+    "pl": {
+     "0": "A — POWER GROUND",
+     "1": "B — SENSOR / SIGNAL GROUND",
+     "2": "C — IGNITION TRIGGER",
+     "3": "D — SWITCHED +12V"
+    }
+   },
+   {
+    "id": 37,
+    "t": "cust4",
+    "x": -1860,
+    "y": -160,
+    "name": "D585 TRUCK COIL 3",
+    "pl": {
+     "0": "A — POWER GROUND",
+     "1": "B — SENSOR / SIGNAL GROUND",
+     "2": "C — IGNITION TRIGGER",
+     "3": "D — SWITCHED +12V"
+    }
+   },
+   {
+    "id": 38,
+    "t": "cust4",
+    "x": -1860,
+    "y": -90,
+    "name": "D585 TRUCK COIL 4",
+    "pl": {
+     "0": "A — POWER GROUND",
+     "1": "B — SENSOR / SIGNAL GROUND",
+     "2": "C — IGNITION TRIGGER",
+     "3": "D — SWITCHED +12V"
+    }
+   },
+   {
+    "id": 39,
+    "t": "cust4",
+    "x": -1740,
+    "y": -300,
+    "name": "D585 TRUCK COIL 5",
+    "pl": {
+     "0": "A — POWER GROUND",
+     "1": "B — SENSOR / SIGNAL GROUND",
+     "2": "C — IGNITION TRIGGER",
+     "3": "D — SWITCHED +12V"
+    }
+   },
+   {
+    "id": 40,
+    "t": "cust4",
+    "x": -1740,
+    "y": -230,
+    "name": "D585 TRUCK COIL 6",
+    "pl": {
+     "0": "A — POWER GROUND",
+     "1": "B — SENSOR / SIGNAL GROUND",
+     "2": "C — IGNITION TRIGGER",
+     "3": "D — SWITCHED +12V"
+    }
+   },
+   {
+    "id": 41,
+    "t": "cust4",
+    "x": -1740,
+    "y": -160,
+    "name": "D585 TRUCK COIL 7",
+    "pl": {
+     "0": "A — POWER GROUND",
+     "1": "B — SENSOR / SIGNAL GROUND",
+     "2": "C — IGNITION TRIGGER",
+     "3": "D — SWITCHED +12V"
+    }
+   },
+   {
+    "id": 42,
+    "t": "cust4",
+    "x": -1740,
+    "y": -90,
+    "name": "D585 TRUCK COIL 8",
+    "pl": {
+     "0": "A — POWER GROUND",
+     "1": "B — SENSOR / SIGNAL GROUND",
+     "2": "C — IGNITION TRIGGER",
+     "3": "D — SWITCHED +12V"
+    }
+   },
+   {
+    "id": 43,
+    "t": "cust2",
+    "x": -1578,
+    "y": -48,
+    "name": "COOLANT TEMP",
+    "pl": {}
+   },
+   {
+    "id": 44,
+    "t": "cust2",
+    "x": -1578,
+    "y": -30,
+    "name": "IAT",
+    "pl": {}
+   },
+   {
+    "id": 45,
+    "t": "cust6",
+    "x": -1776,
+    "y": -72,
+    "name": "WIDEBAND",
+    "pl": {
+     "2": "+12V H+"
+    }
+   },
+   {
+    "id": 46,
+    "t": "cust12",
+    "x": -1416,
+    "y": -162,
+    "name": "DEUTSCH DT 12-WAY — ECU AUX / POWER (DT06-12SB)",
+    "pl": {
+     "0": "+12v Ignition Coil Supply",
+     "1": "Engine Ground",
+     "5": "Starter +12v",
+     "6": "+12v ECU POWER SUPPLY",
+     "11": "Alternator"
+    }
+   },
+   {
+    "id": 47,
+    "t": "cust2",
+    "x": -1464,
+    "y": -204,
+    "name": "Boost Solenoid",
+    "pl": {}
+   },
+   {
+    "id": 48,
+    "t": "cust6",
+    "x": -960,
+    "y": 480,
+    "name": "E-Throttle",
+    "pl": {}
+   },
+   {
+    "id": 49,
+    "t": "cust6",
+    "x": -960,
+    "y": 534,
+    "name": "E-Pedal",
+    "pl": {}
+   },
+   {
+    "id": 50,
+    "t": "cust3",
+    "x": -960,
+    "y": 588,
+    "name": "Oil Pressure",
+    "pl": {}
+   },
+   {
+    "id": 51,
+    "t": "cust3",
+    "x": -960,
+    "y": 624,
+    "name": "GEN III 24x CRANK — MaxxECU ADAPTER 1957 (3-WAY SUPERSEAL)",
+    "pl": {
+     "0": "TRIGGER",
+     "1": "TRIGGER GND",
+     "2": "+5V SENSOR SUPPLY"
+    }
+   },
+   {
+    "id": 52,
+    "t": "cust3",
+    "x": -960,
+    "y": 660,
+    "name": "GEN III REAR CAM — MaxxECU ADAPTER 1959 (3-WAY SUPERSEAL)",
+    "pl": {
+     "0": "HOME / CAM",
+     "1": "SENSOR GND",
+     "2": "+5V SENSOR SUPPLY"
+    }
+   },
+   {
+    "id": 53,
+    "t": "cust1",
+    "x": -960,
+    "y": 696,
+    "name": "GEN III REAR KNOCK SENSOR — SINGLE-WIRE",
+    "pl": {
+     "0": "KNOCK 1 signal — single-wire; sensor body grounded through engine block"
+    }
+   },
+   {
+    "id": 54,
+    "t": "cust1",
+    "x": -960,
+    "y": 756,
+    "name": "STARTER SOLENOID — 1-WAY TRIGGER TERMINAL",
+    "pl": {
+     "0": "Starter solenoid trigger +12V — START position only"
+    }
+   },
+   {
+    "id": 55,
+    "t": "cust2",
+    "x": -960,
+    "y": 780,
+    "name": "BOSCH ALTERNATOR — 2-WAY (MaxxECU ADAPTER 1955)",
+    "pl": {
+     "0": "Alternator excite / charge-lamp lead — switched +12V through charge lamp or ~500Ω/1W per MaxxECU",
+     "1": "N/C"
+    }
+   },
+   {
+    "id": 56,
+    "t": "cust4",
+    "x": -960,
+    "y": 810,
+    "name": "Secondary WBO (CAN)",
+    "pl": {
+     "0": "+12V"
+    }
+   },
+   {
+    "id": 57,
+    "t": "cust8",
+    "x": -1278,
+    "y": -144,
+    "name": "DT8_GREY (1-8)",
+    "pl": {
+     "0": "SENSOR_5V",
+     "1": "SENSOR_GND",
+     "2": "PADDLE_INPUT",
+     "3": "SPARE_AIN2",
+     "4": "FUEL_PRESSURE",
+     "5": "AC_PRESSURE",
+     "6": "SPARE_IO_1",
+     "7": "RAD_FAN_PWM"
+    }
+   },
+   {
+    "id": 58,
+    "t": "cust8",
+    "x": -1278,
+    "y": -84,
+    "name": "DT8_BLACK (9-16)",
+    "pl": {
+     "0": "CAN_L",
+     "1": "CAN_H",
+     "2": "BRAKE_SWITCH",
+     "3": "UPSHIFT",
+     "4": "DOWNSHIFT",
+     "5": "FLEX_FUEL",
+     "6": "NOS"
+    }
+   },
+   {
+    "id": 59,
+    "t": "cust12",
+    "x": -1278,
+    "y": -24,
+    "name": "DEUTSCH DT 12-WAY — POWER / AUX",
+    "pl": {
+     "0": "IGN PWR",
+     "1": "Unused",
+     "2": "FP1_TRIG",
+     "3": "AC_REQ",
+     "4": "FP2_TRIG",
+     "5": "START_SIG",
+     "6": "ECU_SW12V"
+    }
+   },
+   {
+    "id": 60,
+    "t": "cust6",
+    "x": -1278,
+    "y": -204,
+    "name": "DBW",
+    "pl": {
+     "0": "Sensor GND",
+     "1": "Sensor GND",
+     "2": "AIN 5",
+     "3": "+5V sensor supply",
+     "4": "+5V sensor supply",
+     "5": "AIN 8"
+    }
+   },
+   {
+    "id": 61,
+    "t": "cust5",
+    "x": -1278,
+    "y": 36,
+    "name": "8HP Harness",
+    "pl": {
+     "0": "+12v Constant (Main) — TCU Pin 13",
+     "1": "+12v Switched (Wakeup) — TCU Pin 9",
+     "2": "GND — TCU Pin 14",
+     "3": "CAN L — TCU Pin 6",
+     "4": "CAN H — TCU Pin 5"
+    }
+   },
+   {
+    "id": 62,
+    "t": "cust8",
+    "x": -1380,
+    "y": 0,
+    "name": "DEUTSCH DT 8-WAY — AUX I/O 1 (1–8)",
+    "pl": {
+     "7": "-"
+    }
+   },
+   {
+    "id": 63,
+    "t": "cust8",
+    "x": -1380,
+    "y": 54,
+    "name": "DEUTSCH DT 8-WAY — AUX I/O 2 (9–16)",
+    "pl": {}
+   },
+   {
+    "id": 64,
+    "t": "cust1",
+    "x": -960,
+    "y": 210,
+    "name": "Splice bYvfYG",
+    "pl": {
+     "0": "Splice"
+    }
+   },
+   {
+    "id": 65,
+    "t": "cust1",
+    "x": -960,
+    "y": 180,
+    "name": "Splice KxQ82Y",
+    "pl": {
+     "0": "Splice"
+    }
+   },
+   {
+    "id": 66,
+    "t": "cust1",
+    "x": -900,
+    "y": 480,
+    "name": "Splice lsS5V",
+    "pl": {
+     "0": "Splice"
+    }
+   },
+   {
+    "id": 67,
+    "t": "cust1",
+    "x": -900,
+    "y": 534,
+    "name": "Splice lsSGND",
+    "pl": {
+     "0": "Splice"
+    }
+   },
+   {
+    "id": 68,
+    "t": "cust1",
+    "x": -1800,
+    "y": -370,
+    "name": "COIL +12V — FUSED DISTRIBUTION / 8 BRANCHES",
+    "pl": {
+     "0": "Splice"
+    }
+   }
+  ],
+  "wires": [
+   {
+    "id": 1,
+    "a": {
+     "p": 25,
+     "i": 36
+    },
+    "b": {
+     "p": 27,
+     "i": 1
+    },
+    "sig": "INJ 1",
+    "awg": 20,
+    "color": "Gray",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 2,
+    "a": {
+     "p": 28,
+     "i": 1
+    },
+    "b": {
+     "p": 25,
+     "i": 37
+    },
+    "sig": "INJ 2",
+    "awg": 20,
+    "color": "Gray",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 3,
+    "a": {
+     "p": 29,
+     "i": 1
+    },
+    "b": {
+     "p": 25,
+     "i": 44
+    },
+    "sig": "INJ 3",
+    "awg": 20,
+    "color": "Gray",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 4,
+    "a": {
+     "p": 30,
+     "i": 1
+    },
+    "b": {
+     "p": 25,
+     "i": 45
+    },
+    "sig": "INJ 4",
+    "awg": 20,
+    "color": "Gray",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 5,
+    "a": {
+     "p": 31,
+     "i": 1
+    },
+    "b": {
+     "p": 25,
+     "i": 46
+    },
+    "sig": "INJ 5",
+    "awg": 20,
+    "color": "Gray",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 6,
+    "a": {
+     "p": 32,
+     "i": 1
+    },
+    "b": {
+     "p": 25,
+     "i": 42
+    },
+    "sig": "INJ 6",
+    "awg": 20,
+    "color": "Gray",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 7,
+    "a": {
+     "p": 33,
+     "i": 0
+    },
+    "b": {
+     "p": 25,
+     "i": 41
+    },
+    "sig": "INJ 7",
+    "awg": 20,
+    "color": "Gray",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 8,
+    "a": {
+     "p": 34,
+     "i": 1
+    },
+    "b": {
+     "p": 25,
+     "i": 40
+    },
+    "sig": "INJ 8",
+    "awg": 20,
+    "color": "Gray",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 9,
+    "a": {
+     "p": 43,
+     "i": 1
+    },
+    "b": {
+     "p": 25,
+     "i": 20
+    },
+    "sig": "CLT",
+    "awg": 12,
+    "color": "Black",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 10,
+    "a": {
+     "p": 44,
+     "i": 0
+    },
+    "b": {
+     "p": 25,
+     "i": 21
+    },
+    "sig": "IAT",
+    "awg": 12,
+    "color": "Black",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 11,
+    "a": {
+     "p": 45,
+     "i": 0
+    },
+    "b": {
+     "p": 25,
+     "i": 23
+    },
+    "sig": "WBO2 VS",
+    "awg": 18,
+    "color": "Violet",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 12,
+    "a": {
+     "p": 45,
+     "i": 1
+    },
+    "b": {
+     "p": 25,
+     "i": 27
+    },
+    "sig": "WBO2 RCAL",
+    "awg": 18,
+    "color": "Red",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 13,
+    "a": {
+     "p": 45,
+     "i": 5
+    },
+    "b": {
+     "p": 25,
+     "i": 26
+    },
+    "sig": "WBO2 IP",
+    "awg": 18,
+    "color": "Orange",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 14,
+    "a": {
+     "p": 45,
+     "i": 4
+    },
+    "b": {
+     "p": 25,
+     "i": 22
+    },
+    "sig": "WBO2 VREF",
+    "awg": 18,
+    "color": "Yellow",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 15,
+    "a": {
+     "p": 25,
+     "i": 12
+    },
+    "b": {
+     "p": 45,
+     "i": 3
+    },
+    "sig": "WBO 2 HEATER -",
+    "awg": 18,
+    "color": "Green",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 16,
+    "a": {
+     "p": 25,
+     "i": 11
+    },
+    "b": {
+     "p": 46,
+     "i": 2
+    },
+    "sig": "GPO 2",
+    "awg": 20,
+    "color": "Green",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 17,
+    "a": {
+     "p": 25,
+     "i": 15
+    },
+    "b": {
+     "p": 46,
+     "i": 4
+    },
+    "sig": "GPO 3",
+    "awg": 20,
+    "color": "Green",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 18,
+    "a": {
+     "p": 25,
+     "i": 4
+    },
+    "b": {
+     "p": 46,
+     "i": 3
+    },
+    "sig": "GPO 6",
+    "awg": 20,
+    "color": "Green",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 19,
+    "a": {
+     "p": 26,
+     "i": 30
+    },
+    "b": {
+     "p": 46,
+     "i": 10
+    },
+    "sig": "MOTOR 2-",
+    "awg": 18,
+    "color": "Orange",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 20,
+    "a": {
+     "p": 46,
+     "i": 9
+    },
+    "b": {
+     "p": 26,
+     "i": 28
+    },
+    "sig": "MOTOR 2+",
+    "awg": 18,
+    "color": "Yellow",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 21,
+    "a": {
+     "p": 46,
+     "i": 8
+    },
+    "b": {
+     "p": 26,
+     "i": 24
+    },
+    "sig": "GPO 15 +12V",
+    "awg": 20,
+    "color": "Green",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 22,
+    "a": {
+     "p": 25,
+     "i": 38
+    },
+    "b": {
+     "p": 62,
+     "i": 2
+    },
+    "sig": "DIN/VR 1",
+    "awg": 18,
+    "color": "Blue",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 23,
+    "a": {
+     "p": 25,
+     "i": 39
+    },
+    "b": {
+     "p": 62,
+     "i": 3
+    },
+    "sig": "DIN/VR 2",
+    "awg": 18,
+    "color": "Violet",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 24,
+    "a": {
+     "p": 26,
+     "i": 22
+    },
+    "b": {
+     "p": 62,
+     "i": 4
+    },
+    "sig": "DIN/VR 4",
+    "awg": 18,
+    "color": "Red",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 25,
+    "a": {
+     "p": 62,
+     "i": 5
+    },
+    "b": {
+     "p": 26,
+     "i": 23
+    },
+    "sig": "DIN /VR 5",
+    "awg": 18,
+    "color": "Orange",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 26,
+    "a": {
+     "p": 25,
+     "i": 19
+    },
+    "b": {
+     "p": 62,
+     "i": 6
+    },
+    "sig": "GPO 4",
+    "awg": 20,
+    "color": "Green",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 27,
+    "a": {
+     "p": 63,
+     "i": 0
+    },
+    "b": {
+     "p": 25,
+     "i": 24
+    },
+    "sig": "+5V SENSOR SUPPLY",
+    "awg": 20,
+    "color": "Red",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 28,
+    "a": {
+     "p": 63,
+     "i": 1
+    },
+    "b": {
+     "p": 25,
+     "i": 28
+    },
+    "sig": "SENSOR GND",
+    "awg": 18,
+    "color": "Yellow",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 29,
+    "a": {
+     "p": 25,
+     "i": 32
+    },
+    "b": {
+     "p": 63,
+     "i": 2
+    },
+    "sig": "AIN 1",
+    "awg": 18,
+    "color": "Blue",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 30,
+    "a": {
+     "p": 63,
+     "i": 3
+    },
+    "b": {
+     "p": 25,
+     "i": 33
+    },
+    "sig": "AIN 2",
+    "awg": 18,
+    "color": "Violet",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 31,
+    "a": {
+     "p": 26,
+     "i": 19
+    },
+    "b": {
+     "p": 63,
+     "i": 4
+    },
+    "sig": "AIN 6",
+    "awg": 18,
+    "color": "Red",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 32,
+    "a": {
+     "p": 63,
+     "i": 5
+    },
+    "b": {
+     "p": 26,
+     "i": 20
+    },
+    "sig": "AIN 7",
+    "awg": 18,
+    "color": "Orange",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 33,
+    "a": {
+     "p": 25,
+     "i": 8
+    },
+    "b": {
+     "p": 63,
+     "i": 6
+    },
+    "sig": "GPO 7",
+    "awg": 20,
+    "color": "Green",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 34,
+    "a": {
+     "p": 25,
+     "i": 0
+    },
+    "b": {
+     "p": 63,
+     "i": 7
+    },
+    "sig": "GPO 5",
+    "awg": 20,
+    "color": "Green",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 35,
+    "a": {
+     "p": 25,
+     "i": 3
+    },
+    "b": {
+     "p": 46,
+     "i": 7
+    },
+    "sig": "GPO 8/TACHO",
+    "awg": 20,
+    "color": "Green",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 36,
+    "a": {
+     "p": 47,
+     "i": 1
+    },
+    "b": {
+     "p": 25,
+     "i": 7
+    },
+    "sig": "GPO 1",
+    "awg": 20,
+    "color": "Green",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 37,
+    "a": {
+     "p": 25,
+     "i": 24
+    },
+    "b": {
+     "p": 66,
+     "i": 0
+    },
+    "sig": "+5V SENSOR SUPPLY",
+    "awg": 20,
+    "color": "Red",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 38,
+    "a": {
+     "p": 66,
+     "i": 0
+    },
+    "b": {
+     "p": 48,
+     "i": 4
+    },
+    "sig": "",
+    "awg": 20,
+    "color": "Red",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 39,
+    "a": {
+     "p": 66,
+     "i": 0
+    },
+    "b": {
+     "p": 49,
+     "i": 3
+    },
+    "sig": "",
+    "awg": 20,
+    "color": "Red",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 40,
+    "a": {
+     "p": 66,
+     "i": 0
+    },
+    "b": {
+     "p": 49,
+     "i": 4
+    },
+    "sig": "",
+    "awg": 20,
+    "color": "Red",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 41,
+    "a": {
+     "p": 66,
+     "i": 0
+    },
+    "b": {
+     "p": 50,
+     "i": 1
+    },
+    "sig": "",
+    "awg": 20,
+    "color": "Red",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 42,
+    "a": {
+     "p": 66,
+     "i": 0
+    },
+    "b": {
+     "p": 51,
+     "i": 2
+    },
+    "sig": "+5V SENSOR SUPPLY",
+    "awg": 20,
+    "color": "Red",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 43,
+    "a": {
+     "p": 66,
+     "i": 0
+    },
+    "b": {
+     "p": 52,
+     "i": 2
+    },
+    "sig": "+5V SENSOR SUPPLY",
+    "awg": 20,
+    "color": "Red",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 44,
+    "a": {
+     "p": 25,
+     "i": 28
+    },
+    "b": {
+     "p": 67,
+     "i": 0
+    },
+    "sig": "SENSOR GND",
+    "awg": 18,
+    "color": "Yellow",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 45,
+    "a": {
+     "p": 67,
+     "i": 0
+    },
+    "b": {
+     "p": 48,
+     "i": 2
+    },
+    "sig": "",
+    "awg": 18,
+    "color": "Yellow",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 46,
+    "a": {
+     "p": 67,
+     "i": 0
+    },
+    "b": {
+     "p": 49,
+     "i": 0
+    },
+    "sig": "",
+    "awg": 18,
+    "color": "Yellow",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 47,
+    "a": {
+     "p": 67,
+     "i": 0
+    },
+    "b": {
+     "p": 49,
+     "i": 1
+    },
+    "sig": "",
+    "awg": 18,
+    "color": "Yellow",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 48,
+    "a": {
+     "p": 67,
+     "i": 0
+    },
+    "b": {
+     "p": 50,
+     "i": 0
+    },
+    "sig": "",
+    "awg": 18,
+    "color": "Yellow",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 49,
+    "a": {
+     "p": 67,
+     "i": 0
+    },
+    "b": {
+     "p": 52,
+     "i": 1
+    },
+    "sig": "SENSOR GND",
+    "awg": 18,
+    "color": "Yellow",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 50,
+    "a": {
+     "p": 26,
+     "i": 29
+    },
+    "b": {
+     "p": 48,
+     "i": 0
+    },
+    "sig": "MOTOR 1-",
+    "awg": 18,
+    "color": "Orange",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 51,
+    "a": {
+     "p": 26,
+     "i": 31
+    },
+    "b": {
+     "p": 48,
+     "i": 1
+    },
+    "sig": "MOTOR 1+",
+    "awg": 18,
+    "color": "Violet",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 52,
+    "a": {
+     "p": 25,
+     "i": 25
+    },
+    "b": {
+     "p": 48,
+     "i": 3
+    },
+    "sig": "TPS/AIN",
+    "awg": 20,
+    "color": "Blue",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 53,
+    "a": {
+     "p": 25,
+     "i": 34
+    },
+    "b": {
+     "p": 48,
+     "i": 5
+    },
+    "sig": "AIN 3",
+    "awg": 20,
+    "color": "Green",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 54,
+    "a": {
+     "p": 26,
+     "i": 26
+    },
+    "b": {
+     "p": 49,
+     "i": 2
+    },
+    "sig": "AIN 5",
+    "awg": 20,
+    "color": "Blue",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 55,
+    "a": {
+     "p": 26,
+     "i": 21
+    },
+    "b": {
+     "p": 49,
+     "i": 5
+    },
+    "sig": "AIN 8",
+    "awg": 18,
+    "color": "Violet",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 56,
+    "a": {
+     "p": 25,
+     "i": 35
+    },
+    "b": {
+     "p": 50,
+     "i": 2
+    },
+    "sig": "AIN 4",
+    "awg": 20,
+    "color": "Blue",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 57,
+    "a": {
+     "p": 25,
+     "i": 30
+    },
+    "b": {
+     "p": 51,
+     "i": 0
+    },
+    "sig": "TRIGGER",
+    "awg": 20,
+    "color": "Blue",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 58,
+    "a": {
+     "p": 25,
+     "i": 29
+    },
+    "b": {
+     "p": 51,
+     "i": 1
+    },
+    "sig": "TRIGGER GND",
+    "awg": 18,
+    "color": "Yellow",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 59,
+    "a": {
+     "p": 25,
+     "i": 31
+    },
+    "b": {
+     "p": 52,
+     "i": 0
+    },
+    "sig": "HOME",
+    "awg": 18,
+    "color": "Violet",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 60,
+    "a": {
+     "p": 26,
+     "i": 17
+    },
+    "b": {
+     "p": 53,
+     "i": 0
+    },
+    "sig": "KNOCK 1",
+    "awg": 20,
+    "color": "Green",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 61,
+    "a": {
+     "p": 46,
+     "i": 5
+    },
+    "b": {
+     "p": 54,
+     "i": 0
+    },
+    "sig": "Starter +12v",
+    "awg": 20,
+    "color": "Red",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 62,
+    "a": {
+     "p": 46,
+     "i": 11
+    },
+    "b": {
+     "p": 55,
+     "i": 0
+    },
+    "sig": "Alternator",
+    "awg": 18,
+    "color": "Orange",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 63,
+    "a": {
+     "p": 25,
+     "i": 16
+    },
+    "b": {
+     "p": 56,
+     "i": 1
+    },
+    "sig": "CAN H",
+    "awg": 18,
+    "color": "Yellow",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 64,
+    "a": {
+     "p": 25,
+     "i": 17
+    },
+    "b": {
+     "p": 56,
+     "i": 2
+    },
+    "sig": "CAN L",
+    "awg": 20,
+    "color": "Green",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 65,
+    "a": {
+     "p": 25,
+     "i": 43
+    },
+    "b": {
+     "p": 56,
+     "i": 3
+    },
+    "sig": "ENGINE GND",
+    "awg": 18,
+    "color": "Black",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 66,
+    "a": {
+     "p": 46,
+     "i": 0
+    },
+    "b": {
+     "p": 68,
+     "i": 0
+    },
+    "sig": "+12v Ignition Coil Supply",
+    "awg": 14,
+    "color": "Pink",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 67,
+    "a": {
+     "p": 25,
+     "i": 1
+    },
+    "b": {
+     "p": 35,
+     "i": 2
+    },
+    "sig": "IGN 1",
+    "awg": 20,
+    "color": "Blue",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 68,
+    "a": {
+     "p": 68,
+     "i": 0
+    },
+    "b": {
+     "p": 35,
+     "i": 3
+    },
+    "sig": "D — SWITCHED +12V",
+    "awg": 18,
+    "color": "Pink",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 69,
+    "a": {
+     "p": 25,
+     "i": 43
+    },
+    "b": {
+     "p": 35,
+     "i": 0
+    },
+    "sig": "ENGINE GND",
+    "awg": 18,
+    "color": "Black",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 70,
+    "a": {
+     "p": 67,
+     "i": 0
+    },
+    "b": {
+     "p": 35,
+     "i": 1
+    },
+    "sig": "B — SENSOR / SIGNAL GROUND",
+    "awg": 20,
+    "color": "Brown",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 71,
+    "a": {
+     "p": 25,
+     "i": 2
+    },
+    "b": {
+     "p": 36,
+     "i": 2
+    },
+    "sig": "IGN 2",
+    "awg": 20,
+    "color": "Blue",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 72,
+    "a": {
+     "p": 68,
+     "i": 0
+    },
+    "b": {
+     "p": 36,
+     "i": 3
+    },
+    "sig": "D — SWITCHED +12V",
+    "awg": 18,
+    "color": "Pink",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 73,
+    "a": {
+     "p": 25,
+     "i": 43
+    },
+    "b": {
+     "p": 36,
+     "i": 0
+    },
+    "sig": "ENGINE GND",
+    "awg": 18,
+    "color": "Black",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 74,
+    "a": {
+     "p": 67,
+     "i": 0
+    },
+    "b": {
+     "p": 36,
+     "i": 1
+    },
+    "sig": "B — SENSOR / SIGNAL GROUND",
+    "awg": 20,
+    "color": "Brown",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 75,
+    "a": {
+     "p": 25,
+     "i": 5
+    },
+    "b": {
+     "p": 37,
+     "i": 2
+    },
+    "sig": "IGN 3",
+    "awg": 20,
+    "color": "Blue",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 76,
+    "a": {
+     "p": 68,
+     "i": 0
+    },
+    "b": {
+     "p": 37,
+     "i": 3
+    },
+    "sig": "D — SWITCHED +12V",
+    "awg": 18,
+    "color": "Pink",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 77,
+    "a": {
+     "p": 25,
+     "i": 43
+    },
+    "b": {
+     "p": 37,
+     "i": 0
+    },
+    "sig": "ENGINE GND",
+    "awg": 18,
+    "color": "Black",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 78,
+    "a": {
+     "p": 67,
+     "i": 0
+    },
+    "b": {
+     "p": 37,
+     "i": 1
+    },
+    "sig": "B — SENSOR / SIGNAL GROUND",
+    "awg": 20,
+    "color": "Brown",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 79,
+    "a": {
+     "p": 25,
+     "i": 6
+    },
+    "b": {
+     "p": 38,
+     "i": 2
+    },
+    "sig": "IGN 4",
+    "awg": 20,
+    "color": "Blue",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 80,
+    "a": {
+     "p": 68,
+     "i": 0
+    },
+    "b": {
+     "p": 38,
+     "i": 3
+    },
+    "sig": "D — SWITCHED +12V",
+    "awg": 18,
+    "color": "Pink",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 81,
+    "a": {
+     "p": 25,
+     "i": 43
+    },
+    "b": {
+     "p": 38,
+     "i": 0
+    },
+    "sig": "ENGINE GND",
+    "awg": 18,
+    "color": "Black",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 82,
+    "a": {
+     "p": 67,
+     "i": 0
+    },
+    "b": {
+     "p": 38,
+     "i": 1
+    },
+    "sig": "B — SENSOR / SIGNAL GROUND",
+    "awg": 20,
+    "color": "Brown",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 83,
+    "a": {
+     "p": 25,
+     "i": 9
+    },
+    "b": {
+     "p": 39,
+     "i": 2
+    },
+    "sig": "IGN 5",
+    "awg": 20,
+    "color": "Blue",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 84,
+    "a": {
+     "p": 68,
+     "i": 0
+    },
+    "b": {
+     "p": 39,
+     "i": 3
+    },
+    "sig": "D — SWITCHED +12V",
+    "awg": 18,
+    "color": "Pink",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 85,
+    "a": {
+     "p": 25,
+     "i": 43
+    },
+    "b": {
+     "p": 39,
+     "i": 0
+    },
+    "sig": "ENGINE GND",
+    "awg": 18,
+    "color": "Black",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 86,
+    "a": {
+     "p": 67,
+     "i": 0
+    },
+    "b": {
+     "p": 39,
+     "i": 1
+    },
+    "sig": "B — SENSOR / SIGNAL GROUND",
+    "awg": 20,
+    "color": "Brown",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 87,
+    "a": {
+     "p": 25,
+     "i": 10
+    },
+    "b": {
+     "p": 40,
+     "i": 2
+    },
+    "sig": "IGN 6",
+    "awg": 20,
+    "color": "Blue",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 88,
+    "a": {
+     "p": 68,
+     "i": 0
+    },
+    "b": {
+     "p": 40,
+     "i": 3
+    },
+    "sig": "D — SWITCHED +12V",
+    "awg": 18,
+    "color": "Pink",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 89,
+    "a": {
+     "p": 25,
+     "i": 43
+    },
+    "b": {
+     "p": 40,
+     "i": 0
+    },
+    "sig": "ENGINE GND",
+    "awg": 18,
+    "color": "Black",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 90,
+    "a": {
+     "p": 67,
+     "i": 0
+    },
+    "b": {
+     "p": 40,
+     "i": 1
+    },
+    "sig": "B — SENSOR / SIGNAL GROUND",
+    "awg": 20,
+    "color": "Brown",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 91,
+    "a": {
+     "p": 25,
+     "i": 13
+    },
+    "b": {
+     "p": 41,
+     "i": 2
+    },
+    "sig": "IGN 7",
+    "awg": 20,
+    "color": "Blue",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 92,
+    "a": {
+     "p": 68,
+     "i": 0
+    },
+    "b": {
+     "p": 41,
+     "i": 3
+    },
+    "sig": "D — SWITCHED +12V",
+    "awg": 18,
+    "color": "Pink",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 93,
+    "a": {
+     "p": 25,
+     "i": 43
+    },
+    "b": {
+     "p": 41,
+     "i": 0
+    },
+    "sig": "ENGINE GND",
+    "awg": 18,
+    "color": "Black",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 94,
+    "a": {
+     "p": 67,
+     "i": 0
+    },
+    "b": {
+     "p": 41,
+     "i": 1
+    },
+    "sig": "B — SENSOR / SIGNAL GROUND",
+    "awg": 20,
+    "color": "Brown",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 95,
+    "a": {
+     "p": 25,
+     "i": 14
+    },
+    "b": {
+     "p": 42,
+     "i": 2
+    },
+    "sig": "IGN 8",
+    "awg": 20,
+    "color": "Blue",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 96,
+    "a": {
+     "p": 68,
+     "i": 0
+    },
+    "b": {
+     "p": 42,
+     "i": 3
+    },
+    "sig": "D — SWITCHED +12V",
+    "awg": 18,
+    "color": "Pink",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 97,
+    "a": {
+     "p": 25,
+     "i": 43
+    },
+    "b": {
+     "p": 42,
+     "i": 0
+    },
+    "sig": "ENGINE GND",
+    "awg": 18,
+    "color": "Black",
+    "len": 0,
+    "loom": 0
+   },
+   {
+    "id": 98,
+    "a": {
+     "p": 67,
+     "i": 0
+    },
+    "b": {
+     "p": 42,
+     "i": 1
+    },
+    "sig": "B — SENSOR / SIGNAL GROUND",
+    "awg": 20,
+    "color": "Brown",
+    "len": 0,
+    "loom": 0
+   }
+  ],
+  "nid": 99,
+  "examples": false,
+  "view": null,
+  "looms": [],
+  "zones": [],
+  "circuitBook": [],
+  "wfSections": [],
+  "wfBranches": [],
+  "route": "auto",
+  "scale": 4,
+  "strip": 0.5,
+  "def": {
+   "awg": 18,
+   "color": "BLK"
+  },
+  "tab": "project",
+  "importMeta": {
+   "source": "harness.design",
+   "sourceVersion": 1.3,
+   "conversionNotes": [
+    "Converted 63 connectors, 5 splices and 98 wires.",
+    "Splices, terminals, diodes and resistors become small custom nodes so branching is preserved.",
+    "Wire lengths are not stored by harness.design; all lengths are 0 (TBD).",
+    "30 wire(s) have no wire part; 18 AWG is a provisional default. Verify before build.",
+    "Schematic positions were scaled to Loomwright coordinates; use Tidy layout after import."
+   ],
+   "documentId": "0Y35"
+  }
+ }
+}

@@ -879,9 +879,12 @@ function laneOf(w){
   const k=g.findIndex(x=>x.id===w.id);return (k-(g.length-1)/2)*7+(((lo*31+hi)%7)-3)*4;
 }
 let RSTAMP='',RCACHE={};
-function routeStamp(){const k=S.parts.map(p=>p.id+','+p.x+','+p.y).join(';')+'|'+S.wires.length+'|'+S.route;if(k!==RSTAMP){RSTAMP=k;RCACHE={}}}
+let RALL=null;
+function routeStamp(){const k=S.parts.map(p=>p.id+','+p.x+','+p.y+','+p.t+','+(p.rear?1:0)+','+(p.name||'').length+','+(p.pl?Object.keys(p.pl).length:0)).join(';')+'|'+S.wires.length+'|'+S.route;if(k!==RSTAMP){RSTAMP=k;RCACHE={};RALL=null}}
+/* Part sizes/obstacle rectangles are computed once per layout (dims() rebuilds connector art, which made routing ~O(wires*candidates*parts) mockArt calls and froze the Designer on large harnesses). */
+function routeParts(){if(!RALL)RALL=S.parts.filter(p=>!T[p.t].node).map(p=>{const d=dims(p);return{id:p.id,x:p.x,y:p.y,w:d.w,h:d.h,r:[p.x+3,p.y+3,p.x+d.w-3,p.y+d.h-3]}});return RALL}
 function obstacleHits(pts,ex){
-  let n=0;const rs=S.parts.filter(p=>!ex.includes(p.id)&&!T[p.t].node).map(p=>{const d=dims(p);return[p.x+3,p.y+3,p.x+d.w-3,p.y+d.h-3]});
+  let n=0;const rs=routeParts().filter(p=>p.id!==ex[0]&&p.id!==ex[1]).map(p=>p.r);
   for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];const x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y);
     for(const r of rs){if(x1>r[0]&&x0<r[2]&&y1>r[1]&&y0<r[3])n++}}
   return n;
@@ -905,7 +908,7 @@ function orthoRoute0(w,A,B,pa,pb){
   else if(da===db)pts=pickRoute(X=>[A,{x:X,y:A.y},{x:X,y:B.y},B],da===1?Math.max(A1.x,B1.x)+Math.abs(lane)+6:Math.min(A1.x,B1.x)-Math.abs(lane)-6,da*12,ex);
   else{let ym=(A.y+B.y)/2+lane;if(Math.abs(A.y-B.y)<10)ym=A.y+36+lane;pts=pickRoute(Y=>[A,A1,{x:A1.x,y:Y},{x:B1.x,y:Y},B1,B],ym,12,ex)}
   if(!FASTROUTE&&obstacleHits(pts,ex)>0){
-    const bounds=S.parts.filter(p=>!ex.includes(p.id)&&!T[p.t].node).map(p=>{const z=dims(p);return{x0:p.x-18,x1:p.x+z.w+18,y0:p.y-18,y1:p.y+z.h+18}});
+    const bounds=routeParts().filter(p=>!ex.includes(p.id)).map(p=>({x0:p.x-18,x1:p.x+p.w+18,y0:p.y-18,y1:p.y+p.h+18}));
     const xs=new Set([A1.x,B1.x]),ys=new Set([A.y,B.y]);
     bounds.forEach(b=>{xs.add(b.x0);xs.add(b.x1);ys.add(b.y0);ys.add(b.y1)});
     const dist=ps=>ps.slice(1).reduce((sum,p,i)=>sum+Math.abs(p.x-ps[i].x)+Math.abs(p.y-ps[i].y),0);
