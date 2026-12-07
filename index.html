@@ -52,8 +52,7 @@ header h1{margin:0;letter-spacing:.025em;color:#f2f4f7}header .sub{margin:0;opac
 #t-draw .bar button[data-act="clearWires"],
 #t-draw .bar button[data-act="fw"],
 #t-draw .bar button[data-act="tk"],
-#t-draw .bar button[data-act="can"],
-#t-draw .bar button[data-act="toggleRoute"]{display:none!important}
+#t-draw .bar button[data-act="can"]{display:none!important}
 .connector-card{grid-template-columns:minmax(0,1fr)}
 </style>
 
@@ -1248,7 +1247,7 @@ function hint(){
   if(canMode)h.textContent=['CAN pair: tap the CAN H start pin','CAN pair: tap the CAN H end pin','CAN pair: tap the CAN L start pin','CAN pair: tap the CAN L end pin'][canQ.length];
   else if(pending)h.textContent='Wire starts at '+endName(parseRef(pending))+'. Tap the pin it goes to.';
   else if(selection&&selection.type==='wire')h.textContent='Wire selected. Edit it on the right, or tap two pins to run another.';
-  else h.textContent='Tap a pin, then another pin, to run a wire. Drag a part to move it. Drag empty space to pan, pinch to zoom.';
+  else h.textContent='Tap a pin, then its destination pin, to run a wire. Routing: 90° keeps corners square; switch to Curved when needed. Drag the round wire handle to add a bend. Drag a part to move it; drag empty space to pan.';
   document.getElementById('exBanner').hidden=!S.examples;
 }
 
