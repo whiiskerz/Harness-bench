@@ -88,7 +88,7 @@ const option=(v,label,selectedValue)=>'<option value="'+h(v)+'"'+(key(v)===key(s
 const select=(label,id,options)=>'<label>'+label+'<select id="'+id+'">'+options+'</select></label>';
 const val=id=>$(id)?.value??'';
 const numeric=(id,zero=false)=>(zero?nonnegative(val(id)):positive(val(id)))?Number(val(id)):null;
-const view={snap:(()=>{try{return localStorage.getItem('wfSnap')==='1';}catch(e){return false;}})(),cam:null,mode:'select',page:'design',chosen:null,origin:null,trace:null,details:true,query:'',yaw:.32,pitch:.51,drag:null};
+const view={snap:(()=>{try{return localStorage.getItem('wfSnap')==='1';}catch(e){return false;}})(),advanced:true,cam:null,mode:'select',page:'design',chosen:null,origin:null,trace:null,details:true,query:'',yaw:.32,pitch:.51,drag:null};
 
 function graph(){
  const g=S.wfFormboard;
