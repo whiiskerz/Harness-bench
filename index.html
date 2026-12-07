@@ -851,7 +851,7 @@ function dims(p){
   const t=T[p.t];if(t.node)return{w:24,h:24};
   const n=t.pins.length,rh=rowH(t),mb=Math.max(0,...t.pins.map(x=>x.blk||0));
   if(t.bulk){const b=bgeo(p);return{w:b.w,h:b.h}}
-  if(t.pinGridCols){const cols=t.pinGridCols,cw=t.gridCellW||78,grh=t.gridRowH||22,rows=Math.ceil(n/cols),sideExit=['mxrace48','mxrace32','mxpig48','mxpig32'].includes(p.t);return{w:(sideExit?40:24)+cols*cw+(sideExit?20:0),h:HDR+rows*grh+16,grid:true,cols,cw,grh,rows}}
+  if(t.pinGridCols){const cols=t.pinGridCols,cw=t.gridCellW||78,grh=t.gridRowH||22,rows=Math.ceil(n/cols),sideExit=['mxrace48','mxrace32','mxpig48','mxpig32'].includes(p.t);return{w:(sideExit?20:24)+cols*cw+(sideExit?20:0),h:HDR+rows*grh+16,grid:true,cols,cw,grh,rows}}
   const a=mockArt(p),sc=Math.min(1,(IW-14)/a.w);
   return{w:IW+pcol(p),h:HDR+Math.max(n*rh,a.h*sc+14)+16,a,sc};
 }
