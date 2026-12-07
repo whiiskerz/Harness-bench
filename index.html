@@ -389,7 +389,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <link rel="stylesheet" href="./wireforge-premium.css?v=037-lead">
 <link rel="stylesheet" href="./wireforge-dt-visual.css?v=037-lead">
 <script>
-const APP_VERSION='0.44.0-side-exits-100plus';
+const APP_VERSION='0.45.0-autosave-splices';
 const CREATOR_HANDLE='@whiiskerzbuilt';
 document.getElementById('appVersion').textContent='v'+APP_VERSION;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1070,6 +1070,18 @@ function partSVG(p){
   const t=T[p.t],g=dims(p),w=g.w,sel=selection&&selection.type==='part'&&selection.id===p.id;
   if(t.node){
     const used=usedOn(p.id,0).length>0,pd=pending===p.id+':0';
+    if(p.t==='splice'){
+      const parallel=p.spliceMode==='parallel';
+      return `<g class="${sel?'sel':''}" data-part="${p.id}">
+       <path d="M${p.x-31} ${p.y}h62" stroke="#b7bec8" stroke-width="8" stroke-linecap="round"/>
+       <path d="M${p.x-31} ${p.y}h62" stroke="#d39a48" stroke-width="3" stroke-linecap="round"/>
+       ${parallel?`<path d="M${p.x} ${p.y-27}v27" stroke="#b7bec8" stroke-width="8" stroke-linecap="round"/><path d="M${p.x} ${p.y-27}v27" stroke="#d39a48" stroke-width="3" stroke-linecap="round"/><circle cx="${p.x}" cy="${p.y-27}" r="4" fill="#d39a48" stroke="#f2d7a7" stroke-width="1"/>`:''}
+       <rect x="${p.x-16}" y="${p.y-9}" width="32" height="18" rx="6" fill="#303640" stroke="#c4ccd5" stroke-width="1.5"/>
+       <path d="M${p.x-8} ${p.y-5}v10m16-10v10" stroke="#d39a48" stroke-width="1.5"/>
+       <circle data-pin="${p.id}:0" class="pd${pd?' pend':used?' used':''}" cx="${p.x}" cy="${p.y}" r="7"/>
+       <circle data-pin="${p.id}:0" class="hit" cx="${p.x}" cy="${p.y}" r="13"/>
+       <text class="pl" x="${p.x}" y="${p.y+34}" text-anchor="middle">${esc(p.name)}</text></g>`;
+    }
     return `<g class="${sel?'sel':''}" data-part="${p.id}"><circle class="nodec" cx="${p.x}" cy="${p.y}" r="17"/><circle data-pin="${p.id}:0" class="pd${pd?' pend':used?' used':''}" cx="${p.x}" cy="${p.y}" r="9"/><text class="pl" x="${p.x}" y="${p.y+32}" text-anchor="middle">${esc(p.name)}</text></g>`;
   }
   const h=g.h,rh=rowH(t),n=t.pins.length,pc=pcol(p),s=[];
@@ -1199,6 +1211,20 @@ function canTap(ref){
   canMode=false;canQ=[];pending=null;S.examples=false;selection={type:'wire',id:w1.id};save();syncBar();renderInsp();draw();hint();toast('CAN pair added and twisted');
 }
 const parseRef=r=>{const[p,i,s]=r.split(':'),o={p:+p,i:+i};if(s)o.s=s;return o};
+function insertSplice(mode='inline'){
+  const w=wireById(selection&&selection.id);if(!w)return toast('Select a wire first');
+  const g=geo(w);if(!g)return toast('Could not locate this wire route');
+  commit();
+  const count=S.parts.filter(q=>q.t==='splice').length+1;
+  const sp={id:nid(),t:'splice',x:Math.round(g.mid.x/10)*10,y:Math.round(g.mid.y/10)*10,name:(mode==='parallel'?'Parallel splice ':'Inline splice ')+count,spliceMode:mode,pl:{}};
+  S.parts.push(sp);
+  const w2=Object.assign({},w,{id:nid(),a:{p:sp.id,i:0},tw:null});delete w2.v;
+  w.b={p:sp.id,i:0};delete w.v;w.tw=null;
+  S.wires.splice(S.wires.indexOf(w)+1,0,w2);
+  selection={type:'part',id:sp.id};pending=mode==='parallel'?sp.id+':0':null;
+  save();renderInsp();draw();hint();
+  toast(mode==='parallel'?'Parallel splice inserted. Tap another connector pin to add the branch.':'Inline splice inserted. Tap its node to add another branch.');
+}
 function pinTap(ref){
   if(canMode)return canTap(ref);
   if(!pending){pending=ref;selection=null;renderInsp();draw();hint();return}
@@ -1468,7 +1494,7 @@ function renderInspBase(){
       <label><span>Twisted with</span><select data-tw="1"><option value="">Not twisted</option>${S.wires.filter(x=>x.id!==w.id).map(x=>`<option value="${x.id}" ${w.tw&&x.tw===w.tw?'selected':''}>#${S.wires.indexOf(x)+1} ${esc(x.sig||'unnamed')}</option>`).join('')}</select></label>
      </div>
      <label><span>Review notes</span><textarea data-wi="reviewNotes" placeholder="Source, datasheet, test result, crimp spec…">${esc(w.reviewNotes||'')}</textarea></label>
-     <div class="row"><button class="btn" data-act="spliceHere">Splice here</button><button class="btn" data-act="subHarness">Make sub-harness plug</button><button class="btn" data-act="resetRoute">Reset route</button></div>
+     <div class="row"><button class="btn" data-act="spliceHere">Insert inline splice</button><button class="btn primary" data-act="parallelSplice">Parallel branch</button></div><div class="row"><button class="btn" data-act="subHarness">Make sub-harness plug</button><button class="btn" data-act="resetRoute">Reset route</button></div><p class="muted">Inline splice splits this conductor into two. Parallel branch inserts a shared splice node and arms the next connection; tap another connector pin to add a third leg. Tap the splice node later to add more branches.</p>
      <p class="muted">Drag the round handle on the wire to bend its route. Leave length empty to measure it from the drawing using your scale.</p>
      <div class="row"><button class="btn" data-act="useAsDefault">Use gauge + color for new wires</button><button class="btn danger" data-act="delWire">Delete wire</button></div>`;
   }else{
@@ -2392,10 +2418,8 @@ document.addEventListener('click',e=>{
    case'tk':{if(S.tk==null){const r=rectOf();S.tk=snap(S.fw!=null?S.fw+560:toWorld(r.left+r.width/2,r.top).x)}else S.tk=null;save();syncBar();draw();break}
    case'can':{canMode=!canMode;canQ=[];pending=null;selection=null;syncBar();renderInsp();draw();hint();break}
    case'resetRoute':{const w=wireById(selection&&selection.id);if(w){commit();delete w.v;save();draw()}break}
-   case'spliceHere':{const w=wireById(selection&&selection.id);if(!w)break;commit();const g=geo(w);
-     const sp={id:nid(),t:'splice',x:Math.round(g.mid.x/10)*10,y:Math.round(g.mid.y/10)*10,name:'Splice '+(S.parts.filter(q=>q.t==='splice').length+1),pl:{}};S.parts.push(sp);
-     const w2=Object.assign({},w,{id:nid(),a:{p:sp.id,i:0},tw:null});delete w2.v;w.b={p:sp.id,i:0};delete w.v;w.tw=null;
-     S.wires.splice(S.wires.indexOf(w)+1,0,w2);selection={type:'part',id:sp.id};save();renderInsp();draw();hint();toast('Splice added. Tap its dot, then a pin, to run a new wire.');break}
+   case'spliceHere':insertSplice('inline');break;
+   case'parallelSplice':insertSplice('parallel');break;
    case'flip':{const p=part(selection&&selection.id);if(p){commit();p.flip=(SIDE[p.id]||'R')==='R'?'L':'R';save();draw()}break}
    case'newLoom':{commit();newLoom();save();renderInsp();if(S.tab==='mock')rMock();break}
    case'delLoom':{commit();S.looms=S.looms.filter(l=>l.id!==+d.lid);S.wires.forEach(w=>{if(w.loom===+d.lid)w.loom=null});if(S.def.loom===+d.lid)S.def.loom=null;save();renderInsp();draw();if(S.tab==='mock')rMock();break}
@@ -2765,7 +2789,7 @@ proAttach();
 if(S.tab==='draw'&&!S.view)requestAnimationFrame(fit);
 </script>
 
-<input type="file" id="wfOpenImport" accept=".json,application/json" hidden aria-label="Import Loomwright or harness.design project JSON"><div id="wfProToast" class="wf-pro-toast" role="status" aria-live="polite" hidden></div><script src="./wireforge-hd-import.js?v=038-hd" defer></script><script src="./wireforge-workspace.js?v=037-lead" defer></script>
+<input type="file" id="wfOpenImport" accept=".json,application/json" hidden aria-label="Import Loomwright or harness.design project JSON"><div id="wfProToast" class="wf-pro-toast" role="status" aria-live="polite" hidden></div><script src="./wireforge-hd-import.js?v=038-hd" defer></script><script src="./wireforge-workspace.js?v=038-autosave-splices" defer></script>
 <script src="./wireforge-library.js?v=037-lead" defer></script><script src="./wireforge-export.js?v=037-lead" defer></script><script src="./wireforge-pigtails.js?v=037-lead" defer></script><script src="./wireforge-blueprint.js?v=037-lead" defer></script><script src="./wireforge-formboard-art.js?v=037-lead" defer></script><script src="./wireforge-hd30-demo.js?v=037-lead" defer></script><script src="./wireforge-formboard.js?v=041-clean-layout" defer></script>
 <script type="module" src="./wireforge-dt-assemblies.js?v=037-lead"></script>
 </body></html>
