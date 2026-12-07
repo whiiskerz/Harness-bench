@@ -292,3 +292,10 @@ body:has(.ds-shell):has(#t-formboard:not([hidden])) {overflow:hidden}
 .ds-splitpane .hl{filter:drop-shadow(0 0 4px #e8a317);outline:2px solid #e8a317}
 .ds-splitpane [data-wiredetail].hl path,.ds-splitpane [data-wiredetail].hl line{stroke:#e8a317;stroke-width:3}
 @media(max-width:900px){.ds-splitpane{width:48%}.ds-split .ds-desk>#wfFormSvg{left:48%;width:52%}.ds-split .ds-rail{left:calc(48% + 8px)}}
+
+/* Compact secondary tool menu: keep the physical layout canvas primary. */
+#t-formboard .fb-more-tools{position:relative;align-self:center;font-size:12px;color:var(--mute)}
+#t-formboard .fb-more-tools>summary{cursor:pointer;list-style:none;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--fg);white-space:nowrap}
+#t-formboard .fb-more-tools>summary::-webkit-details-marker{display:none}
+#t-formboard .fb-more-tools[open] .fb-actions{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:220px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--panel);box-shadow:0 12px 32px #0003;display:flex;flex-direction:column;align-items:stretch}
+#t-formboard .fb-more-tools[open] .fb-actions button{width:100%;text-align:left}
