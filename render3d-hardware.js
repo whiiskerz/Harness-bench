@@ -15,6 +15,7 @@ export function hardwareClass(part){
  if(type==='dual'||type==='e90leash1'||/leash (?:dual|single|relay)/.test(name))return 'leash';
  if(/^relay(?:4|5)?$/.test(type)||/relay (?:socket|module)/.test(name))return 'relay';
  if(deutschFamily(part)||/^(?:e90)?dt(?:m|p)?\d+/i.test(type))return 'deutsch';
+ if(/^(?:mxrace(?:48|32)|mxpig(?:48|32)|mol\d+)$/.test(type)||/(?:maxxecu.*(?:connector|pigtail|flying lead)|molex.*\d+[- ]?pin|hd30|autosport|mil.?spec connector)/.test(name+' '+type))return 'connector';
  if(/^mxrace/.test(type)||(/maxxecu/.test(name)&&/ecu|race/i.test(name)))return 'ecu';
  if(/^(?:pdb|gbus|fuse|bat|bmwbig|bmwsmall|starter|speedwayalt)/.test(type))return 'power';
  return 'generic';
@@ -36,7 +37,7 @@ export function cavityGrid(n){
 const v=(x,y,z)=>new THREE.Vector3(x,y,z);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function hardwareRenderer({mesh,group,labels,textSprite,colorOf,sceneData,assemblyOptions={}}){
- const ports=new Map(),portDetails=new Map(),matePortDetails=new Map(),mateSummaries=new Map(),models={deutsch:0,leash:0,relay:0,ecu:0,power:0,generic:0},scale=78;
+ const ports=new Map(),portDetails=new Map(),matePortDetails=new Map(),mateSummaries=new Map(),models={deutsch:0,connector:0,leash:0,relay:0,ecu:0,power:0,generic:0},scale=78;
  const plastic=(color,roughness=.68)=>new THREE.MeshPhysicalMaterial({color,roughness,metalness:.045,clearcoat:.12,clearcoatRoughness:.34});
  const metal=(color='#b2bdc7')=>new THREE.MeshStandardMaterial({color,roughness:.34,metalness:.75});
  const rubber=plastic('#20252c',.84),shadow=plastic('#11171d',.76);
@@ -319,10 +320,54 @@ export function hardwareRenderer({mesh,group,labels,textSprite,colorOf,sceneData
    setPorts(p,Array.from({length:n},(_,i)=>v(cx+(i%cols-(cols-1)/2)*size*.65/cols,.26,cz-size*.48)));
    addLabel(p.name||p.type,cx,.61,cz,1.08);
  }
+  function connector(p){
+   const n=Math.max(1,Math.min(128,p.pins?.length||1)),layout=cavityGrid(n),spacing=n>40?.145:n>16?.17:.205;
+   const width=Math.max(.64,layout.cols*spacing+.34),height=Math.max(.52,layout.rows*spacing+.34),depth=.66;
+   const {cx,cz}=place(p),assembly=new THREE.Group();
+   assembly.name='Multiway connector housing · '+n+' cavities';
+   assembly.position.set(cx,0,cz);assembly.rotation.y=connectorDirection(p);group.add(assembly);
+   const darkName=(p.name+' '+p.type).toLowerCase(),shell=plastic(p.shellColor||(/black|connector 2/.test(darkName)?'#171c22':'#414b55'),.72);
+   const insert=plastic('#202832',.84),seal=plastic('#9a6549',.82),lock=plastic('#4b9b65',.60);
+   const front=depth/2,rear=-depth/2,caseY=Math.max(.43,height*.60);
+   box(assembly,'Connector molded housing',width,height,depth,0,caseY,0,shell,.075,{kind:'part',id:p.id,part:p});
+   box(assembly,'Connector mating-face rim',width*.91,height*.89,.10,0,caseY,front+.025,plastic('#303943',.76),.045);
+   box(assembly,'Connector cavity insert',width*.82,height*.80,.035,0,caseY,front+.087,insert,.035);
+   box(assembly,'Connector rear seal plate',width*.88,height*.84,.085,0,caseY,rear-.035,seal,.045);
+   box(assembly,'Connector backshell shoulder',width*.93,height*.89,.12,0,caseY,rear-.13,shell,.045);
+   box(assembly,'Connector secondary lock',width*.72,.055,.055,0,caseY+height*.49,front+.10,lock,.018);
+   for(const side of [-1,1]){
+     box(assembly,'Connector side guide rail',.055,height*.48,depth*.58,side*width*.49,caseY,0,insert,.018);
+     box(assembly,'Connector latch ear',.13,.09,.19,side*width*.48,caseY+height*.53,front*.20,shell,.025);
+   }
+   const {cols}=layout,stepX=(width-.30)/cols,stepY=(height-.28)/layout.rows;
+   const radius=clamp(Math.min(stepX,stepY)*.22,.025,.065),portsOut=[],details=[];
+   const used=new Set((sceneData?.wires||[]).flatMap(w=>[
+     String(w.a?.p)===String(p.id)?Number(w.a?.i):-1,
+     String(w.b?.p)===String(p.id)?Number(w.b?.i):-1
+   ]));
+   for(let i=0;i<n;i++){
+     const col=i%cols,row=Math.floor(i/cols),x=(col-(cols-1)/2)*stepX,y=caseY+(Math.floor(n/cols)-row-(Math.floor(n/cols)-1)/2)*stepY;
+     const meta={kind:'cavity',id:p.id,part:p,pin:p.pins?.[i],index:i,side:'A'};
+     const face=cylinder(assembly,'Connector front cavity '+(i+1),radius*1.35,.025,x,y,front+.11,shadow,16,meta);face.rotation.x=Math.PI/2;
+     const contact=cylinder(assembly,used.has(i)?'Installed contact visual':'Empty cavity contact placeholder',radius*.68,.035,x,y,front+.13,used.has(i)?gold:insert,16);contact.rotation.x=Math.PI/2;
+     const sealBoss=cylinder(assembly,'Individual rear wire seal '+(i+1),radius*1.48,.045,x,y,rear-.17,seal,16);sealBoss.rotation.x=Math.PI/2;
+     const aperture=cylinder(assembly,'Rear seal wire aperture '+(i+1),radius*.78,.032,x,y,rear-.205,used.has(i)?rubber:shadow,16);aperture.rotation.x=Math.PI/2;
+     if(used.has(i)){
+       const wire=(sceneData?.wires||[]).find(w=>(String(w.a?.p)===String(p.id)&&+w.a.i===i)||(String(w.b?.p)===String(p.id)&&+w.b.i===i));
+       const jacket=plastic(colorOf(wire?.color||'BLK'),.48);
+       const tail=cylinder(assembly,'Insulated conductor at rear cavity '+(i+1),radius*.52,.07,x,y,rear-.25,jacket,12);tail.rotation.x=Math.PI/2;
+     }
+     const local=new THREE.Vector3(x,y,rear-.28),world=assembly.localToWorld(local.clone()),rearCenter=assembly.localToWorld(new THREE.Vector3(0,caseY,rear-.22)),direction=new THREE.Vector3(0,0,-1).applyQuaternion(assembly.quaternion).normalize();
+     portsOut.push(world);
+     details.push({position:world.clone(),rearCenter:rearCenter.clone(),direction:direction.clone(),index:i,used:used.has(i),cavity:p.pins?.[i]?.number??String(i+1),family:'generic multiway',partId:p.id,rotation:assembly.rotation.y});
+   }
+   setPorts(p,portsOut);portDetails.set(String(p.id),details);
+   addLabel((p.name||'CONNECTOR').slice(0,25)+' · '+n+' WAY',cx,.72,cz,1.45);
+ }
  function build(p){
    const kind=hardwareClass(p);
    models[kind]=(models[kind]||0)+1;
-   ({deutsch,leash,relay,ecu,power,generic})[kind](p);
+   ({deutsch,connector,leash,relay,ecu,power,generic})[kind](p);
    return kind;
  }
  function portInfo(id,pin){
