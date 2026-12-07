@@ -1534,7 +1534,7 @@ function renderInspBase(){
     const t=T[p.t];
     el.innerHTML=`<h2>${esc(t.name)}</h2><button class="btn" type="button" data-pin-config="${p.id}">Pin configuration</button>
      <label><span>Name on drawing</span><input data-pn="name" value="${esc(p.name)}"></label>
-     ${t.node?'':`<label><span>Wire exit direction</span><select data-px="exit"><option value="auto" ${(!p.exit||p.exit==='auto')?'selected':''}>Auto · toward connected parts</option><option value="left" ${p.exit==='left'?'selected':''}>Left · wires leave left side</option><option value="right" ${p.exit==='right'?'selected':''}>Right · wires leave right side</option></select></label>`}
+     ${(t.node||t.bulk)?'':`<label><span>Wire exit direction</span><select data-px="exit"><option value="auto" ${(!p.exit||p.exit==='auto')?'selected':''}>Auto · toward connected parts</option><option value="left" ${p.exit==='left'?'selected':''}>Left · wires leave left side</option><option value="right" ${p.exit==='right'?'selected':''}>Right · wires leave right side</option></select></label>`}
      ${t.fz?fuseSection(p,t):''}
      ${t.node?'':`<h3>Pin labels</h3><div class="plist">${t.pins.map((pin,i)=>`<label><span>${esc(pin.p)}</span><input data-pl="${i}" value="${esc((p.pl&&p.pl[i])||'')}" placeholder="${esc(pin.l||'name this pin')}"></label>`).join('')}</div>`}
      ${window.WFDT?.candidates?.().some(q=>q.partId===p.id)?`<div class="row"><button class="btn primary" type="button" data-dt-open="${p.id}">Edit both DT terminations</button></div>` : ''}
