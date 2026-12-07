@@ -1254,6 +1254,57 @@ function renderLib(){
  const maker='<section class="card" style="margin-bottom:12px"><div class="hd"><b>Build a custom connector</b><span class="pill">USER DEFINED</span></div><p class="muted">Set the cavity count and Loomwright creates one clickable cavity per row, straight down the connector.</p><div class="two"><label><span>Connector name</span><input id="customConnName" placeholder="e.g. Firewall bulkhead"></label><label><span>Housing / part number (optional)</span><input id="customConnPN" placeholder="Manufacturer P/N"></label><label><span>Number of cavities</span><input id="customConnCount" type="number" min="1" max="120" step="1" value="12" inputmode="numeric"></label></div><div class="row"><button class="btn primary" type="button" data-create-custom="1">Create vertical connector</button></div></section>';
  el.innerHTML=maker+'<div class="catalog-tools"><label><span>Find a connector / part</span><input id="lq" placeholder="Search Gen1 RACE, DT, Maven, HD30, relay…"></label><label><span>Family</span><select id="libFamily"><option value="">All families</option>'+families+'</select></label></div><p class="muted">Compact catalog · expand a category to browse. ECU cavity functions and HD30 insert contact-size counts use the supplied reference data; cavity layouts are schematic, not manufacturer face-orientation drawings.</p>'+groups;
 }
+
+const PARTS_CATALOG=[
+ {id:'txl-22',name:'TXL wire · 22 AWG',spec:'Single conductor · automotive cross-linked polyethylene insulation',unit:'ft',group:'Wire'},
+ {id:'txl-20',name:'TXL wire · 20 AWG',spec:'Single conductor · automotive cross-linked polyethylene insulation',unit:'ft',group:'Wire'},
+ {id:'txl-18',name:'TXL wire · 18 AWG',spec:'Single conductor · automotive cross-linked polyethylene insulation',unit:'ft',group:'Wire'},
+ {id:'txl-16',name:'TXL wire · 16 AWG',spec:'Single conductor · automotive cross-linked polyethylene insulation',unit:'ft',group:'Wire'},
+ {id:'txl-14',name:'TXL wire · 14 AWG',spec:'Single conductor · automotive cross-linked polyethylene insulation',unit:'ft',group:'Wire'},
+ {id:'txl-12',name:'TXL wire · 12 AWG',spec:'Single conductor · automotive cross-linked polyethylene insulation',unit:'ft',group:'Wire'},
+ {id:'txl-10',name:'TXL wire · 10 AWG',spec:'Single conductor · automotive cross-linked polyethylene insulation',unit:'ft',group:'Wire'},
+ {id:'shield-2',name:'Shielded cable · 2-core',spec:'Shielded multi-conductor cable · conductor gauge / drain configuration TBD',unit:'ft',group:'Shielded cable'},
+ {id:'shield-4',name:'Shielded cable · 4-core',spec:'Shielded multi-conductor cable · conductor gauge / drain configuration TBD',unit:'ft',group:'Shielded cable'},
+ {id:'shield-6',name:'Shielded cable · 6-core',spec:'Shielded multi-conductor cable · conductor gauge / drain configuration TBD',unit:'ft',group:'Shielded cable'},
+ {id:'can-pair',name:'CAN twisted pair',spec:'Twisted pair · characteristic impedance and gauge per cable datasheet',unit:'ft',group:'Shielded cable'},
+ {id:'splice-parallel',name:'Parallel splice / open-barrel splice',spec:'Crimp splice · choose barrel size for conductor combination',unit:'ea',group:'Splices'},
+ {id:'splice-butt',name:'Sealed butt splice',spec:'Adhesive-lined heat-shrink crimp splice · size to wire range',unit:'ea',group:'Splices'},
+ {id:'splice-solder',name:'Raychem solder sleeve splice',spec:'Solder sleeve / shield termination family · select exact size and part number',unit:'ea',group:'Splices'},
+ {id:'dr25',name:'Raychem DR-25 heat-shrink tubing',spec:'Chemical / abrasion resistant harness tubing · select diameter and shrink ratio',unit:'ft',group:'Protection & loom'},
+ {id:'raychem-boot',name:'Raychem molded boot',spec:'Straight / 45° / 90° branch boot · select exact series and size',unit:'ea',group:'Protection & loom'},
+ {id:'braid',name:'Expandable braided sleeving',spec:'PET expandable loom · select diameter, coverage and temperature rating',unit:'ft',group:'Protection & loom'},
+ {id:'heatshrink',name:'Adhesive-lined heat shrink',spec:'Dual-wall heat shrink · choose recovered diameter and ratio',unit:'ft',group:'Protection & loom'},
+ {id:'boot-branch',name:'Branch transition boot',spec:'Harness breakout / Y-boot · size to trunk and branch diameters',unit:'ea',group:'Protection & loom'},
+ {id:'grommet',name:'Firewall grommet / pass-through',spec:'Size to panel hole and harness outside diameter',unit:'ea',group:'Protection & loom'},
+ {id:'dt-contact',name:'Deutsch DT size 16 contact',spec:'Pin or socket contact · match wire gauge and plating',unit:'ea',group:'Connector hardware'},
+ {id:'dtm-contact',name:'Deutsch DTM size 20 contact',spec:'Pin or socket contact · match wire gauge and plating',unit:'ea',group:'Connector hardware'},
+ {id:'dtp-contact',name:'Deutsch DTP size 12 contact',spec:'Pin or socket contact · match wire gauge and plating',unit:'ea',group:'Connector hardware'},
+ {id:'wedgelock',name:'Deutsch wedge lock',spec:'Series- and cavity-count-specific secondary lock',unit:'ea',group:'Connector hardware'},
+ {id:'cavity-plug',name:'Deutsch cavity seal / plug',spec:'Series- and wire-diameter-specific cavity seal',unit:'ea',group:'Connector hardware'},
+ {id:'backshell',name:'Connector backshell',spec:'Match shell series, exit angle and harness diameter',unit:'ea',group:'Connector hardware'},
+ {id:'ring-terminal',name:'Crimp ring terminal',spec:'Choose stud size, wire gauge and insulation support',unit:'ea',group:'Terminals'},
+ {id:'ferrule',name:'Wire ferrule',spec:'Select conductor cross-section and terminal block compatibility',unit:'ea',group:'Terminals'}
+];
+function renderCatalogTab(kind){
+ const el=document.getElementById('t-'+kind);if(!el)return;
+ if(kind==='connectors'){
+  const groups=[
+   {name:'Deutsch DT · size 16',ids:GROUPS.find(g=>g.name==='Deutsch DT')?.ids||[]},
+   {name:'Deutsch DTM · size 20',ids:GROUPS.find(g=>g.name==='Deutsch DTM')?.ids||[]},
+   {name:'Deutsch DTP · size 12',ids:GROUPS.find(g=>g.name==='Deutsch DTP')?.ids||[]},
+   {name:'Deutsch HD30 firewall connectors',ids:GROUPS.filter(g=>g.name.toLowerCase().includes('hd30')).flatMap(g=>g.ids)},
+   {name:'Maven circular connectors',ids:GROUPS.filter(g=>g.name.toLowerCase().includes('maven')).flatMap(g=>g.ids)},
+   {name:'MaxxECU and LS interfaces',ids:[...(GROUPS.find(g=>g.name==='MaxxECU Gen1 RACE connectors')?.ids||[]),...(GROUPS.find(g=>g.name==='MaxxECU LS harness')?.ids||[]),...(GROUPS.find(g=>g.name==='Engine side (LS)')?.ids||[])]}
+  ].filter(g=>g.ids.length);
+  const custom=Object.keys(S.wfCustom||{}).filter(id=>T[id]);
+  if(custom.length)groups.unshift({name:'My custom connectors',ids:custom});
+  el.innerHTML='<h2>Connectors</h2><p class="muted">Choose a housing, add it to the schematic, then assign cavity functions and wire endpoints. Housing, contact, seal and wedge-lock part numbers must match the exact manufacturer configuration.</p><div class="catalog-tools"><label><span>Search connectors</span><input id="connectorSearch" placeholder="DTM 8, DTP, HD30, MaxxECU…"></label></div>'+groups.map(g=>'<details class="catalog-group" open><summary>'+esc(g.name)+' <small>'+g.ids.length+' options</small></summary><div class="connector-catalog">'+g.ids.map(connectorCard).join('')+'</div></details>').join('');
+ }else{
+  const selected=S.materials||[];
+  const groups=[...new Set(PARTS_CATALOG.map(x=>x.group))];
+  el.innerHTML='<h2>Parts & materials</h2><p class="muted">A practical harness-build shelf. Add items to the project parts list as you plan the build. Exact Raychem and connector hardware part numbers are selected by diameter, wire range and series—not guessed.</p><div class="catalog-tools"><label><span>Search materials</span><input id="partsSearch" placeholder="TXL 18, DR-25, 4-core shielded, splice…"></label></div>'+groups.map(g=>'<details class="catalog-group" open><summary>'+esc(g)+'</summary><div class="connector-catalog">'+PARTS_CATALOG.filter(x=>x.group===g).map(x=>'<article class="connector-card" data-material-name="'+esc((x.name+' '+x.spec).toLowerCase())+'"><div class="connector-card-main"><div class="connector-card-title">'+esc(x.name)+'</div><div class="connector-card-meta">'+esc(x.spec)+'</div><div class="connector-card-actions"><button class="btn primary" data-material="'+x.id+'">＋ Add to project list</button><span class="connector-card-meta">'+(selected.find(q=>q.id===x.id)?.qty||0)+' '+esc(x.unit)+' in list</span></div></div></article>').join('')+'</div></details>').join('')+(selected.length?'<div class="card"><h3>Project materials</h3><div class="tw"><table><thead><tr><th>Material</th><th>Specification</th><th>Qty</th><th>Unit</th></tr></thead><tbody>'+selected.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.spec)+'</td><td>'+x.qty+'</td><td>'+esc(x.unit)+'</td></tr>').join('')+'</tbody></table></div></div>':'');
+ }
+}
 function addPart(id){
   let tid=id;
   if(id==='custom'||id==='bulkc'){const b=id==='bulkc',n=Math.max(1,Math.min(60,+document.getElementById(b?'bn':'cn').value||6));tid=(b?'bulk':'cust')+n;makeCustom(tid)}
