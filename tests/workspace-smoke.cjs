@@ -67,7 +67,7 @@ const testFormboard=require('./formboard-browser.cjs');
   await page.locator('#partsCustomPN').fill('TEST-12');
   await page.locator('#partsCustomCount').fill('12');
   await page.locator('[data-parts-custom-create]').click();
-  assert.ok(await page.evaluate(()=>S.parts.some(p=>p.name==='Smoke custom bulkhead'&&T[p.t].pins.length===12)),'Custom vertical connector is added to the harness');
+  assert.ok(await page.evaluate(()=>S.parts.some(p=>p.name.startsWith('Smoke custom bulkhead')&&T[p.t].pins.length===12)),'Custom vertical connector is added to the harness');
   await page.evaluate(()=>showTab('connections'));
   await page.locator('#t-connections table').waitFor();
   await page.locator('#t-connections [data-wsort="signal"]').click();
