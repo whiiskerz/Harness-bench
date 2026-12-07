@@ -1419,7 +1419,7 @@ function renderInspBase(){
      <div class="call"><b>Move a wire end</b>${['a','b'].map(k=>{const r=w[k],pp=part(r.p);return `<div class="two"><label><span>End ${k.toUpperCase()} part</span><select data-we="${k}" data-wk="p">${S.parts.map(q=>`<option value="${q.id}" ${q.id===r.p?'selected':''}>${esc(q.name)}</option>`).join('')}</select></label><label><span>Pin</span><select data-we="${k}" data-wk="i">${(T[pp.t].node?[{p:'node'}]:T[pp.t].pins).map((pin,i)=>`<option value="${i}" ${i===r.i?'selected':''}>${esc(String(pin.p)+(plabel(pp,i)?' · '+plabel(pp,i):''))}</option>`).join('')}</select></label></div>`}).join('')}<p class="muted">Pick a different part or pin to move that end of the wire.</p></div>
      <label><span>Signal / what it does</span><input data-wi="sig" value="${esc(w.sig)}"></label><button class="btn" data-act="nameNetwork">Apply name to connected circuit (${connectedWires(w.id).size} wires)</button>
      <div class="two">
-      <label><span>Gauge</span><select data-wi="awg">${gs}</select></label>
+      <label><span>Wire construction</span><select data-wi="wireType">${['TXL','GXL','SXL','Shielded 2-core','Shielded 4-core','Shielded 6-core','CAN twisted pair','Coax'].map(x=>`<option ${((w.wireType||'TXL')===x)?'selected':''}>${x}</option>`).join('')}</select></label><label><span>Gauge</span><select data-wi="awg">${gs}</select></label>
       <label><span>Color</span><div class="cw"><i class="chip" style="background:${colorOf(w.color)}"></i><input data-wi="color" value="${esc(w.color)}" placeholder="GRN/WHT"></div></label>
       <label><span>Length (in)</span><input data-wi="len" type="number" min="0" step="1" inputmode="decimal" value="${+w.len>0?w.len:''}" placeholder="auto ${autoLen(w)}"></label>
       <label><span>Current (A)</span><input data-wi="amps" type="number" min="0" step="0.1" inputmode="decimal" value="${w.amps||''}"></label>
@@ -1640,6 +1640,7 @@ function bomRows(){
   });
   const wg={};S.wires.forEach(w=>{const c=String(w.color||'').toUpperCase()||'no color',k=w.awg+' AWG '+c;wg[k]=(wg[k]||0)+cutLen(w)});
   Object.keys(wg).sort().forEach(k=>rows.push(['Wire '+k,(wg[k]/12).toFixed(1),'ft','Total of all cuts, with strip allowance']));
+  (S.materials||[]).forEach(m=>rows.push([m.name,m.qty,m.unit,m.spec]));
   return rows;
 }
 function rBom(){
@@ -2414,7 +2415,9 @@ document.addEventListener('input',e=>{
   if(t.id==='bookQ'){const pos=t.selectionStart;rBook();const nq=document.getElementById('bookQ');if(nq){nq.focus();try{nq.setSelectionRange(pos,pos)}catch(_){}}return}
   if(d.book&&d.field){ensureBook();const rec=S.circuitBook.find(x=>x.id===d.book);if(rec&&d.field!=='id'){rec[d.field]=t.value;save()}return} 
 
-  if(t.id==='wireSearch'||t.id==='wireFilter'){if(t.id==='wireSearch')S.wireSearch=t.value;else S.wireFilter=t.value;const pos=t.selectionStart;rWires();const n=document.getElementById(t.id);if(n){n.focus();if(t.id==='wireSearch')try{n.setSelectionRange(pos,pos)}catch(_){}}return}
+  if(t.id==='connectorSearch'){const q=t.value.toLowerCase();document.querySelectorAll('#t-connectors .connector-card').forEach(x=>x.hidden=!x.dataset.cardName.includes(q));document.querySelectorAll('#t-connectors details').forEach(g=>g.hidden=!([...g.querySelectorAll('.connector-card')].some(x=>!x.hidden)));return}
+   if(t.id==='partsSearch'){const q=t.value.toLowerCase();document.querySelectorAll('#t-parts [data-material-name]').forEach(x=>x.hidden=!x.dataset.materialName.includes(q));document.querySelectorAll('#t-parts details').forEach(g=>g.hidden=!([...g.querySelectorAll('[data-material-name]')].some(x=>!x.hidden)));return}
+   if(t.id==='wireSearch'||t.id==='wireFilter'){if(t.id==='wireSearch')S.wireSearch=t.value;else S.wireFilter=t.value;const pos=t.selectionStart;rWires();const n=document.getElementById(t.id);if(n){n.focus();if(t.id==='wireSearch')try{n.setSelectionRange(pos,pos)}catch(_){}}return}
   if(t.id==='lq'||t.id==='libFamily'){const q=(document.getElementById('lq')?.value||'').toLowerCase(),fam=document.getElementById('libFamily')?.value||'';document.querySelectorAll('#lib .connector-card').forEach(x=>{x.hidden=(!!q&&!x.dataset.cardName.includes(q))||(!!fam&&x.dataset.family!==fam)});document.querySelectorAll('#lib .catalog-group').forEach(g=>{const cards=[...g.querySelectorAll('.connector-card')],shown=cards.some(x=>!x.hidden);g.hidden=!shown;if(q&&shown)g.open=true});return}
   if(t.id==='defAwg'){S.def.awg=+t.value;return save()}
   if(t.id==='defColor'){S.def.color=t.value;return save()}
