@@ -33,6 +33,7 @@ module.exports=async function testFormboard(browser,url='http://127.0.0.1:8765/i
   const moreTools=page.locator('.fb-more-tools');
   await moreTools.locator('summary').click();
   assert.ok(await moreTools.locator('.fb-actions').isVisible(),'More tools exposes advanced Layout actions');
+  assert.ok(await act('hardware3d').isVisible(),'3D Hardware Studio is available from Layout tools');
   await moreTools.locator('summary').click();
   const savedProject=()=>page.evaluate(()=>JSON.stringify({state:S,saved:localStorage.getItem(KEY)}));
   const beforeMockup=await savedProject();
