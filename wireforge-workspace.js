@@ -132,7 +132,12 @@ async function importFile(file){
  if(!file)return;
  if(file.size>MAX_IMPORT){showMessage('Import too large. Limit: 8 MB.','error');return}
  try{
-  const raw=JSON.parse(await file.text());
+  let raw=JSON.parse(await file.text()),hdNotes=null;
+  if(window.WF_HD&&WF_HD.isHarnessDesign(raw)){
+   // harness.design export: convert to a Loomwright project first, then use the normal validation below.
+   const conv=WF_HD.convert(raw,{name:String(file.name||'').replace(/\.json$/i,'')});
+   raw={schema:'wireforge.saved-project.v1',version:1,name:conv.project.wfProjectName,project:conv.project};hdNotes=conv.notes;
+  }
   const payload=raw?.schema==='wireforge.saved-project.v1'?raw.project:raw;
   ensureProjectTypes(payload);
   const check=validateBackupObject(payload);
@@ -143,7 +148,7 @@ async function importFile(file){
   S=Object.assign(S,{wfFormboard:null},object,{tab:'project'});
   S.nid=Math.max(Number(S.nid)||0,...S.parts.map(p=>+p.id||0),...S.wires.map(w=>+w.id||0))+1;
   selection=null;pending=null;
-  save();showTab('project');saveStatus();showMessage('Imported project. Choose Save to Browser to keep a named copy.');
+  save();showTab('project');saveStatus();showMessage(hdNotes?('Imported from harness.design. '+hdNotes[0]+' '+(hdNotes.find(n=>/provisional/.test(n))||'')+' Choose Save to Browser to keep a named copy.'):'Imported project. Choose Save to Browser to keep a named copy.');
  }catch(e){showMessage('Import rejected: '+(e?.message||'Invalid JSON project'),'error')}
 }
 function legacyHash(text){

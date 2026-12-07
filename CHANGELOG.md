@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.38 — harness.design import
+- Import project now accepts harness.design JSON (v1.x) directly, as well as Loomwright project files. Converter: `wireforge-hd-import.js`. Connectors, group members (qualified ids), splices, terminals, diodes and resistors become Loomwright parts; wires keep color, gauge (from wire parts) and cavity signals. Lengths stay TBD; missing gauge defaults to 18 AWG and is reported in the import message. Test: `tests/hd-import.test.cjs`.
+
 ## v0.28 — MaxxECU Gen1 RACE prewired pigtails
 - New C1 (48-pin) and C2 (32-pin) pigtail templates, lead search (J4, AIN 4), per-lead spec and provenance. Molex numbers are shown as owner-supplied until confirmed.
 
