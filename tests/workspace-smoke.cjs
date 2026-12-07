@@ -67,6 +67,8 @@ const testFormboard=require('./formboard-browser.cjs');
   await page.locator('#t-connections table').waitFor();
   await page.locator('#t-connections [data-wsort="signal"]').click();
   assert.ok(await page.locator('#t-connections [data-wsort="signal"]').count());
+  assert.ok(await page.locator('#t-connections [data-wsort="ident"]').count());
+  assert.ok(await page.locator('#t-connections [data-swap-wire]').count()>0,'Connections can reverse endpoint direction');
   const pinRows=await page.evaluate(()=>{
    const check=id=>{const p={id:'pin-check-'+id,t:id,x:100,y:100};const pts=T[id].pins.map((_,i)=>anc(p,i));return{cols:T[id].pinGridCols,xs:[...new Set(pts.map(q=>q.x))].length,ys:pts.map(q=>q.y)}};
    return{c1:check('mxrace48'),c2:check('mxrace32')};
