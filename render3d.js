@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-import { hardwareRenderer, hardwareClass } from './render3d-hardware.js?v=038-real-connectors';
+import { hardwareRenderer, hardwareClass } from './render3d-hardware.js?v=039-starter-stud-ports';
 import { cableRenderer } from './render3d-wiring.js';
 import { pigtailGuides } from './render3d-cavities.mjs';
 import { makePair, pairSummary } from './wireforge-dt-model.mjs';
