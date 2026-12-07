@@ -117,6 +117,29 @@ function hardware(family,type,opts){
  if(family==='term')return '<path d="M0-5H16L24-11A14 14 0 1 1 24 11L16 5H0Z" fill="url(#fb-shell)" stroke="#49575e"/><circle cx="33" cy="0" r="6" fill="#e8eef0" stroke="#48575d"/><path d="M3-3H14M3 3H14" stroke="#5f747d"/>';
  if(family==='bulk'||family==='maven')return '<path d="M0-12H13V-19H21L27-23H52L60-17H71V17H60L52 23H27L21 19H13V12H0Z" fill="url(#fb-rubber)" stroke="#101719"/><path d="M21-25V25M49-22V22M54-20V20M60-16V16M65-16V16" stroke="#607078" stroke-width="2"/><path d="M68-17V17" stroke="#b85749" stroke-width="2"/>';
  if(family==='mx')return '<path d="M0-10H15L23-19H37V19H23L15 10H0Z" fill="url(#fb-shell)" stroke="#34414a"/><rect x="37" y="-28" width="73" height="56" rx="5" fill="url(#fb-module)" stroke="#1a252a" stroke-width="2"/><path d="M42-25V25M102-24V24M48-19H96M48-12H96M48-5H96M48 2H96M48 9H96M48 16H96" stroke="#87989c" stroke-opacity=".56" stroke-width="2"/>';
+ if(family==='sens'){
+  const pins=td?.pins||[],n=Math.max(1,pins.length),cols=n<=2?n:n<=4?2:3,rows=Math.ceil(n/cols),pitch=11;
+  const faceX=53,faceY=-rows*pitch/2-5,faceW=cols*pitch+10,faceH=rows*pitch+10;
+  const cavities=pins.map((pin,i)=>{
+   const x=faceX+5+(i%cols)*pitch+pitch/2,y=faceY+5+Math.floor(i/cols)*pitch+pitch/2;
+   return '<circle cx="'+x+'" cy="'+y+'" r="3.1" fill="#101619" stroke="#c4a76e" stroke-width="1.1"/>'+(n<=4?'<circle cx="'+x+'" cy="'+y+'" r="1.1" fill="#d9c08c"/>':'');
+  }).join('');
+  const tpa=n>=3?'<path d="M25-21H45V-16H25Z" fill="#c36b49" stroke="#5d3025" stroke-width="1"/><path d="M27-19H43" stroke="#e9a17f"/>':'';
+  const latch=n>=4?'<path d="M23-19V-27H39L44-22V-19" fill="#626f75" stroke="#20282c" stroke-width="1.5"/><path d="M29-27v-4h9v4" stroke="#9ba7a9" stroke-width="1.4"/>':'<path d="M26-17V-24H43L48-17" fill="#68767b" stroke="#222c30" stroke-width="1.4"/>';
+  const ribs=Array.from({length:4},(_,i)=>'<path d="M'+(13+i*7)+' -13v26" stroke="#1c2529" stroke-width="1.6"/><path d="M'+(14+i*7)+' -13v26" stroke="#758187" stroke-width=".7"/>').join('');
+  return '<path d="M0-6H9L16-13H24V13H16L9 6H0Z" fill="url(#fb-rubber)" stroke="#151c20"/>'+
+   '<path d="M17-16H49L56-10V10L49 16H17Z" fill="url(#fb-shell)" stroke="#26343a" stroke-width="1.5"/>'+
+   '<path d="M22-13H46L51-8V8L46 13H22Z" fill="#414d53" stroke="#202b30"/>'+ribs+
+   '<rect x="'+(faceX-2)+'" y="'+(faceY-2)+'" width="'+(faceW+4)+'" height="'+(faceH+4)+'" rx="3" fill="#252e33" stroke="#9aa5a7" stroke-width="1.2"/>'+
+   '<rect x="'+faceX+'" y="'+faceY+'" width="'+faceW+'" height="'+faceH+'" rx="2" fill="#141b1f" stroke="#0c1114"/>'+cavities+
+   latch+tpa+
+   '<path d="M18 15H49" stroke="#aeb9b9" stroke-width="1.3"/><path d="M19-16v32" stroke="#101719" stroke-width="2"/>';
+ }
+ if(family==='mol'){
+  const n=td?.pins?.length||32,cols=8,rows=Math.ceil(n/cols),pitch=5.6,w=cols*pitch+8,h=rows*pitch+8;
+  const cav=Array.from({length:n},(_,i)=>'<circle cx="'+(33+(i%cols)*pitch)+'" cy="'+(-h/2+4+Math.floor(i/cols)*pitch)+'" r="1.55" fill="#101619" stroke="#a6b2b5" stroke-width=".55"/>').join('');
+  return '<path d="M0-8H12L19-16H27V16H19L12 8H0Z" fill="url(#fb-rubber)" stroke="#151c20"/><rect x="20" y="'+(-h/2-5)+'" width="'+(w+12)+'" height="'+(h+10)+'" rx="5" fill="url(#fb-module)" stroke="#1c272b" stroke-width="1.7"/><rect x="29" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="3" fill="#182126" stroke="#98a5a8"/>'+cav+'<path d="M23 '+(-h/2-7)+'h12v-4h24v4h12" fill="none" stroke="#b4a16d" stroke-width="2"/><path d="M24 '+(h/2+7)+'H'+(w+25)+'" stroke="#7b898d" stroke-width="2"/>';
+ }
  if(family==='pwr')return '<rect x="0" y="-17" width="62" height="34" rx="4" fill="url(#fb-module)" stroke="#25333a"/><path d="M14-5H50M14 0H50M14 5H50" stroke="#b59a68" stroke-width="2"/><rect x="53" y="-13" width="9" height="26" rx="2" fill="#7f3734"/>';
  if(family==='dt'||family==='dtm'||family==='dtp')return '<path d="M0-10H14L20-16H48V16H20L14 10H0Z" fill="url(#fb-shell)" stroke="#45555e"/><path d="M46-15H58L64-10V10L58 15H46Z" fill="url(#fb-shell)" stroke="#47545c"/><path d="M17-14V-23H30L35-18H49V-14" fill="none" stroke="#65767c" stroke-width="3"/><path d="M23-11H45M23 11H45M8-8V8M54-12V12" fill="none" stroke="#e5eff0" stroke-opacity=".6"/><path d="M61-10V10" stroke="#bf764a" stroke-width="2"/>';
  return '<path d="M0-8H10L15-13H42L51-8V8L42 13H15L10 8H0Z" fill="url(#fb-shell)" stroke="#45555e"/><path d="M17-11V11M40-12V12M22-5H36M22 5H36" stroke="#637881"/><path d="M51-6V6" stroke="#34454c" stroke-width="3"/>';
