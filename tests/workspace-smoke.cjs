@@ -13,20 +13,21 @@ const testFormboard=require('./formboard-browser.cjs');
   const original=await page.evaluate(()=>({parts:S.parts.length,wires:S.wires.length,version:APP_VERSION,activeId:S.wfVaultId,saves:WFPro.snapshotList().length}));
   const branchAudit=await page.evaluate(()=>{
    const backup=JSON.stringify({parts:S.parts,wires:S.wires,nid:S.nid,def:S.def,examples:S.examples});
-   const sourceType='mxrace48',source=S.parts.find(p=>p.t===sourceType)||{id:90001,t:sourceType,x:0,y:0,name:'MaxxECU RACE',pl:{}};
-   if(!S.parts.some(p=>p.id===source.id))S.parts.push(source);
-   const sourceIndex=T[sourceType].pins.findIndex(p=>/sensor gnd/i.test(p.l||''));
-   const iat={id:90002,t:'iat2',x:420,y:100,name:'IAT sensor',pl:{}},clt={id:90003,t:'clt2',x:420,y:260,name:'CLT sensor',pl:{}};
-   S.parts.push(iat,clt);computeSides();branchMode=null;selection=null;
+   const sourceType='mxrace48',source={id:-90001,t:sourceType,x:0,y:0,name:'MaxxECU RACE test connector',pl:{}};
+   const iat={id:-90002,t:'iat2',x:420,y:100,name:'IAT sensor test',pl:{}},clt={id:-90003,t:'clt2',x:420,y:260,name:'CLT sensor test',pl:{}},chassis={id:-90004,t:'gnd',x:600,y:360,name:'Chassis ground test',pl:{}};
+   S.parts.push(source,iat,clt,chassis);const sourceIndex=T[sourceType].pins.findIndex(p=>/sensor gnd/i.test(p.l||''));
+   assert.ok(sourceIndex>=0,'MaxxECU main connector exposes its SENSOR GND pin');computeSides();branchMode=null;selection=null;
    startSensorGroundSplit();pinTap(source.id+':'+sourceIndex);pinTap(iat.id+':1');pinTap(clt.id+':1');
+   const beforeChassis=S.wires.length;pinTap(chassis.id+':0');
    const node=S.parts.find(p=>p.t==='sgnd'),branches=S.wires.filter(w=>w.circuitType==='sensor-ground');
-   const result={node:!!node,wires:branches.length,allNamed:branches.every(w=>w.sig==='Sensor GND'),sameNode:node&&branches.every(w=>w.a.p===node.id||w.b.p===node.id),noChassis:branches.every(w=>![...S.parts].some(p=>['gnd','gbus12'].includes(p.t)&&(w.a.p===p.id||w.b.p===p.id))),mode:!!branchMode};
+   const result={node:!!node,wires:branches.length,allNamed:branches.every(w=>w.sig==='Sensor GND'),sameNode:node&&branches.every(w=>w.a.p===node.id||w.b.p===node.id),noChassis:branches.every(w=>![...S.parts].some(p=>['gnd','gbus12'].includes(p.t)&&(w.a.p===p.id||w.b.p===p.id))),chassisBlocked:S.wires.length===beforeChassis,mode:!!branchMode};
    const o=JSON.parse(backup);S.parts=o.parts;S.wires=o.wires;S.nid=o.nid;S.def=o.def;S.examples=o.examples;branchMode=null;selection=null;pending=null;save();renderInsp();draw();return result;
   });
   assert.ok(branchAudit.node,'Sensor-ground workflow creates a dedicated splice component');
   assert.equal(branchAudit.wires,3,'One source trunk and two sensor branches are created');
   assert.ok(branchAudit.allNamed&&branchAudit.sameNode,'All branches share one named SENSOR GND net and splice node');
   assert.ok(branchAudit.noChassis,'Sensor-ground branches remain separate from chassis/engine grounds');
+  assert.ok(branchAudit.chassisBlocked,'The guided sensor-ground tool blocks a chassis-ground destination');
   assert.ok(branchAudit.mode,'Branch mode remains active until explicitly finished');
 
   assert.ok(original.parts>15&&original.wires>15);
