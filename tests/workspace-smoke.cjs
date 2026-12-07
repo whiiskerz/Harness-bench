@@ -61,6 +61,8 @@ const testFormboard=require('./formboard-browser.cjs');
   await page.evaluate(()=>showTab('parts'));
   await page.locator('#connectorSearch').waitFor();
   await page.locator('#partsSearch').waitFor();
+  await page.locator('#t-parts details.parts-section summary').click();
+  assert.ok(await page.locator('#t-parts [data-assigned-part]').count()>0,'Parts view lists assigned harness components');
   await page.evaluate(()=>showTab('connections'));
   await page.locator('#t-connections table').waitFor();
   await page.locator('#t-connections [data-wsort="signal"]').click();
