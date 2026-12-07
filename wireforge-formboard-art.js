@@ -72,9 +72,21 @@ function hardware(family,type,opts){
  const td=typeof T!=='undefined'?T[type]:null;
  if(td&&td.pins&&(/^usr/.test(type)||/^(cust|bulk)\d+$/.test(type)))return genericConnector(td,!!(opts&&opts.rear));
  if(type==='mxrace32'||type==='mxrace48'||type==='mxpig32'||type==='mxpig48'){
-  const w=type==='mxrace48'||type==='mxpig48'?94:76;
-  const ribs=Array.from({length:7},(_,i)=>'<path d="M'+(23+i*6)+' -15v22" stroke="#141719" stroke-width="3"/><path d="M'+(24+i*6)+' -15v22" stroke="#4b5154"/>').join('');
-  return '<path d="M0-7H10L18-17H'+w+'V17H18L10 7H0Z" fill="url(#fb-module)" stroke="#131719" stroke-width="2"/>'+ribs+'<rect x="'+(w-12)+'" y="-19" width="12" height="38" rx="2" fill="#25292c" stroke="#121517"/><path d="M18-15l5-15h'+(w-38)+'l9 11v6h-5l-8-10H27l-4 10Z" fill="#626a70" stroke="#272d30"/><rect x="30" y="-28" width="14" height="6" rx="1" fill="#a64a34"/><path d="M21 13H'+(w-15)+'" stroke="#697177"/>';
+  const pins=td?.pins||[],count=pins.length||(type.endsWith('48')?48:32);
+  const cols=count>=48?8:8,rows=Math.ceil(count/cols),w=count>=48?104:92,h=Math.min(42,rows*5.4+9);
+  const cavities=Array.from({length:count},(_,i)=>{
+   const col=i%cols,row=Math.floor(i/cols),x=31+col*7.0,y=-h/2+5+row*5.4;
+   return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.65" fill="#111719" stroke="#9aa6aa" stroke-width=".65"/>';
+  }).join('');
+  const rib=Array.from({length:8},(_,i)=>'<path d="M'+(18+i*9)+' '+(-h/2-5)+'v-3h5v3" fill="none" stroke="#68767c" stroke-width="1.5"/>').join('');
+  return '<path d="M0-7H9L16-15H'+(w-3)+'V15H16L9 7H0Z" fill="url(#fb-rubber)" stroke="#111719" stroke-width="1.8"/>'+
+   '<rect x="13" y="'+(-h/2-8)+'" width="'+(w-15)+'" height="'+(h+16)+'" rx="5" fill="url(#fb-module)" stroke="#12191d" stroke-width="2"/>'+
+   '<rect x="22" y="'+(-h/2-3)+'" width="'+(w-29)+'" height="'+(h+6)+'" rx="3" fill="#303a3e" stroke="#879399" stroke-width="1.1"/>'+
+   '<rect x="25" y="'+(-h/2)+'" width="'+(w-35)+'" height="'+h+'" rx="2" fill="#20282c" stroke="#101619"/>'+cavities+
+   '<path d="M'+(w-10)+' '+(-h/2-6)+'v'+(h+12)+'" stroke="#101719" stroke-width="3"/>'+rib+
+   '<path d="M20 '+(h/2+7)+'H'+(w-14)+'" stroke="#a4afb1" stroke-width="2"/>'+
+   '<rect x="25" y="'+(-h/2-13)+'" width="18" height="5" rx="1.5" fill="#b85a43" stroke="#60362e"/>'+
+   '<path d="M'+(w-23)+' '+(-h/2-13)+'h12v5h-12z" fill="#c2a86c" stroke="#625438"/>';
  }
  if(type==='dt04_4p'||type==='dt06_4s'){
   const plug=type==='dt06_4s',tone=plug?'#c9733a':'#2c9a90';
