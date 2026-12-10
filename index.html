@@ -1370,6 +1370,7 @@ function renderLib(){
   {name:'MaxxECU Gen1 RACE · ECU connectors',ids:ids('MaxxECU Gen1 RACE connectors'),open:true},
   {name:'Deutsch HD30 · shell 24 insert configurations',ids:ids('DEUTSCH HD30 · shell size 24'),open:true},
   {name:'Maven circular connectors',ids:uniq([...ids('Maven connectors · single'),...ids('Maven connectors · dual')]),open:true},
+  {name:'MIL-DTL-26482 · MS3476 circular connectors',ids:ids('Circular MIL-DTL-26482 (bulkhead / plug kits)'),open:true},
   {name:'Deutsch DT sealed connectors',ids:ids('Deutsch DT'),open:true},
   {name:'LS engine-side connectors',ids:ids('Engine side (LS)'),open:false},
   {name:'MaxxECU peripherals',ids:ids('MaxxECU LS harness').filter(id=>['mxpedal','mxwbo'].includes(id)),open:false},
@@ -1423,6 +1424,7 @@ function renderCatalogTab(kind){
    {name:'Deutsch DTP · size 12',ids:GROUPS.find(g=>g.name==='Deutsch DTP')?.ids||[]},
    {name:'Deutsch HD30 firewall connectors',ids:GROUPS.filter(g=>g.name.toLowerCase().includes('hd30')).flatMap(g=>g.ids)},
    {name:'Maven circular connectors',ids:GROUPS.filter(g=>g.name.toLowerCase().includes('maven')).flatMap(g=>g.ids)},
+   {name:'MIL-DTL-26482 · MS3476 circular connectors',ids:GROUPS.find(g=>g.name==='Circular MIL-DTL-26482 (bulkhead / plug kits)')?.ids||[]},
    {name:'MaxxECU and LS interfaces',ids:[...(GROUPS.find(g=>g.name==='MaxxECU Gen1 RACE connectors')?.ids||[]),...(GROUPS.find(g=>g.name==='MaxxECU LS harness')?.ids||[]),...(GROUPS.find(g=>g.name==='Engine side (LS)')?.ids||[])]}
   ].filter(g=>g.ids.length);
   const custom=Object.keys(S.wfCustom||{}).filter(id=>T[id]);
