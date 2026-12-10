@@ -71,6 +71,11 @@ function genericConnector(t,rear){
 function hardware(family,type,opts){
  const td=typeof T!=='undefined'?T[type]:null;
  if(td&&td.pins&&(/^usr/.test(type)||/^(cust|bulk)\d+$/.test(type)))return genericConnector(td,!!(opts&&opts.rear));
+if(td&&td.circ&&typeof WF_MS3476!=='undefined'){
+  const M=WF_MS3476,pts=td.circ==='male'?M.male:M.female,k=2.3,cx=62,rear=!!(opts&&opts.rear);
+  const dots=pts.map(([x,y],i)=>'<circle cx="'+(cx+(rear?-x:x)*k).toFixed(1)+'" cy="'+(y*k).toFixed(1)+'" r="3.1" fill="'+(td.circ==='male'?'#c8a34a':'#12181b')+'" stroke="#9aa6aa" stroke-width=".7" data-cav-i="'+i+'"/>').join('');
+  return '<path d="M0-7H14L26-14V14L14 7H0Z" fill="url(#fb-rubber)" stroke="#161b1d"/><circle cx="'+cx+'" cy="0" r="'+(M.shellDia/2*k+5).toFixed(1)+'" fill="url(#fb-shell)" stroke="#45555e" stroke-width="2"/><circle cx="'+cx+'" cy="0" r="'+(M.shellDia/2*k).toFixed(1)+'" fill="#20282c" stroke="#101619"/><rect x="'+(cx-4.3)+'" y="'+(M.keyY*k-3)+'" width="8.6" height="6.4" fill="#12181b" stroke="#6b7c84"/>'+dots+'<g data-face="'+(rear?'rear':'front')+'"></g>';
+ }
  if(type==='mxrace32'||type==='mxrace48'||type==='mxpig32'||type==='mxpig48'){
   const pins=td?.pins||[],count=pins.length||(type.endsWith('48')?48:32);
   const cols=count>=48?8:8,rows=Math.ceil(count/cols),w=count>=48?104:92,h=Math.min(42,rows*5.4+9);

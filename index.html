@@ -382,13 +382,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 :root[data-wf-finish="stealth"]:not([data-theme="light"]) #wf3dProLaunch{background:linear-gradient(130deg,#f4f6f9,#a9bccb);color:#19212b;border-color:#d5e3eb}
 @media(max-width:720px){.wf-finish-choice{width:100%;justify-content:space-between;margin:0}#wfEditorFinish{flex:1;max-width:220px}}
 </style>
-<link rel="stylesheet" href="./wireforge-workspace.css?v=037-lead">
-<link rel="stylesheet" href="./wireforge-blueprint.css?v=037-lead">
+<link rel="stylesheet" href="./wireforge-workspace.css?v=038-circ">
+<link rel="stylesheet" href="./wireforge-blueprint.css?v=038-circ">
 <link rel="stylesheet" href="./wireforge-formboard.css?v=041-clean-layout">
-<link rel="stylesheet" href="./wireforge-premium.css?v=037-lead">
-<link rel="stylesheet" href="./wireforge-dt-visual.css?v=037-lead">
+<link rel="stylesheet" href="./wireforge-premium.css?v=038-circ">
+<link rel="stylesheet" href="./wireforge-dt-visual.css?v=038-circ">
+<script src="./wireforge-ms3476.js?v=038-circ"></script>
 <script>
-const APP_VERSION='0.54.0-shielded-wire-construction';
+const APP_VERSION='0.55.0-ms3476-plugs';
 const CREATOR_HANDLE='@whiiskerzbuilt';
 document.getElementById('appVersion').textContent='v'+APP_VERSION;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -582,6 +583,10 @@ const hd30DualPairs=[
  ['24-9','24-21'],['24-14','24-23'],['24-16','24-31'],['24-19','24-29'],['24-18','24-21']
 ];
 group('DEUTSCH HD30 · shell size 24',hd30Single.concat(hd30DualPairs.map((a,i)=>hd30Part('hd30d_'+i,a))));
+group('Circular MIL-DTL-26482 (bulkhead / plug kits)',[
+ {id:'ms3476_61s',name:'MS3476A24-61S · 61-way plug (female / sockets)',fam:'circ',sub:'MIL-DTL-26482 Series 2, size 24, insert 24-61, bayonet, class A',pn:'MS3476A24-61S',desc:'Straight plug kit, rear-release crimp socket contacts (61 x size 20). Cavity labels per MIL-STD-1669. Contacts, backshell and seal sizing TBD.',circ:'female',seal:true,pins:WF_MS3476.labels.map(p=>({p,l:''}))},
+ {id:'ms3476_61p',name:'MS3476A24-61P · 61-way plug (male / pins)',fam:'circ',sub:'MIL-DTL-26482 Series 2, size 24, insert 24-61, bayonet, class A',pn:'MS3476A24-61P',desc:'Straight plug kit, rear-release crimp pin contacts (61 x size 20). Cavity labels per MIL-STD-1669. Contacts, backshell and seal sizing TBD.',circ:'male',seal:true,pins:WF_MS3476.labels.map(p=>({p,l:''}))}
+]);
 
 /* ---------- state ---------- */
 const mkW=(a,b,o)=>Object.assign({id:0,a,b,sig:'',awg:18,color:'',len:0,amps:0,fuse:'',fa:0},o);
@@ -2883,7 +2888,7 @@ if(S.tab==='draw'&&!S.view)requestAnimationFrame(fit);
 </script>
 
 <input type="file" id="wfOpenImport" accept=".json,application/json" hidden aria-label="Import Loomwright or harness.design project JSON"><div id="wfProToast" class="wf-pro-toast" role="status" aria-live="polite" hidden></div><script src="./wireforge-hd-import.js?v=038-hd" defer></script><script src="./wireforge-workspace.js?v=039-continuous-recovery" defer></script>
-<script src="./wireforge-library.js?v=037-lead" defer></script><script src="./wireforge-export.js?v=037-lead" defer></script><script src="./wireforge-pigtails.js?v=037-lead" defer></script><script src="./wireforge-blueprint.js?v=037-lead" defer></script><script src="./wireforge-formboard-art.js?v=043-real-connectors" defer></script><script src="./wireforge-hd30-demo.js?v=037-lead" defer></script><script src="./wireforge-formboard.js?v=046-schematic-flow-sensors" defer></script>
-<script type="module" src="./wireforge-dt-assemblies.js?v=037-lead"></script>
+<script src="./wireforge-library.js?v=038-circ" defer></script><script src="./wireforge-export.js?v=038-circ" defer></script><script src="./wireforge-pigtails.js?v=038-circ" defer></script><script src="./wireforge-blueprint.js?v=038-circ" defer></script><script src="./wireforge-formboard-art.js?v=043-real-connectors" defer></script><script src="./wireforge-hd30-demo.js?v=038-circ" defer></script><script src="./wireforge-formboard.js?v=046-schematic-flow-sensors" defer></script>
+<script type="module" src="./wireforge-dt-assemblies.js?v=038-circ"></script>
 <script src="./wireforge-sheets.js?v=001-split-sheets"></script>
 </body></html>

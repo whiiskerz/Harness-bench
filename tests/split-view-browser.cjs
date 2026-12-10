@@ -6,6 +6,8 @@ module.exports=async function testSplit(browser,url){
  const base=url.split('#')[0];
  try{
   await page.goto(base,{waitUntil:'domcontentloaded'});await page.evaluate(()=>{try{localStorage.clear()}catch(e){}});
+  await page.goto(base,{waitUntil:'domcontentloaded'});await page.evaluate(()=>showTab('vault')).catch(()=>{});
+  await page.locator('[data-wfv="blank"]').first().evaluate(b=>b.click());
   await page.goto(base+'#studio',{waitUntil:'domcontentloaded'});await page.waitForSelector('.ds-shell');
   await page.locator('.ds-first [data-fb="loadHD30Demo"]').tap();await page.waitForSelector('.ds-modes');
   const labels=await page.locator('.ds-modes button').allTextContents();

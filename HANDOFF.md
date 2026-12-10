@@ -51,3 +51,8 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - Sheet discrepancy: two copies of the sheet differ on A19 (E3) and A30 (H2); filled copy used.
 - Demo "MaxxECU flying lead / bulkhead" (`loadFlyingLeadDemo`): 38 engine-bay circuits cross an HD30 plug, grouped injectors / ignition / throttle motor / sensors / trigger / knock / wideband / CAN; EGT, spare I/O unused (restorable); 12V ECU, shield GND and engine grounds stay off the bulkhead. PROPOSED, nothing approved. Lengths 450 mm placeholder (needs measuring).
 - Test: tests/flying-lead-browser.cjs (chained).
+
+## v0.38.0-circ
+- New parts `ms3476_61s` (female sockets) and `ms3476_61p` (male pins): MS3476A24-61 plug kits, 61 x size 20, MIL-STD-1669 labels A-Z, a-z, AA-PP (I/O/Q/l skipped). Labels and face geometry (wireforge-ms3476.js) taken from the harness.design Parts Catalog; verify against the Amphenol/MIL drawing before commercial release. Circular face graphic with `data-cav-i` per contact (tap-wire overlay works).
+- Not yet: MS3474 wall receptacle, backshell/contacts/seals, per-contact sizes.
+- wiring.studio parity plan (docs read in chunks): see below.
