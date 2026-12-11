@@ -295,7 +295,7 @@ function nodeMarkup(n,p,neighbors,project,orbit){
 function scene(g,report){
  const wpLive=view.drag?.type==='wp'&&view.drag.to;
  const moved=view.drag&&['node','nodes'].includes(view.drag.type)&&view.drag.to,reshaped=view.drag?.type==='bend'&&view.drag.to;
- const movedIds=moved?(view.drag.type==='nodes'?view.drag.ids:[view.drag.id]):[];const nodes=g.nodes.map(n=>moved&&movedIds.includes(n.id)?{...n,x:n.x+view.drag.to.x,y:n.y+view.drag.to.y}:n);
+ const movedIds=moved?(view.drag.type==='nodes'?view.drag.ids:[view.drag.id]):[];const nodes=g.nodes.map(n=>moved&&movedIds.includes(n.id)?{...n,x:view.drag.type==='nodes'?n.x+view.drag.to.x:view.drag.to.x,y:view.drag.type==='nodes'?n.y+view.drag.to.y:view.drag.to.y}:n);
  const ns=new Map(nodes.map(n=>[n.id,n])),parts=lookup(),neighbors=new Map();
  const tw=S.wires.find(w=>key(w.id)===view.trace),tchain=tw?chain(tw):[];
  const active=new Set(report.rows.filter(r=>tchain.includes(r.w)).flatMap(r=>r.route?.map(s=>s.id)||[]));
