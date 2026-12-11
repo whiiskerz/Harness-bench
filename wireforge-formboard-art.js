@@ -73,7 +73,7 @@ function hardware(family,type,opts){
  if(td&&td.pins&&(/^usr/.test(type)||/^(cust|bulk)\d+$/.test(type)))return genericConnector(td,!!(opts&&opts.rear));
 if(td&&td.circ&&typeof WF_MS3476!=='undefined'){
   const M=WF_MS3476,pts=td.circ==='male'?M.male:M.female,k=2.3,cx=62,rear=!!(opts&&opts.rear);
-  const dots=pts.map(([x,y],i)=>'<circle cx="'+(cx+(rear?-x:x)*k).toFixed(1)+'" cy="'+(y*k).toFixed(1)+'" r="3.1" fill="'+(td.circ==='male'?'#c8a34a':'#12181b')+'" stroke="#9aa6aa" stroke-width=".7" data-cav-i="'+i+'"/>').join('');
+  const dots=pts.map(([x,y],i)=>{const px=cx+(rear?-x:x)*k,py=y*k,label=M.labels?.[i]||String(i+1);return '<g data-cav-i="'+i+'"><title>Cavity '+label+'</title><circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="3.1" fill="'+(td.circ==='male'?'#c8a34a':'#12181b')+'" stroke="#9aa6aa" stroke-width=".7"/><text x="'+(px+3.5).toFixed(1)+'" y="'+(py+1.1).toFixed(1)+'" font-size="3.4" font-family="monospace" font-weight="700" fill="#e8eff1" stroke="#172126" stroke-width=".65" paint-order="stroke" pointer-events="none">'+label+'</text></g>';}).join('');
   return '<path d="M0-7H14L26-14V14L14 7H0Z" fill="url(#fb-rubber)" stroke="#161b1d"/><circle cx="'+cx+'" cy="0" r="'+(M.shellDia/2*k+5).toFixed(1)+'" fill="url(#fb-shell)" stroke="#45555e" stroke-width="2"/><circle cx="'+cx+'" cy="0" r="'+(M.shellDia/2*k).toFixed(1)+'" fill="#20282c" stroke="#101619"/><rect x="'+(cx-4.3)+'" y="'+(M.keyY*k-3)+'" width="8.6" height="6.4" fill="#12181b" stroke="#6b7c84"/>'+dots+'<g data-face="'+(rear?'rear':'front')+'"></g>';
  }
  if(type==='mxrace32'||type==='mxrace48'||type==='mxpig32'||type==='mxpig48'){
