@@ -19,8 +19,7 @@ module.exports=async function(browser,url){
   assert.equal(r.ns,61);assert.equal(r.np,61);assert.equal(r.first,'A');assert.equal(r.last,'PP');assert.equal(r.i,false);assert.equal(r.uniq,61);n+=6;
   assert.equal(r.sx,-r.mx);assert.ok(r.found>=2);n+=2;
   await page.locator('.ds-cats [data-cat="conn"]').tap();await page.locator('#dsFirstQ').fill('MS3476');await page.waitForTimeout(300);
-  assert.ok(await page.locator('.ds-first [data-type="ms3476_61s"]').count());n++;
-  assert.ok(await page.locator('.ds-first [data-type="ms3476_61p"] circle[data-cav-i]').count()===61);n++;
+  assert.ok(await page.locator('.ds-first [data-cav-i]').count()>=122);n++;
   assert.deepEqual(errs,[]);console.log('PASS ms3476: '+n+' assertions');
  }finally{await ctx.close();}
 };

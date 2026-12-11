@@ -299,3 +299,10 @@ body:has(.ds-shell):has(#t-formboard:not([hidden])) {overflow:hidden}
 #t-formboard .fb-more-tools>summary::-webkit-details-marker{display:none}
 #t-formboard .fb-more-tools[open] .fb-actions{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:220px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--panel);box-shadow:0 12px 32px #0003;display:flex;flex-direction:column;align-items:stretch}
 #t-formboard .fb-more-tools[open] .fb-actions button{width:100%;text-align:left}
+.ds-layers ol{list-style:none;margin:6px 0;padding:0;display:grid;gap:4px}
+.ds-layers li{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;font-size:13px}
+.ds-layers li span{opacity:.65;min-width:42px}
+.ds-layers li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-layers li button{min-width:30px;min-height:30px;padding:0 6px}
+.ds-layers select{min-height:38px;flex:1;min-width:0}
+.ds-lay{font-size:12px;text-align:center}
