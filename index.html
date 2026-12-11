@@ -901,7 +901,7 @@ function bgeo(p){
     const rows=Math.ceil(b.m/(b.m>14?2:1));b.leg=cy+b.R+18;b.rows=rows;y=b.leg+rows*12+14});
   res.legend=info.map(b=>({y:b.leg,cols:b.m>14?2:1,ids:b.ids}));res.h=y;return BG[key]=res;
 }
-const pinY=(p,i)=>{const t=T[p.t];if(t.bulk)return p.y+bgeo(p).pos[i].y;if(['mxrace48','mxrace32','mxpig48','mxpig32'].includes(p.t)){const cols=t.pinGridCols||8,grh=t.gridRowH||38,row=Math.floor(i/cols);return p.y+HDR+7+row*grh+grh/2;}return p.y+HDR+8+i*rowH(t)+rowH(t)/2+gapOf(t,i)};
+const pinY=(p,i)=>{const t=T[p.t];if(t.bulk)return p.y+bgeo(p).pos[i].y;if(['mxrace48','mxrace32','mxpig48','mxpig32'].includes(p.t)){const cols=t.pinGridCols||8,grh=t.gridRowH||38,row=Math.floor(i/cols);return p.y+HDR+7+row*grh+grh/2-1;}return p.y+HDR+8+i*rowH(t)+rowH(t)/2+gapOf(t,i)};
 let SIDE={};
 function computeSides(){
   SIDE={};
@@ -1080,6 +1080,17 @@ function draw(){
   });
   LP.tubes.forEach(t=>out.push(tubeSVG(t)));
   S.parts.forEach(p=>{if(!T[p.t].bulk)out.push(partSVG(p))});
+  // Draw explicit wire terminals above connector artwork so every cavity's
+  // endpoint remains visible regardless of the connector-face grid.
+  S.parts.forEach(p=>{
+    if(!['mxrace48','mxrace32','mxpig48','mxpig32'].includes(p.t))return;
+    const t=T[p.t],left=(SIDE[p.id]||'R')==='L',cw=t.gridCellW||62,cols=t.pinGridCols||1,grh=t.gridRowH||34,x0=p.x+20;
+    t.pins.forEach((pin,i)=>{
+      const col=i%cols,row=Math.floor(i/cols),x=x0+col*cw+(left?-8:cw+4),y=p.y+HDR+7+row*grh+grh/2-1;
+      const used=usedOn(p.id,i).length>0,pd=pending===p.id+':'+i;
+      out.push(`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="7.2" fill="var(--panel2)" stroke="var(--accent)" stroke-width="2.2"/><circle cx="${x}" cy="${y}" r="2.8" fill="${pd?'var(--accent)':used?'var(--fg)':'var(--mute)'}"/><title>${esc(p.name)} · cavity ${esc(pin.p)} · ${esc(plabel(p,i)||'Unassigned')}</title></g>`);
+    });
+  });
   out.push(handles.join(''));
   out.push('</g>');
   cv.innerHTML=out.join('');
