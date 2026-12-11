@@ -15,6 +15,8 @@ let currentBrowser;
  assert.equal(first.src,94);
  assert.equal(await page.locator('#wfAdvancedNav').isHidden(),true,'Extra utilities start tucked away');
  await page.evaluate(()=>showTab('formboard'));
+ await page.locator('[data-fb="advanced"]').click();
+ await page.locator('.fb-workspace').waitFor();
  const more=page.locator('.fb-more-tools');
  await more.locator('summary').click();
  assert.ok(await more.locator('.fb-actions').isVisible(),'Specialized Layout tools expand from More tools');
