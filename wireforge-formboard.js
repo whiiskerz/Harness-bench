@@ -203,13 +203,14 @@ function branchMarkup(bundle,c,active,orbit){
  if((view.look==='wires'?!s.collapsed:!!s.expanded)&&!orbit&&members.length&&!view.advanced)return wiresMarkup(bundle,c,active);
  const selected=view.chosen?.id===s.id;
  const traced=active.has(s.id);
- const width=Math.min(20,6+Math.sqrt(members.length)*1.65);
- const d=c.path,mid=orbit?null:c.sample(.5),sleeve=s.sleeve||'',covered=!!sleeve;
+ const baseW=Math.min(20,6+Math.sqrt(members.length)*1.65),sleeve0=s.sleeve||'';
+ const width=sleeve0&&!orbit?Math.max(11,baseW+3):baseW;
+ const d=c.path,mid=orbit?null:c.sample(.5),sleeve=sleeve0,covered=!!sleeve;
  const belt=s.label||s.id.toUpperCase();
  const dim=s.wfDemoMm?String(s.wfDemoMm)+' mm':positive(s.length)?num(s.length)+' in':'TBD';
  let labelAngle=orbit?0:angle(c.sample(.44),c.sample(.56));
  if(Math.abs(labelAngle)>90)labelAngle+=180;
- const shell=traced?'#007d70':selected?'#008d82':covered?'#162329':'#273940';
+ const shell=traced?'#007d70':covered?'#0a0e10':selected?'#008d82':'#273940';
  const accent=traced||selected?'#6be8d5':'#899ca2';
  const textAngle=Math.abs(labelAngle)>63?0:labelAngle;
  const studioLabel=!view.advanced&&view.details&&!orbit;
@@ -235,9 +236,11 @@ function branchMarkup(bundle,c,active,orbit){
  const handle=selected&&!orbit?`<circle data-bend="${h(s.id)}" cx="${mid.x}" cy="${mid.y}" r="7" fill="#eafff8" stroke="#007f77" stroke-width="2"><title>Drag to reshape branch</title></circle>`:'';
  return `<g data-seg="${h(s.id)}" ${view.trace&&!traced&&!selected?'opacity=".47"':''}><title>${h(belt)} · ${h(dim)} · ${members.length} wires</title>
  <path d="${d}" stroke="transparent" stroke-width="${Math.max(26,width+8)}" fill="none"/>
+ ${covered&&(selected||traced)?`<path d="${d}" stroke="#6be8d5" stroke-opacity=".38" stroke-width="${width+7}" stroke-linecap="round" fill="none" pointer-events="none"/>`:''}
  <path d="${d}" stroke="${shell}" stroke-width="${width}" stroke-linecap="round" fill="none"/>
- <path d="${d}" stroke="${accent}" stroke-opacity=".52" stroke-width="${width*.52}" stroke-linecap="round" fill="none"/>
- <path d="${d}" stroke="${shell}" stroke-opacity=".64" stroke-width="${width*.31}" stroke-linecap="round" fill="none"/>
+ ${covered?`<path d="${d}" stroke="#2a3338" stroke-width="${width*.78}" stroke-linecap="round" fill="none" pointer-events="none"/><path d="${d}" stroke="#05080a" stroke-opacity=".85" stroke-width="${width*.34}" stroke-linecap="round" fill="none" transform="translate(0 ${width*.26})" pointer-events="none"/><path d="${d}" stroke="#ffffff" stroke-opacity=".3" stroke-width="${Math.max(1.4,width*.13)}" stroke-linecap="round" fill="none" transform="translate(0 ${-width*.26})" pointer-events="none"/>`:`<path d="${d}" stroke="${accent}" stroke-opacity=".52" stroke-width="${width*.52}" stroke-linecap="round" fill="none"/>
+ <path d="${d}" stroke="${shell}" stroke-opacity=".64" stroke-width="${width*.31}" stroke-linecap="round" fill="none"/>`}
+ ${covered&&!orbit&&Math.hypot(c.b.x-c.a.x,c.b.y-c.a.y)>170?`<path id="sp_${h(s.id)}" d="${d}" fill="none" stroke="none"/><text font-size="${Math.min(8.5,width*.62)}" font-weight="700" fill="#aeb8bd" fill-opacity=".85" letter-spacing=".3" pointer-events="none"><textPath href="#sp_${h(s.id)}" startOffset="27%" text-anchor="middle" dominant-baseline="central">${h(sleeve+(positive(s.length)||s.wfDemoMm?' · '+dim:''))}</textPath></text>`:''}
  ${covered&&/split|braid/i.test(sleeve)?`<path d="${d}" stroke="#759096" stroke-opacity=".5" stroke-width="${width*.66}" stroke-dasharray="1.5 3" fill="none"/>`:''}
  ${skin}${ends}${labels}${loopMark}${handle}${wpHandles}</g>`;
 }
