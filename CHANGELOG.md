@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.56.0 — Physical design workspace
+- Made the visual Design workspace the default Layout experience, keeping the advanced engineering view available from Project tools.
+- Added Shift-click and Shift-drag marquee multi-selection, group/ungroup actions, group name tags, and moving grouped components together. Group membership is stored with the project state.
+- Improved the physical formboard's 24-61 circular MS3476 drawing with the exact cavity labels from the connector insert data, while preserving the pin/socket face orientation and existing wiring assignments.
+- Updated the app and asset cache versions so the new canvas and connector artwork load after deployment.
+- The connector illustrations are vector representations based on the local part/cavity library; confirm manufacturer part numbers, keying, and mating-face orientation before fabrication.
+
 ## v0.38.1 — Designer freeze fix
 - Fixed the Harness Designer (and Wire list, BOM, Loom Studio, Test Sim) hanging on harnesses with ~90+ wires. The orthogonal router rebuilt every connector's artwork (`dims`/`mockArt`) for every route candidate; part sizes and obstacle rectangles are now computed once per layout (`routeParts`). Opens in about 1 s on the 68-part / 98-wire LS E90 harness.
 - Added `exports/LS_E90_MaxxECU_ZF8HP-wired-Loomwright-v2.json`, rebuilt from the live harness.design document.
