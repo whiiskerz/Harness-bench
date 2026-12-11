@@ -116,6 +116,7 @@ test('Power budget groups are described as segment-level estimates, not safety c
 
 test('MaxxECU connector grids use square cavities and visible terminal markers', () => {
   assert.ok(html.includes('loomwright-polish.css'), 'the shared polish layer is loaded by the main app');
+  assert.ok(html.includes('0.58.0-workspace-polish'), 'the release version is visible in the app');
   for (const type of ['mxrace48','mxrace32','mxpig48','mxpig32']) {
     const start = script.indexOf("id:'" + type + "'");
     assert.notEqual(start, -1, 'missing connector definition ' + type);
@@ -124,5 +125,5 @@ test('MaxxECU connector grids use square cavities and visible terminal markers',
   }
   assert.ok(script.includes('r="8.5" fill="var(--panel2)" stroke="var(--accent)" stroke-width="2.6"'),
     'every cavity terminal marker must remain high contrast above the connector face');
-  assert.ok(html.includes('loomwright-polish.css?v=001-workspace-system'), '3D and 2D share the same visual system');
+  assert.ok(html.includes('loomwright-polish.css?v=002-workspace-system'), '3D and 2D share the same visual system');
 });
