@@ -1088,7 +1088,7 @@ function draw(){
     t.pins.forEach((pin,i)=>{
       const col=i%cols,row=Math.floor(i/cols),x=x0+col*cw+(left?-8:cw+4),y=p.y+HDR+7+row*grh+grh/2-1;
       const used=usedOn(p.id,i).length>0,pd=pending===p.id+':'+i;
-      out.push(`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="8.5" fill="var(--panel2)" stroke="var(--accent)" stroke-width="2.6"/><circle cx="${x}" cy="${y}" r="2.8" fill="${pd?'var(--accent)':used?'var(--fg)':'var(--mute)'}"/><title>${esc(p.name)} · cavity ${esc(pin.p)} · ${esc(plabel(p,i)||'Unassigned')}</title></g>`);
+      out.push(`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="8.5" fill="var(--panel2)" stroke="var(--accent)" stroke-width="2.6"/><circle cx="${x}" cy="${y}" r="3.6" fill="${pd?'var(--accent)':used?'var(--good)':'var(--mute)'}"/><title>${esc(p.name)} · cavity ${esc(pin.p)} · ${esc(plabel(p,i)||'Unassigned')}</title></g>`);
     });
   });
   out.push(handles.join(''));
