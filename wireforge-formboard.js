@@ -1544,10 +1544,10 @@ function loadLSStarterHarness(){
  const inj=[],coils=[];
  [1,3,5,7].forEach((c,i)=>{const y=-380+i*88;const j=addPart('inj2','EV1 injector · cylinder '+c,1190,y);const q=addPart('d510c','GM LS D510C coil · cylinder '+c,1450,y);inj[c]=j;coils[c]=q;link(branchBank1,partNode(j),'');link(branchBank1,partNode(q),'');});
  [2,4,6,8].forEach((c,i)=>{const y=170+i*88;const j=addPart('inj2','EV1 injector · cylinder '+c,1190,y);const q=addPart('d510c','GM LS D510C coil · cylinder '+c,1450,y);inj[c]=j;coils[c]=q;link(branchBank2,partNode(j),'');link(branchBank2,partNode(q),'');});
- const crank=addPart(gen4?'crank3g4':'crank3g3','Crank sensor · '+pattern+' · 3-wire Hall',1190,-720);
- const cam=addPart(gen4?'cam3g4':'cam3g3','Cam sensor · '+pattern+' · 3-wire Hall',1450,-720);
- const oil=addPart('oilp3','Oil pressure sensor · 3-wire',1190,520);
- const mapS=addPart('map3','MAP sensor · 3-wire',1450,520);
+ const crank=addPart(gen4?'crank3g4':'crank3g3','Crank sensor · '+pattern+' · 3-wire Hall',1190,gen4?-720:520);
+ const cam=addPart(gen4?'cam3g4':'cam3g3','Cam sensor · '+pattern+' · 3-wire Hall',1450,gen4?520:-720);
+ const oil=addPart('oilp3','Oil pressure sensor · 3-wire',1190,-520);
+ const mapS=addPart('map3','MAP sensor · 3-wire',1450,-520);
  const iat=addPart('iat2','IAT sensor · 2-wire thermistor',1190,760);
  const clt=addPart('clt2','Coolant temperature sensor · 2-wire thermistor',1450,760);
  const etb=addPart('etb6','LS electronic throttle body · 6-way',1190,1020);
