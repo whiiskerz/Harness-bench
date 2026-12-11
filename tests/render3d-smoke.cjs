@@ -23,6 +23,8 @@ let activeBrowser=null;
  assert.ok(original.parts>1,'starter project should contain parts');
  assert.ok(original.wires>1,'starter project should contain wires');
  await page.evaluate(()=>showTab('formboard'));
+ await page.locator('[data-fb="advanced"]').click();
+ await page.locator('.fb-workspace').waitFor();
  await page.locator('.fb-more-tools summary').click();
  await page.locator('[data-fb="hardware3d"]').click();
  await page.waitForURL('**/render3d.html',{timeout:20000});
