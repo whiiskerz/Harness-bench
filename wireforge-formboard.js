@@ -1534,7 +1534,8 @@ function loadLSStarterHarness(){
  link(branchFront,branchPedal,'L08 · DBW pedal');
  [fuse,efiRelay,startRelay,keyOn,crankReq,battery,starter,altLug,altPlug,switched12].forEach(p=>link(branchPower,partNode(p),''));
  [engineGnd,groundBus].forEach(p=>link(branchGround,partNode(p),''));
- [sensor5v,sensorGnd].forEach(p=>link(branchFront,partNode(p),''));
+ const etbGnd=addPart('splice','ETB dedicated low-reference branch',1080,1020);
+ [sensor5v,sensorGnd,etbGnd].forEach(p=>link(branchFront,partNode(p),''));
  link(branchRear,partNode(triggerGnd),'');
  link(branchMain,partNode(coilLow),'Coil low-reference return branch');
  const inj=[],coils=[];
@@ -1570,6 +1571,7 @@ function loadLSStarterHarness(){
  wire(ecu,e(29),startRelay,1,'P10','ECU starter low-side output → starter relay terminal 85',20,'VIO',loom.start);
  wire(startRelay,3,starter,1,'P11','Starter relay terminal 87 → starter S terminal',14,'PUR',loom.start);
  wire(switched12,0,ecu,e(27),'P12','Switched +12V → ECU main power',16,'RED',loom.power);
+ wire(ecu,e(26),coilLow,0,'I00','ECU coil low-reference return → coil branch',18,'BLK',loom.bank1);
  for(let c=1;c<=8;c++){
   wire(switched12,0,inj[c],0,'J'+String(c).padStart(2,'0'),'Injector '+c+' switched +12V',16,'RED',c<=4?loom.bank1:loom.bank2);
   wire(ecu,e(c),inj[c],1,'J'+String(c+8).padStart(2,'0'),'Injector '+c+' ECU low-side driver',20,'GRY',c<=4?loom.bank1:loom.bank2);
@@ -1594,7 +1596,8 @@ function loadLSStarterHarness(){
  wire(cam,2,ecu,e(18),'T06','Cam 4x signal → ECU HOME',20,'BLU',loom.trigger,'Cam signal shield · terminate drain at ECU only');
  wire(ecu,e(30),etb,0,'D01','ETB motor −',18,'WHT',loom.dbw);
  wire(ecu,e(31),etb,1,'D02','ETB motor +',18,'GRN',loom.dbw);
- wire(sensorGnd,0,etb,2,'D03','ETB sensor low reference',20,'BRN',loom.dbw);
+ wire(ecu,e(35),etbGnd,0,'D03','ECU ETB low reference → dedicated branch',20,'BRN',loom.dbw);
+ wire(etbGnd,0,etb,2,'D13','ETB sensor low reference',20,'BRN',loom.dbw);
  wire(ecu,e(32),etb,3,'D04','ETB TPS 1 signal',20,'YEL',loom.dbw);
  wire(ecu,e(34),etb,4,'D05','ETB +5V reference',20,'ORG',loom.dbw);
  wire(ecu,e(33),etb,5,'D06','ETB TPS 2 signal',20,'BLU',loom.dbw);
@@ -2517,7 +2520,7 @@ const studioEntry=document.createElement('a');
 studioEntry.href='#studio';studioEntry.className='btn';studioEntry.textContent='Open harness canvas';
 studioEntry.onclick=e=>{e.preventDefault();if(location.hash!=='#studio')location.hash='studio';else{view.advanced=false;showTab('formboard');}};
 document.querySelector('.wf-top-actions')?.prepend(studioEntry);
-root.WFFormboard={...api,render,loadHD30Demo,report:()=>analyze(graph(),S.wires,S.parts)};
+root.WFFormboard={...api,render,loadHD30Demo,loadLSStarterHarness,report:()=>analyze(graph(),S.wires,S.parts)};
 document.addEventListener('keydown',e=>{
  if(S.tab!=='formboard'||document.querySelector('dialog[open]'))return;
  if(view.page==='design'&&!view.advanced&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='Delete'||e.key==='Backspace')&&!e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')){e.preventDefault();deleteDesignSelection();return;}
