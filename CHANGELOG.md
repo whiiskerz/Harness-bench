@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.57.0 — Generic LS V8 starting harness
+- Added a one-click Generic LS V8 Starting Harness project template with eight EV1/JPT injectors, eight GM D510C coils, Gen IV 58x crank and 4x cam sensors, oil pressure, MAP, IAT and coolant-temperature sensors, plus a DBW throttle and logical pedal interface.
+- Added a generic 48-way ECU logical breakout with assigned circuit functions, a fused EFI power relay, starter relay, battery/starter/alternator B+ ring-terminal paths, and engine-ground distribution.
+- Split the physical formboard into main trunk, Bank 1 (1/3/5/7), Bank 2 (2/4/6/8), sensor, crank/cam, DBW, power/start and ground branches. Crank/cam signal leads are marked shielded with drain termination at the ECU end only.
+- Knock inputs are reserved but not populated. The selected sensor baseline is Gen IV 58x / 4x; this is not a universal Gen III/Gen IV pinout. ECU connector, pedal, alternator, sensor part numbers, wire sizes, fuses, relays and all terminations remain to be verified before fabrication or powering.
+- All starter-template circuits are explicitly marked as unverified planning suggestions; no measured lengths or fabrication-ready specifications are implied.
+
 ## v0.56.0 — Physical design workspace
 - Made the visual Design workspace the default Layout experience, keeping the advanced engineering view available from Project tools.
 - Added Shift-click and Shift-drag marquee multi-selection, group/ungroup actions, group name tags, and moving grouped components together. Group membership is stored with the project state.
