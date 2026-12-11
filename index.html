@@ -584,8 +584,8 @@ const hd30DualPairs=[
 ];
 group('DEUTSCH HD30 · shell size 24',hd30Single.concat(hd30DualPairs.map((a,i)=>hd30Part('hd30d_'+i,a))));
 group('Circular MIL-DTL-26482 (bulkhead / plug kits)',[
- {id:'ms3476_61s',name:'MS3476A24-61S · 61-way plug (female / sockets)',fam:'circ',sub:'MIL-DTL-26482 Series 2, size 24, insert 24-61, bayonet, class A',pn:'MS3476A24-61S',desc:'Straight plug kit, rear-release crimp socket contacts (61 x size 20). Cavity labels per MIL-STD-1669. Contacts, backshell and seal sizing TBD.',circ:'female',seal:true,pins:WF_MS3476.labels.map(p=>({p,l:''}))},
- {id:'ms3476_61p',name:'MS3476A24-61P · 61-way plug (male / pins)',fam:'circ',sub:'MIL-DTL-26482 Series 2, size 24, insert 24-61, bayonet, class A',pn:'MS3476A24-61P',desc:'Straight plug kit, rear-release crimp pin contacts (61 x size 20). Cavity labels per MIL-STD-1669. Contacts, backshell and seal sizing TBD.',circ:'male',seal:true,pins:WF_MS3476.labels.map(p=>({p,l:''}))}
+ {id:'ms3476_61s',name:'MS3476A24-61S · 61-way straight plug (sockets)',fam:'circ',sub:'MIL-DTL-26482 Series 2 · shell 24 · insert 24-61 · class A',pn:'MS3476A24-61S',desc:'61 × size 20 rear-release crimp socket contacts. Face positions and labels follow MIL-STD-1669 24-61. Pin-front view is mirrored for socket mating-face orientation; confirm against the actual mating pair before fabrication.',circ:'female',bulk:true,seal:true,pins:WF_MS3476.labels.map(p=>({p,l:'',size:20}))},
+ {id:'ms3476_61p',name:'MS3476A24-61P · 61-way straight plug (pins)',fam:'circ',sub:'MIL-DTL-26482 Series 2 · shell 24 · insert 24-61 · class A',pn:'MS3476A24-61P',desc:'61 × size 20 rear-release crimp pin contacts. Face positions and labels follow the MIL-STD-1669 24-61 pin-front view.',circ:'male',bulk:true,seal:true,pins:WF_MS3476.labels.map(p=>({p,l:'',size:20}))}
 ]);
 
 /* ---------- state ---------- */
@@ -876,6 +876,13 @@ const fzTxt=(p,i)=>p.fa&&p.fa[i]?' · '+p.fa[i]+'A':'';
 const BG={};
 function bgeo(p){
   const t=T[p.t],key=p.t;if(BG[key])return BG[key];
+  if(t.circ&&root.WF_MS3476){
+    const coords=root.WF_MS3476[t.circ]||root.WF_MS3476.male;
+    const scale=4.6,faceR=(root.WF_MS3476.shellDia||31.2)*scale/2;
+    const cx=faceR+28,cy=HDR+faceR+20,w=faceR*2+56,h=cy+faceR+24,pos={};
+    coords.forEach((q,i)=>{const x=p.bulkFace==='wire'?-q[0]:q[0];pos[i]={x:cx+x*scale,y:cy+q[1]*scale}});
+    return BG[key]={w,h,blocks:[{cx,cy,R:faceR,m:t.pins.length,ids:t.pins.map((_,i)=>i),key:'24-61',circular:true}],pos,legend:[]};
+  }
   const blks={};t.pins.forEach((pin,i)=>{(blks[pin.blk||0]=blks[pin.blk||0]||[]).push(i)});
   const ks=Object.keys(blks).sort((a,b)=>a-b),SP=19,RH=16.5,info=ks.map(k=>{
     const ids=blks[k],m=ids.length;let r=18,pts;
@@ -1128,13 +1135,18 @@ function partSVG(p){
   }else if(t.bulk){
     const bg=bgeo(p);
     bg.blocks.forEach(b=>{const cx=p.x+b.cx,cy=p.y+b.cy;
-      s.push(`<circle cx="${cx}" cy="${cy}" r="${b.R+8}" fill="#3a4047" stroke="#8a919b" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${b.R}" fill="#1b1e23" stroke="#9aa1ab" stroke-width="1.5"/>`);
-      [-1,1].forEach(sx=>s.push(`<circle cx="${cx+sx*(b.R+4)}" cy="${cy}" r="3" fill="#9aa1ab" stroke="#2c3036"/>`))});
+      if(t.circ){
+        s.push(`<circle cx="${cx}" cy="${cy}" r="${b.R+8}" fill="#343b44" stroke="#aab3bd" stroke-width="2.2"/><circle cx="${cx}" cy="${cy}" r="${b.R}" fill="#111820" stroke="#d0d6dc" stroke-width="1.2"/>`);
+        s.push(`<path d="M${cx-11} ${cy-b.R-10}v-5h22v5" fill="none" stroke="#d0d6dc" stroke-width="2.2" stroke-linecap="round"/><path d="M${cx} ${cy-b.R+2}v${2*b.R-4} M${cx-b.R+2} ${cy}h${2*b.R-4}" stroke="#71808b" stroke-opacity=".42" stroke-width=".65" stroke-dasharray="3 4"/>`);
+      }else{
+        s.push(`<circle cx="${cx}" cy="${cy}" r="${b.R+8}" fill="#3a4047" stroke="#8a919b" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${b.R}" fill="#1b1e23" stroke="#9aa1ab" stroke-width="1.5"/>`);
+        [-1,1].forEach(sx=>s.push(`<circle cx="${cx+sx*(b.R+4)}" cy="${cy}" r="3" fill="#9aa1ab" stroke="#2c3036"/>`));
+      }});
     t.pins.forEach((pin,i)=>{
-      const q=bg.pos[i],x=p.x+q.x,y=p.y+q.y,rl=p.id+':'+i+':L',rr=p.id+':'+i+':R',uL=faceUsed(p.id,i,'L'),uR=faceUsed(p.id,i,'R'),pr=({4:10,8:9,12:8,16:6.8,20:5.8})[pin.size||16]||7,hit= Math.max(9,pr+3);
-      s.push(`<circle cx="${x}" cy="${y}" r="${pr}" fill="#2a2f36" stroke="#9aa1ab" stroke-width="1"/>`);
+      const q=bg.pos[i],x=p.x+q.x,y=p.y+q.y,rl=p.id+':'+i+':L',rr=p.id+':'+i+':R',uL=faceUsed(p.id,i,'L'),uR=faceUsed(p.id,i,'R'),pr=t.circ?3.05:(({4:10,8:9,12:8,16:6.8,20:5.8})[pin.size||16]||7),hit=Math.max(t.circ?7.2:9,pr+3);
+      s.push(`<circle cx="${x}" cy="${y}" r="${pr}" fill="${t.circ?'#05080b':'#2a2f36'}" stroke="${t.circ?'#b7c1ca':'#9aa1ab'}" stroke-width="${t.circ?'.65':'1'}"/>`);
       s.push(`<path class="pd${pending===rl?' pend':uL?' used':''}" d="M${x} ${y-pr} A${pr} ${pr} 0 0 0 ${x} ${y+pr} Z"/><path class="pd${pending===rr?' pend':uR?' used':''}" d="M${x} ${y-pr} A${pr} ${pr} 0 0 1 ${x} ${y+pr} Z"/>`);
-      s.push(`<text x="${x}" y="${y+2.4}" text-anchor="middle" fill="#cfd4da" font-size="${pr>8?7:6.5}" font-family="monospace" pointer-events="none">${bulkOrder(p,i)}</text>`);
+      s.push(`<text x="${x}" y="${y+1.7}" text-anchor="middle" fill="#ffffff" font-size="${t.circ?4.5:(pr>8?7:6.5)}" font-family="monospace" font-weight="700" pointer-events="none">${t.circ?esc(pin.p):bulkOrder(p,i)}</text>`);
       s.push(`<path data-pin="${rl}" class="hit" d="M${x} ${y-hit} A${hit} ${hit} 0 0 0 ${x} ${y+hit} Z"/><path data-pin="${rr}" class="hit" d="M${x} ${y-hit} A${hit} ${hit} 0 0 1 ${x} ${y+hit} Z"/>`);
     });
     /* Cavity markers use compact order numbers; pin details are in the inspector table. */
@@ -1329,7 +1341,16 @@ function hint(){
 /* ---------- add parts ---------- */
 function connectorThumb(id,face='mating'){
  const t=T[id],pins=t.pins||[],n=pins.length,s=[];
- if(t.bulk){const g=bgeo({t:id,bulkFace:face});s.push('<svg viewBox="0 0 '+g.w+' '+g.h+'" aria-label="Schematic circular connector face" style="width:100%;height:116px;display:block;background:var(--panel2);border-radius:6px">');
+ if(t.bulk){const g=bgeo({t:id,bulkFace:face});
+ if(t.circ){
+  const b=g.blocks[0],vb=[b.cx-b.R-12,b.cy-b.R-12,(b.R+12)*2,(b.R+12)*2].join(' ');
+  s.push('<svg viewBox="'+vb+'" aria-label="MIL-STD-1669 24-61 circular connector face" style="width:100%;height:116px;display:block;background:var(--panel2);border-radius:6px">');
+  s.push('<circle cx="'+b.cx+'" cy="'+b.cy+'" r="'+(b.R+8)+'" fill="#343b44" stroke="#aab3bd" stroke-width="2"/><circle cx="'+b.cx+'" cy="'+b.cy+'" r="'+b.R+'" fill="#111820" stroke="#d0d6dc" stroke-width="1.2"/>');
+  s.push('<path d="M'+(b.cx-11)+' '+(b.cy-b.R-10)+'v-5h22v5" fill="none" stroke="#d0d6dc" stroke-width="2.2" stroke-linecap="round"/><path d="M'+b.cx+' '+(b.cy-b.R+2)+'v'+(2*b.R-4)+' M'+(b.cx-b.R+2)+' '+b.cy+'h'+(2*b.R-4)+'" stroke="#71808b" stroke-opacity=".42" stroke-width=".65" stroke-dasharray="3 4"/>');
+  pins.forEach((pin,i)=>{const q=g.pos[i];if(!q)return;const x=q.x,y=q.y;s.push('<circle cx="'+x+'" cy="'+y+'" r="3.05" fill="#05080b" stroke="#b7c1ca" stroke-width=".65"/><text x="'+x+'" y="'+(y+1.6)+'" text-anchor="middle" font-size="4.5" font-family="monospace" font-weight="700" fill="#fff">'+esc(pin.p)+'</text>')});
+  return s.join('')+'</svg>';
+ }
+ s.push('<svg viewBox="0 0 '+g.w+' '+g.h+'" aria-label="Schematic circular connector face" style="width:100%;height:116px;display:block;background:var(--panel2);border-radius:6px">');
  g.blocks.forEach(b=>s.push('<circle cx="'+b.cx+'" cy="'+b.cy+'" r="'+(b.R+5)+'" fill="#3a4047" stroke="#9aa1ab" stroke-width="1.5"/><circle cx="'+b.cx+'" cy="'+b.cy+'" r="'+b.R+'" fill="#1b1e23" stroke="#9aa1ab"/>'));
  pins.forEach((pin,i)=>{const q=g.pos[i];if(!q)return;const r=({4:5,8:4.5,12:4,16:3.4,20:3})[pin.size||16]||3.5;s.push('<circle cx="'+q.x+'" cy="'+q.y+'" r="'+r+'" fill="#252b33" stroke="#d1d5db" stroke-width=".8"/><text x="'+q.x+'" y="'+(q.y+2)+'" text-anchor="middle" font-size="5" fill="#fff">'+(i+1)+'</text>')});
  return s.join('')+'</svg>';}
@@ -2661,7 +2682,7 @@ function bgeo(p){
 function bulkOrder(p,i){const t=T[p.t],block=t.pins[i].blk||0;return t.pins.slice(0,i+1).filter(pin=>(pin.blk||0)===block).length;}
 function bulkTableHtml(p){
  const t=T[p.t],seen={};
- const rows=t.pins.map((pin,i)=>{const block=pin.blk||0,order=(seen[block]||0)+1;seen[block]=order;return '<tr><td>'+(block?'B':'A')+order+'</td><td>'+esc(pin.p)+'</td><td>Size '+esc(pin.size||16)+'</td><td>'+esc(plabel(p,i)||pin.l||'—')+'</td></tr>';}).join('');
+ const rows=t.pins.map((pin,i)=>{const block=pin.blk||0,order=(seen[block]||0)+1;seen[block]=order;return '<tr><td>'+(t.circ?esc(pin.p):(block?'B':'A')+order)+'</td><td>'+esc(pin.p)+'</td><td>Size '+esc(pin.size||16)+'</td><td>'+esc(plabel(p,i)||pin.l||'—')+'</td></tr>';}).join('');
  return '<div style="overflow:auto;max-height:360px"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th>Order</th><th>Pin ID</th><th>Contact</th><th>Function / label</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 function renderInsp(){
