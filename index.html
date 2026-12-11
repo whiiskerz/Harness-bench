@@ -390,7 +390,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <link rel="stylesheet" href="./wireforge-dt-visual.css?v=038-circ">
 <script src="./wireforge-ms3476.js?v=038-circ"></script>
 <script>
-const APP_VERSION='0.58.0-workspace-polish';
+const APP_VERSION='0.59.0-layers';
 const CREATOR_HANDLE='@whiiskerzbuilt';
 document.getElementById('appVersion').textContent='v'+APP_VERSION;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -585,8 +585,8 @@ const hd30DualPairs=[
 ];
 group('DEUTSCH HD30 · shell size 24',hd30Single.concat(hd30DualPairs.map((a,i)=>hd30Part('hd30d_'+i,a))));
 group('Circular MIL-DTL-26482 (bulkhead / plug kits)',[
- {id:'ms3476_61s',name:'MS3476A24-61S · 61-way straight plug (sockets)',fam:'circ',sub:'MIL-DTL-26482 Series 2 · shell 24 · insert 24-61 · class A',pn:'MS3476A24-61S',desc:'61 × size 20 rear-release crimp socket contacts. Face positions and labels follow MIL-STD-1669 24-61. Pin-front view is mirrored for socket mating-face orientation; confirm against the actual mating pair before fabrication.',circ:'female',bulk:true,seal:true,pins:WF_MS3476.labels.map(p=>({p,l:'',size:20}))},
- {id:'ms3476_61p',name:'MS3476A24-61P · 61-way straight plug (pins)',fam:'circ',sub:'MIL-DTL-26482 Series 2 · shell 24 · insert 24-61 · class A',pn:'MS3476A24-61P',desc:'61 × size 20 rear-release crimp pin contacts. Face positions and labels follow the MIL-STD-1669 24-61 pin-front view.',circ:'male',bulk:true,seal:true,pins:WF_MS3476.labels.map(p=>({p,l:'',size:20}))}
+ {id:'ms3476_61s',name:'MS3476A24-61S · 61-way straight plug (sockets)',fam:'bulk',bulk:true,mateWith:'ms3476_61p',sub:'MIL-DTL-26482 Series 2 · shell 24 · insert 24-61 · class A',pn:'MS3476A24-61S',desc:'61 × size 20 rear-release crimp socket contacts. Face positions and labels follow MIL-STD-1669 24-61. Pin-front view is mirrored for socket mating-face orientation; confirm against the actual mating pair before fabrication.',circ:'female',bulk:true,seal:true,pins:WF_MS3476.labels.map(p=>({p,l:'',size:20}))},
+ {id:'ms3476_61p',name:'MS3476A24-61P · 61-way straight plug (pins)',fam:'bulk',mateWith:'ms3476_61s',sub:'MIL-DTL-26482 Series 2 · shell 24 · insert 24-61 · class A',pn:'MS3476A24-61P',desc:'61 × size 20 rear-release crimp pin contacts. Face positions and labels follow the MIL-STD-1669 24-61 pin-front view.',circ:'male',bulk:true,seal:true,pins:WF_MS3476.labels.map(p=>({p,l:'',size:20}))}
 ]);
 
 /* ---------- state ---------- */

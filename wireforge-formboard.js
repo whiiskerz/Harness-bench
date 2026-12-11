@@ -374,6 +374,7 @@ function materials(g,report){
  for(const x of S.wfExtras||[])add('Accessory',x.name,'',Number(x.qty)||1,'ea','User added');
  for(const {s} of report.bundles){
   if(!s.sleeve)continue;
+  for(const nm of (s.layers||[]).slice(1)){if(positive(s.length))add('Covering',nm,positive(s.size)?num(s.size)+' mm ID':'ID TBD',Number(s.length),'in','Inner layer');else add('Covering',nm,'ID TBD',1,'branch','Length TBD');}
   const variant=positive(s.size)?num(s.size)+' mm ID':'ID TBD';
   if(positive(s.length))add('Covering',s.sleeve,variant,Number(s.length),'in','Measured branch');
   else add('Covering',s.sleeve,variant,1,'branch','Length TBD');
@@ -419,21 +420,34 @@ function pins(n){
  }).join('');
  return '<details><summary>Cavities ('+t.pins.length+')</summary><div class="fb-pins">'+rows+'</div>'+btn('schematicPart','Edit in wiring diagram')+'</details>';
 }
-function conductorView(members){
+function conductorView(members,seg){
  if(!members.length)return '';
- const radius=Math.min(12,40/Math.sqrt(members.length));
- const dots=members.map((w,i)=>{
-  const distance=(45-radius)*Math.sqrt((i+.25)/members.length),angle=i*2.39996;
-  const cx=54+distance*Math.cos(angle),cy=54+distance*Math.sin(angle);
-  return '<circle cx="'+cx+'" cy="'+cy+'" r="'+radius+'" fill="'+h(cpart(w.color,0)||'#8c9294')+'" stroke="'+(view.trace===key(w.id)?'#67a5ff':'#222')+'" stroke-width="1.5"><title>'+h(wireName(w))+'</title></circle>';
+ const R=44,n=members.length;
+ /* concentric lay: 1 centre, then rings of 6, 12, 18 ... */
+ const rings=[];let left=n,cap=1,k=0;while(left>0){const c=Math.min(cap,left);rings.push(c);left-=c;k++;cap=6*k;}
+ const nr=rings.length,pitch=nr>1?R/(nr-.15):0,radius=Math.max(2.5,Math.min(11,nr>1?pitch*.46:R*.9/Math.sqrt(1.2*n)));
+ const lay=(seg&&seg.s&&seg.s.lay)||[];let idx=0;
+ const dots=rings.map((c,r)=>{
+  const dir=lay[r]||(r%2?'CCW':'CW'),rad=r*pitch;
+  return Array.from({length:c},(_,q)=>{const w=members[idx++],a=-Math.PI/2+q*2*Math.PI/c,cx=54+rad*Math.cos(a),cy=54+rad*Math.sin(a);
+   return '<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+radius.toFixed(1)+'" fill="'+h(cpart(w.color,0)||'#8c9294')+'" stroke="'+(view.trace===key(w.id)?'#67a5ff':'#222')+'" stroke-width="1.4" data-lay="'+dir+'"><title>'+h(wireName(w))+' · ring '+(r+1)+' · lay '+dir+'</title></circle>';}).join('');
  }).join('');
- return '<svg class="ds-conductors" role="img" aria-label="Cable conductors, schematic cross-section" viewBox="0 0 108 108"><circle cx="54" cy="54" r="51" fill="#141819" stroke="#899093" stroke-width="2"/>'+dots+'</svg>';
+ const ls=((seg&&seg.s&&seg.s.layers)||[]).slice(0,3).map((nm,q)=>{const kd=/braid|pet/i.test(nm)?'#5a6468':/split|corrug/i.test(nm)?'#6d777b':'#0d1011';return '<circle cx="54" cy="54" r="'+(51+q*0)+'" fill="none" stroke="'+kd+'" stroke-width="3"'+(/braid|pet/i.test(nm)?' stroke-dasharray="2 2"':'')+'/>';}).join('');
+ return '<svg class="ds-conductors" role="img" aria-label="Cable cross-section, concentric lay" viewBox="0 0 108 108"><circle cx="54" cy="54" r="51" fill="#141819" stroke="#899093" stroke-width="2"/>'+ls+dots+'</svg><p class="muted ds-lay">Concentric lay: '+rings.map((c,r)=>c+(r?' '+(lay[r]||(r%2?'CCW':'CW')):'')).join(' · ')+'</p>';
+}
+function layersPanel(s){
+ const L=s.layers&&s.layers.length?s.layers:(s.sleeve?[s.sleeve]:[]);
+ const rows=L.map((nm,i)=>'<li><span>'+(i?'Under':'Outer')+'</span> <b>'+h(nm)+'</b>'+
+  '<button type="button" data-fb="layerUp" data-i="'+i+'" aria-label="Move out"'+(i?'':' disabled')+'>↑</button><button type="button" data-fb="layerDown" data-i="'+i+'" aria-label="Move in"'+(i<L.length-1?'':' disabled')+'>↓</button><button type="button" data-fb="layerDel" data-i="'+i+'" aria-label="Remove layer">✕</button></li>').join('');
+ const opts=root.WF_LIB.searchMats('','protect').filter(m=>m.kind==='cover').map(m=>'<option value="'+h(m.name)+'">'+h(m.name)+'</option>').join('');
+ return '<details class="ds-layers" open><summary>Layers (outside → in) · '+L.length+'</summary><ol>'+(rows||'<li class="muted">No covering. Add heat shrink, braid or loom.</li>')+'</ol><div class="fb-actions"><select id="fbLayerPick" aria-label="Covering to add">'+opts+'</select>'+btn('layerAdd','Add layer')+'</div><p class="muted">Canvas draws the outer layer. The BOM counts every layer at the run length. Ring lay: tap to flip CW / CCW.</p>'+
+  '<div class="fb-actions">'+['1','2','3'].map(r=>'<button type="button" data-fb="layFlip" data-r="'+r+'">Ring '+r+' lay '+((s.lay&&s.lay[r])||(r%2?'CCW':'CW'))+'</button>').join('')+'</div></details>';
 }
 function branchInspector(seg){
  const {s,members,d,estimated}=seg;
- return '<div class="fb-panel-title">Branch '+h(s.id)+'</div>'+(s.needsMeasure&&!positive(s.length)?'<p class="ds-assume"><b>Needs measuring.</b> This branch was split'+(s.wasLength?' from a '+num(s.wasLength)+' in cable':'')+'. Enter its measured length.</p>':'')+(!view.advanced?conductorView(members):'')+input('Cable label','fbSegLabel',s.label)+
+ return '<div class="fb-panel-title">Branch '+h(s.id)+'</div>'+(s.needsMeasure&&!positive(s.length)?'<p class="ds-assume"><b>Needs measuring.</b> This branch was split'+(s.wasLength?' from a '+num(s.wasLength)+' in cable':'')+'. Enter its measured length.</p>':'')+(!view.advanced?conductorView(members,seg):'')+input('Cable label','fbSegLabel',s.label)+
  '<div class="fb-unit">'+field('Measured length (in)','fbLength',s.length,'TBD')+field('Sleeve ID (mm)','fbSize',s.size,'TBD')+field('Service loop (in)','fbLoop',s.loop,'None')+'</div>'+
- '<label>Covering<input id="fbSleeve" list="fbCoverings" value="'+h(s.sleeve)+'" placeholder="Unspecified"></label><datalist id="fbCoverings">'+root.WF_LIB.searchMats('','protect').filter(m=>m.kind==='cover').map(m=>'<option value="'+h(m.name)+'">').join('')+'</datalist>'+
+ layersPanel(s)+ '<label>Covering<input id="fbSleeve" list="fbCoverings" value="'+h(s.sleeve)+'" placeholder="Unspecified"></label><datalist id="fbCoverings">'+root.WF_LIB.searchMats('','protect').filter(m=>m.kind==='cover').map(m=>'<option value="'+h(m.name)+'">').join('')+'</datalist>'+
  '<p class="muted">'+members.length+' wires · '+(d?(estimated?'Approx. ':'Modeled ')+num(d)+' mm bundle OD':'Bundle OD TBD')+'</p><div class="fb-actions">'+btn('segSave','Save branch','fb-primary')+btn('segRoute','Route: '+(s.route||'project'))+btn('wpAdd','Add waypoint')+(s.pts&&s.pts.length?btn('wpClear','Clear waypoints'):'')+btn('segExpand',(view.look==='wires'?!s.collapsed:s.expanded)?'Collapse to loom':'Show conductors')+btn('split','Insert breakout')+btn('resetCurve','Reset curve')+btn('delete','Remove')+'</div>'+
  '<div class="fb-members">'+members.map(w=>'<button type="button" data-fb="trace" data-wire="'+h(w.id)+'">'+h(wireName(w))+'</button>').join('')+'</div>'+(members.length?'<div class="ds-exits"><h4>Wires in this loom</h4>'+exitList(seg,graph())+'</div>':'');
 }
@@ -2106,7 +2120,7 @@ function bindCanvas(g,report){
 function saveBranch(s){
  const length=numeric('fbLength'),size=numeric('fbSize');
  if((val('fbLength')&&length===null)||(val('fbSize')&&size===null))return toast('Enter positive dimensions or leave the fields blank.');
- mutate(()=>{if(s.wfDemoMm&&length!==s.length)delete s.wfDemoMm;Object.assign(s,{length,size,label:val('fbSegLabel').trim(),sleeve:val('fbSleeve').trim(),loop:val('fbLoop')!==''&&Number(val('fbLoop'))>0?Number(val('fbLoop')):undefined});});
+ mutate(()=>{if(s.wfDemoMm&&length!==s.length)delete s.wfDemoMm;Object.assign(s,{length,size,label:val('fbSegLabel').trim(),sleeve:val('fbSleeve').trim(),layers:(()=>{const o=val('fbSleeve').trim(),L=(s.layers||[]).slice();if(o){L[0]=o;}else L.shift();return L;})(),loop:val('fbLoop')!==''&&Number(val('fbLoop'))>0?Number(val('fbLoop')):undefined});});
 }
 function saveNode(n){
  const z=val('fbElevation'),rotation=val('fbRotation');
@@ -2443,6 +2457,17 @@ if(action==='connPick'){const w=S.wires.find(x=>String(x.id)===button.dataset.id
   return;
  }
  if(action==='nodeSave'&&n)return saveNode(n);
+ if(action==='layerAdd'||action==='layerUp'||action==='layerDown'||action==='layerDel'||action==='layFlip'){
+  if(!s)return toast('Select a cable run first.');
+  const i=Number(button.dataset.i);
+  mutate(g2=>{const t=g2.segments.find(x=>x.id===s.id);if(!t)return;t.layers=(t.layers&&t.layers.length?t.layers:(t.sleeve?[t.sleeve]:[])).slice();
+   if(action==='layerAdd'){const v=($('fbLayerPick')||{}).value;if(v)t.layers.unshift(v);}
+   if(action==='layerDel')t.layers.splice(i,1);
+   if(action==='layerUp'&&i>0)[t.layers[i-1],t.layers[i]]=[t.layers[i],t.layers[i-1]];
+   if(action==='layerDown'&&i<t.layers.length-1)[t.layers[i+1],t.layers[i]]=[t.layers[i],t.layers[i+1]];
+   if(action==='layFlip'){const r=Number(button.dataset.r);t.lay=(t.lay||[]).slice();const cur=t.lay[r]||(r%2?'CCW':'CW');t.lay[r]=cur==='CW'?'CCW':'CW';}
+   t.sleeve=t.layers[0]||'';});
+  render();return;}
  if(action==='segSave'&&s)return saveBranch(s);
  if(action==='split'&&s)return splitBranch(g,s);
  if(action==='resetCurve'&&s&&s.bend)return mutate(()=>{delete s.bend;});

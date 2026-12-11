@@ -56,3 +56,10 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - New parts `ms3476_61s` (female sockets) and `ms3476_61p` (male pins): MS3476A24-61 plug kits, 61 x size 20, MIL-STD-1669 labels A-Z, a-z, AA-PP (I/O/Q/l skipped). Labels and face geometry (wireforge-ms3476.js) taken from the harness.design Parts Catalog; verify against the Amphenol/MIL drawing before commercial release. Circular face graphic with `data-cav-i` per contact (tap-wire overlay works).
 - Not yet: MS3474 wall receptacle, backshell/contacts/seals, per-contact sizes.
 - wiring.studio parity plan (docs read in chunks): see below.
+
+## v0.59.0-layers
+- Branch inspector: stackable covering layers (outer to inner, add/up/down/remove), TE/Raychem DR-25 sizes 1/8 to 3/4 (-0 black; recovered sizes TBD), harness tape, corrugated conduit. `s.layers[]`, `s.sleeve` = outer layer (canvas draws outer only), BOM counts inner layers at run length.
+- Cross-section is now concentric lay (1, 6, 12 ...) with per-ring CW/CCW flip (`s.lay`).
+- MS3476 61S/61P are `fam:'bulk'` with `mateWith` each other.
+- Test: tests/layers-browser.cjs.
+- Next: dark Actions panel, notes, pinout tables, dark canvas, connector pictures for MaxxECU LS harness devices.
