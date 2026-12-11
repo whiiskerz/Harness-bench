@@ -2701,7 +2701,7 @@ function bgeo(p){
 function bulkOrder(p,i){const t=T[p.t],block=t.pins[i].blk||0;return t.pins.slice(0,i+1).filter(pin=>(pin.blk||0)===block).length;}
 function bulkTableHtml(p){
  const t=T[p.t],seen={};
- const rows=t.pins.map((pin,i)=>{const block=pin.blk||0,order=(seen[block]||0)+1;seen[block]=order;return '<tr><td>'+(t.circ?esc(pin.p):(block?'B':'A')+order)+'</td><td>'+esc(pin.p)+'</td><td>Size '+esc(pin.size||16)+'</td><td>'+esc(plabel(p,i)||pin.l||'—')+'</td></tr>';}).join('');
+ const rows=t.pins.map((pin,i)=>{const block=pin.blk||0,order=(seen[block]||0)+1;seen[block]=order;return '<tr><td>'+(t.circ?(i+1):(block?'B':'A')+order)+'</td><td>'+esc(pin.p)+'</td><td>Size '+esc(pin.size||16)+'</td><td>'+esc(plabel(p,i)||pin.l||'—')+'</td></tr>';}).join('');
  return '<div style="overflow:auto;max-height:360px"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th>Order</th><th>Pin ID</th><th>Contact</th><th>Function / label</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 function renderInsp(){
