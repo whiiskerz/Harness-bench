@@ -1017,7 +1017,7 @@ function firstCard(){
  const back=view.home&&S.parts.length?btn('home','Back to project'):'';
  const tiles='<div class="ds-dash">'+tile('dashBlank','Blank project','Start empty')+tile('dashOpen','Open project','Your saved projects')+tile('dashImport','Import project','Open a project file')+tile('dashCsv','Import CSV','Wire list from a spreadsheet')+'</div>';
  const tpl='<div class="ds-dash-sec"><h3>Templates</h3><div class="ds-dash">'+root.WF_LIB.TEMPLATES.map(t=>'<button type="button" class="ds-tile" data-fb="tpl" data-id="'+t.id+'"><b>'+h(t.name)+'</b><small>'+h(t.desc)+'</small></button>').join('')+'</div></div>';
- const demos='<div class="ds-dash-sec"><h3>Demonstration harnesses</h3><div class="ds-first-or">'+btn('loadHD30Demo','Load Demo Harness → MaxxECU Race / HD30')+btn('loadLSDemo','Load Demo Harness → E90 LS dual HD30')+btn('loadFlyLead','Load Demo Harness → MaxxECU flying lead / bulkhead')+btn('loom','Or open the sample E90 layout')+'</div></div>';
+ const demos='<div class="ds-dash-sec"><h3>Demonstration harnesses</h3><div class="ds-first-or">'+btn('loadHD30Demo','Load Demo Harness → MaxxECU Race / HD30')+btn('loadLSDemo','Load Demo Harness → E90 LS dual HD30')+btn('loadLSStarter','Load Generic LS V8 Starting Harness')+btn('loadFlyLead','Load Demo Harness → MaxxECU flying lead / bulkhead')+btn('loom','Or open the sample E90 layout')+'</div></div>';
  return '<div class="ds-first"><h2>'+(view.home&&S.parts.length?'Home':'Start a harness')+'</h2>'+back+tiles+
   '<h3>Add a part</h3><p>Search or pick a category, then tap a result and tap the canvas to place it.</p>'+
   '<input id="dsFirstQ" type="search" placeholder="Search parts, connectors, sensors, relays" value="'+h(view.firstQ||'')+'" autocomplete="off">'+catChips('firstCat',view.firstCat)+
@@ -1476,6 +1476,149 @@ function loadLSBulkheadDemo(){
  UNDO.length=0;REDO.length=0;syncUndo();Object.assign(S,{parts,wires,looms:[{id:10,name:'Main bulkhead',cover:'DR-25',color:'#343b40'},{id:11,name:'Aux bulkhead',cover:'DR-25',color:'#343b40'},{id:12,name:'Vehicle side · E90 LS',cover:'DR-25',color:'#2f4650'},{id:13,name:'Engine bay power',cover:'DR-25',color:'#7a2b2b'},{id:14,name:'Engine bay ground',cover:'DR-25',color:'#262b2e'},...extraLooms],nid:next,zones:[],circuitBook:[],wfBranches:[],examples:false,pro:null,wfFormboard:g,wfVaultId:null,wfProjectName:name,wfDemoNotice:notice,tab:'formboard'});
  resetDesignSelection();view.demoFit=true;view.cam=null;view.look='loom';view.page='design';view.advanced=false;save();root.WFPro?.saveNamed({asNew:true,name});render();
 }
+function loadLSStarterHarness(){
+ if((S.parts.length||S.wires.length)&&!confirm('Load the generic LS V8 starter as a new project? Save the current drawing first.'))return;
+ if((S.parts.length||S.wires.length)&&!root.WFPro?.saveNamed({asNew:false,name:S.wfProjectName||S.projectName||'Previous harness'}))return;
+ makeCustom('cust48');makeCustom('cust6');
+ const name='Generic LS V8 Starting Harness — Gen IV baseline';
+ const notice='UNVERIFIED EXAMPLE — PLANNING STARTER — NOT FOR FABRICATION. Gen IV 58x crank / 4x front cam sensors selected. Gen III 24x/1x engines require different crank/cam parts and trigger wiring. ECU end is a generic logical 48-way placeholder, not a specified ECU connector or pinout. Verify every sensor part number, connector face, pin function, ECU output/input capability, fuse, relay, wire gauge, shielding, grounds and termination against the actual engine/ECU manuals. Knock sensors are omitted by default. DBW pedal connector is a logical placeholder; confirm the exact pedal and throttle-body pinouts.';
+ const parts=[],wires=[],g=fresh();let next=100;
+ const addPart=(t,n,x,y,pl={})=>{const p={id:parts.length+1,t,name:n,x,y,rotation:0,pl};parts.push(p);addNode(g,x,y,n,p.id);return p;};
+ const node=(x,y,label)=>addNode(g,x,y,label);
+ const partNode=p=>g.nodes.find(n=>n.partId===p.id);
+ const link=(a,b,label,sleeve)=>{if(addSegment(g,a.id,b.id)){const q=g.segments[g.segments.length-1];q.label=label||'';q.sleeve=sleeve||'DR-25';}};
+ const wire=(a,ai,b,bi,wid,sig,awg,color,loom,shield)=>{const w=mkW({p:a.id,i:ai},{p:b.id,i:bi},{id:next++,wid,sig,awg,color,loom,measuredOnly:true,wfSuggested:true,auditStatus:'unverified',auditNotes:notice});if(shield)w.wfShield={id:next++,part:shield,from:'ECU end',to:'Sensor end open'};wires.push(w);return w;};
+ const ecuLabels=[
+ 'INJ 1 low-side','INJ 2 low-side','INJ 3 low-side','INJ 4 low-side','INJ 5 low-side','INJ 6 low-side','INJ 7 low-side','INJ 8 low-side',
+ 'IGN 1 trigger','IGN 2 trigger','IGN 3 trigger','IGN 4 trigger','IGN 5 trigger','IGN 6 trigger','IGN 7 trigger','IGN 8 trigger',
+ 'Crank TRIGGER · 58x','Cam HOME · 4x','Oil pressure AIN','MAP AIN','IAT temperature input','CLT temperature input',
+ '+5V sensor reference','Sensor low reference','Trigger ground / low reference','Coil low-reference return',
+ 'ECU switched +12V','ECU power ground','Starter relay low-side control',
+ 'ETB motor −','ETB motor +','ETB TPS 1 signal','ETB TPS 2 signal','ETB +5V reference','ETB low reference',
+ 'APP 1 signal','APP 2 signal','APP 1 +5V','APP 2 +5V','APP 1 low reference','APP 2 low reference',
+ 'Spare analog 1','Spare analog 2','Spare digital 1','Spare digital 2','Knock 1 optional · not populated','Knock 2 optional · not populated','Spare / reserved'
+ ];
+ const ecuPL={};ecuLabels.forEach((v,i)=>ecuPL[String(i)]=v);
+ const ecu=addPart('cust48','ECU interface · generic 48-way logical breakout',0,0,ecuPL);
+ const fuse=addPart('fuse6','F1 · EFI / starter control fuses (ratings TBD)',120,700,{'1':'EFI relay feed · rating TBD','2':'Starter relay feed · rating TBD'});
+ const efiRelay=addPart('relay','K1 · EFI / injector / coil power relay',390,650);
+ const startRelay=addPart('relay','K2 · Starter solenoid relay',390,900);
+ const keyOn=addPart('load2','Keyed ignition +12V input · external',80,1030);
+ const crankReq=addPart('load2','Crank/start request +12V input · external',80,1190);
+ const battery=addPart('bat','Battery / main power source',-300,950);
+ const starter=addPart('starter','Starter motor · B+ and S ring terminals',-20,1450);
+ const altLug=addPart('r38','Alternator B+ output ring lug · size TBD',300,1450);
+ const altPlug=addPart('alt2','Alternator regulator plug · exact model TBD',550,1450,{'0':'Regulator circuit A · verify','1':'Regulator circuit B · verify'});
+ const engineGnd=addPart('gnd','Engine block / cylinder-head ground point',-300,1270);
+ const groundBus=addPart('gbus12','Engine ground distribution bus',80,1510);
+ const switched12=addPart('splice','EFI switched +12V distribution splice',650,650);
+ const sensor5v=addPart('splice','5V sensor-reference splice',1080,650);
+ const sensorGnd=addPart('sgnd','Sensor low-reference distribution · ECU only',1080,850);
+ const triggerGnd=addPart('splice','Crank / cam trigger-ground branch',1080,-520);
+ const coilLow=addPart('splice','Coil low-reference branch · ECU return',1080,0);
+ const branchMain=node(500,0,'MAIN ENGINE TRUNK');
+ const branchBank1=node(850,-260,'BANK 1 · CYLINDERS 1 / 3 / 5 / 7');
+ const branchBank2=node(850,260,'BANK 2 · CYLINDERS 2 / 4 / 6 / 8');
+ const branchFront=node(850,650,'FRONT SENSOR / DBW BRANCH');
+ const branchRear=node(850,-650,'REAR SENSOR / TRIGGER BRANCH');
+ const branchPower=node(500,900,'POWER / STARTER BRANCH');
+ const branchGround=node(500,1300,'ENGINE GROUND RETURN');
+ const branchPedal=node(850,1200,'DBW PEDAL SUB-BRANCH');
+ link(partNode(ecu),branchMain,'L01 · ECU / main trunk');
+ link(branchMain,branchBank1,'L02 · Bank 1 branch');
+ link(branchMain,branchBank2,'L03 · Bank 2 branch');
+ link(branchMain,branchFront,'L04 · Front sensors / DBW');
+ link(branchMain,branchRear,'L05 · Rear sensors / trigger');
+ link(branchMain,branchPower,'L06 · Power / starter');
+ link(branchPower,branchGround,'L07 · Ground return');
+ link(branchFront,branchPedal,'L08 · DBW pedal');
+ [fuse,efiRelay,startRelay,keyOn,crankReq,battery,starter,altLug,altPlug,switched12].forEach(p=>link(branchPower,partNode(p),''));
+ [engineGnd,groundBus].forEach(p=>link(branchGround,partNode(p),''));
+ [sensor5v,sensorGnd].forEach(p=>link(branchFront,partNode(p),''));
+ link(branchRear,partNode(triggerGnd),'');
+ link(branchMain,partNode(coilLow),'Coil low-reference return branch');
+ const inj=[],coils=[];
+ [1,3,5,7].forEach((c,i)=>{const y=-380+i*88;const j=addPart('inj2','EV1 injector · cylinder '+c,1190,y);const q=addPart('d510c','GM LS D510C coil · cylinder '+c,1450,y);inj[c]=j;coils[c]=q;link(branchBank1,partNode(j),'');link(branchBank1,partNode(q),'');});
+ [2,4,6,8].forEach((c,i)=>{const y=170+i*88;const j=addPart('inj2','EV1 injector · cylinder '+c,1190,y);const q=addPart('d510c','GM LS D510C coil · cylinder '+c,1450,y);inj[c]=j;coils[c]=q;link(branchBank2,partNode(j),'');link(branchBank2,partNode(q),'');});
+ const crank=addPart('crank3g4','Crank sensor · Gen IV 58x · 3-wire Hall',1190,-720);
+ const cam=addPart('cam3g4','Cam sensor · Gen IV front 4x · 3-wire Hall',1450,-720);
+ const oil=addPart('oilp3','Oil pressure sensor · 3-wire',1190,520);
+ const mapS=addPart('map3','MAP sensor · 3-wire',1450,520);
+ const iat=addPart('iat2','IAT sensor · 2-wire thermistor',1190,760);
+ const clt=addPart('clt2','Coolant temperature sensor · 2-wire thermistor',1450,760);
+ const etb=addPart('etb6','LS electronic throttle body · 6-way',1190,1020);
+ const pedal=addPart('cust6','DBW accelerator pedal · generic 6-way logical interface',1450,1240,{'0':'APP 1 +5V · verify pedal pin','1':'APP 1 signal · verify pedal pin','2':'APP 1 low ref · verify pedal pin','3':'APP 2 +5V · verify pedal pin','4':'APP 2 signal · verify pedal pin','5':'APP 2 low ref · verify pedal pin'});
+ [crank].forEach(p=>link(branchRear,partNode(p),''));
+ [cam,oil,mapS,iat,clt,etb].forEach(p=>link(branchFront,partNode(p),''));
+ link(branchPedal,partNode(pedal),'');
+ const idx=(p,label)=>T[p.t].pins.findIndex(x=>x.p===label);
+ const e=(pin)=>pin-1;
+ const loom={bank1:11,bank2:12,sensors:13,trigger:14,dbw:15,power:16,start:17,ground:18};
+ wire(battery,0,starter,0,'P01','Battery B+ → starter B+ ring terminal',2,'RED',loom.start);
+ wire(battery,0,fuse,0,'P02','Battery B+ → fuse panel input · rating TBD',12,'RED',loom.power);
+ wire(altLug,0,starter,0,'P03','Alternator B+ output → starter B+ junction',4,'RED',loom.start);
+ wire(battery,1,engineGnd,0,'G01','Battery negative → engine block ground',2,'BLK',loom.ground);
+ wire(engineGnd,0,groundBus,0,'G02','Engine block ground → ground bus stud',4,'BLK',loom.ground);
+ wire(groundBus,1,ecu,e(28),'G03','ECU power ground → engine ground bus',14,'BLK',loom.ground);
+ for(let c=1;c<=8;c++)wire(groundBus,c+1,coils[c],idx(coils[c],'A'),'G'+String(3+c).padStart(2,'0'),'Coil '+c+' power ground → engine ground bus',16,'BLK',c<=4?loom.bank1:loom.bank2);
+ wire(fuse,1,efiRelay,0,'P04','EFI relay fused supply → terminal 30',14,'RED',loom.power);
+ wire(fuse,2,startRelay,0,'P05','Starter relay fused control supply → terminal 30',16,'RED',loom.start);
+ wire(keyOn,0,efiRelay,2,'P06','Keyed ignition +12V → EFI relay terminal 86',18,'PNK',loom.power);
+ wire(engineGnd,0,efiRelay,1,'P07','EFI relay coil ground → terminal 85',18,'BLK',loom.power);
+ wire(efiRelay,3,switched12,0,'P08','EFI relay terminal 87 → switched +12V splice',12,'RED',loom.power);
+ wire(crankReq,0,startRelay,2,'P09','Crank request +12V → starter relay terminal 86',18,'PNK',loom.start);
+ wire(ecu,e(29),startRelay,1,'P10','ECU starter low-side output → starter relay terminal 85',20,'VIO',loom.start);
+ wire(startRelay,3,starter,1,'P11','Starter relay terminal 87 → starter S terminal',14,'PUR',loom.start);
+ wire(switched12,0,ecu,e(27),'P12','Switched +12V → ECU main power',16,'RED',loom.power);
+ for(let c=1;c<=8;c++){
+  wire(switched12,0,inj[c],0,'J'+String(c).padStart(2,'0'),'Injector '+c+' switched +12V',16,'RED',c<=4?loom.bank1:loom.bank2);
+  wire(ecu,e(c),inj[c],1,'J'+String(c+8).padStart(2,'0'),'Injector '+c+' ECU low-side driver',20,'GRY',c<=4?loom.bank1:loom.bank2);
+  wire(switched12,0,coils[c],3,'I'+String(c).padStart(2,'0'),'Coil '+c+' switched ignition +12V',16,'RED',c<=4?loom.bank1:loom.bank2);
+  wire(ecu,e(8+c),coils[c],idx(coils[c],'C'),'I'+String(c+8).padStart(2,'0'),'Coil '+c+' ignition trigger',20,'WHT',c<=4?loom.bank1:loom.bank2);
+  wire(coilLow,0,coils[c],idx(coils[c],'B'),'I'+String(c+16).padStart(2,'0'),'Coil '+c+' low-reference return',18,'BLK',c<=4?loom.bank1:loom.bank2);
+ }
+ wire(ecu,e(23),sensor5v,0,'S01','ECU +5V sensor reference → sensor splice',20,'ORG',loom.sensors);
+ wire(ecu,e(24),sensorGnd,0,'S02','ECU sensor low reference → sensor return splice',20,'BRN',loom.sensors);
+ wire(ecu,e(25),triggerGnd,0,'S03','ECU trigger ground → dedicated trigger return',20,'BRN',loom.trigger);
+ const sg=(p,i,wid,sig)=>wire(sensorGnd,0,p,i,wid,sig,20,'BRN',loom.sensors);
+ const v5=(p,i,wid,sig)=>wire(sensor5v,0,p,i,wid,sig,20,'ORG',loom.sensors);
+ sg(oil,0,'S04','Oil pressure sensor low reference');v5(oil,1,'S05','Oil pressure sensor +5V reference');wire(oil,2,ecu,e(19),'S06','Oil pressure signal → ECU AIN',20,'VIO',loom.sensors);
+ sg(mapS,0,'S07','MAP sensor low reference');v5(mapS,2,'S08','MAP sensor +5V reference');wire(mapS,1,ecu,e(20),'S09','MAP signal → ECU analog input',20,'GRN',loom.sensors);
+ sg(iat,1,'S10','IAT sensor low reference');wire(iat,0,ecu,e(21),'S11','IAT temperature signal → ECU',20,'YEL',loom.sensors);
+ sg(clt,1,'S12','Coolant sensor low reference');wire(clt,0,ecu,e(22),'S13','Coolant temperature signal → ECU',20,'BLU',loom.sensors);
+ wire(triggerGnd,0,crank,1,'T01','Crank sensor trigger ground',20,'BRN',loom.trigger);
+ v5(crank,2,'T02','Crank sensor +5V supply');
+ wire(crank,0,ecu,e(17),'T03','Crank 58x signal → ECU TRIGGER',20,'WHT',loom.trigger,'Crank signal shield · terminate drain at ECU only');
+ wire(triggerGnd,0,cam,1,'T04','Cam sensor trigger ground',20,'BRN',loom.trigger);
+ v5(cam,0,'T05','Cam sensor +5V supply');
+ wire(cam,2,ecu,e(18),'T06','Cam 4x signal → ECU HOME',20,'BLU',loom.trigger,'Cam signal shield · terminate drain at ECU only');
+ wire(ecu,e(30),etb,0,'D01','ETB motor −',18,'WHT',loom.dbw);
+ wire(ecu,e(31),etb,1,'D02','ETB motor +',18,'GRN',loom.dbw);
+ wire(sensorGnd,0,etb,2,'D03','ETB sensor low reference',20,'BRN',loom.dbw);
+ wire(ecu,e(32),etb,3,'D04','ETB TPS 1 signal',20,'YEL',loom.dbw);
+ wire(ecu,e(34),etb,4,'D05','ETB +5V reference',20,'ORG',loom.dbw);
+ wire(ecu,e(33),etb,5,'D06','ETB TPS 2 signal',20,'BLU',loom.dbw);
+ wire(ecu,e(38),pedal,0,'D07','APP 1 +5V reference',20,'ORG',loom.dbw);
+ wire(ecu,e(36),pedal,1,'D08','APP 1 signal',20,'YEL',loom.dbw);
+ wire(ecu,e(40),pedal,2,'D09','APP 1 low reference',20,'BRN',loom.dbw);
+ wire(ecu,e(39),pedal,3,'D10','APP 2 +5V reference',20,'ORG',loom.dbw);
+ wire(ecu,e(37),pedal,4,'D11','APP 2 signal',20,'BLU',loom.dbw);
+ wire(ecu,e(41),pedal,5,'D12','APP 2 low reference',20,'BRN',loom.dbw);
+ const looms=[
+  {id:11,name:'Bank 1 · cylinders 1/3/5/7',cover:'DR-25',color:'#384f5c'},
+  {id:12,name:'Bank 2 · cylinders 2/4/6/8',cover:'DR-25',color:'#384f5c'},
+  {id:13,name:'Engine sensors · 5V / analog / temp',cover:'DR-25',color:'#315c48'},
+  {id:14,name:'Crank / cam · shielded trigger',cover:'DR-25',color:'#5a4b72'},
+  {id:15,name:'DBW throttle + pedal',cover:'DR-25',color:'#315c48'},
+  {id:16,name:'EFI power distribution',cover:'DR-25',color:'#7a2b2b'},
+  {id:17,name:'Starter / battery / alternator',cover:'DR-25',color:'#7a2b2b'},
+  {id:18,name:'Engine grounds / returns',cover:'DR-25',color:'#343b40'}
+ ];
+ UNDO.length=0;REDO.length=0;syncUndo();
+ Object.assign(S,{parts,wires,looms,nid:next,zones:[],circuitBook:[],wfBranches:[],examples:false,pro:null,wfFormboard:g,wfVaultId:null,wfProjectName:name,wfDemoNotice:notice,tab:'formboard'});
+ resetDesignSelection();view.demoFit=true;view.cam=null;view.look='loom';view.page='design';view.advanced=false;save();root.WFPro?.saveNamed({asNew:true,name});render();
+}
+
 /* ---------- Universal tap-to-tap wiring ---------- */
 const SUGGEST=[[/gnd|ground|0 ?v\b|return/i,'BLK',18,'ground'],[/can ?-?h(?:igh)?\b|canh/i,'YEL',22,'CAN high'],[/can ?-?l(?:ow)?\b|canl/i,'GRN',22,'CAN low'],
  [/\+?5 ?v|vref|sensor supply/i,'ORG',22,'5 V supply'],[/\+?12 ?v|batt|\bpwr\b|power|\bb\+|supply|fused/i,'RED',18,'power'],
@@ -2190,6 +2333,7 @@ document.addEventListener('click',e=>{
  if(action==='dashCsv')return importWireCSV();
  if(action==='tpl')return loadTemplate(button.dataset.id);
  if(action==='loadLSDemo')return loadLSBulkheadDemo();
+ if(action==='loadLSStarter')return loadLSStarterHarness();
  if(action==='loadFlyLead')return loadFlyingLeadDemo();
  if(action==='editRun'){view.wsel=null;view.pick=null;view.wdraft=null;render();return;}
  if(action==='contMate'){
