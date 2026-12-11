@@ -2,7 +2,7 @@
 
 (Formerly Harness Bench / WireForge. Storage keys and project files are unchanged. The E90 LS and MaxxECU HD30 harnesses are optional demonstration templates.)
 
-**Current version:** v0.4.0 · **Built by:** @whiiskerzbuilt
+**Current version:** v0.58.0 · **Built by:** @whiiskerzbuilt
 
 See [CHANGELOG.md](CHANGELOG.md) for release history.
 
