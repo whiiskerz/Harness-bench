@@ -875,14 +875,20 @@ const plabel=(p,i)=>(p.pl&&p.pl[i]!==undefined&&p.pl[i]!=='')?p.pl[i]:(T[p.t]?.p
 const fzTxt=(p,i)=>p.fa&&p.fa[i]?' · '+p.fa[i]+'A':'';
 const BG={};
 function bgeo(p){
-  const t=T[p.t],key=p.t;if(BG[key])return BG[key];
-  if(t.circ&&root.WF_MS3476){
-    const coords=root.WF_MS3476[t.circ]||root.WF_MS3476.male;
-    const scale=4.6,faceR=(root.WF_MS3476.shellDia||31.2)*scale/2;
-    const cx=faceR+28,cy=HDR+faceR+20,w=faceR*2+56,h=cy+faceR+24,pos={};
-    coords.forEach((q,i)=>{const x=p.bulkFace==='wire'?-q[0]:q[0];pos[i]={x:cx+x*scale,y:cy+q[1]*scale}});
-    return BG[key]={w,h,blocks:[{cx,cy,R:faceR,m:t.pins.length,ids:t.pins.map((_,i)=>i),key:'24-61',circular:true}],pos,legend:[]};
-  }
+  const t=T[p.t],key=p.t;
+ if(t.circ&&window.WF_MS3476){
+   const base=BG[key]||(function(){
+     const coords=window.WF_MS3476[t.circ]||window.WF_MS3476.male;
+     const scale=4.6,faceR=(window.WF_MS3476.shellDia||31.2)*scale/2;
+     const cx=faceR+28,cy=HDR+faceR+20,w=faceR*2+56,h=cy+faceR+24,pos={};
+     coords.forEach((q,i)=>{pos[i]={x:cx+q[0]*scale,y:cy+q[1]*scale}});
+     return BG[key]={w,h,blocks:[{cx,cy,R:faceR,m:t.pins.length,ids:t.pins.map((_,i)=>i),key:'24-61',circular:true}],pos,legend:[]};
+   })();
+   if(p.bulkFace!=='wire')return base;
+   const pos={};Object.keys(base.pos).forEach(i=>{const q=base.pos[i];pos[i]={x:2*base.blocks[0].cx-q.x,y:q.y}});
+   return {...base,pos};
+ }
+   if(BG[key])return BG[key];
   const blks={};t.pins.forEach((pin,i)=>{(blks[pin.blk||0]=blks[pin.blk||0]||[]).push(i)});
   const ks=Object.keys(blks).sort((a,b)=>a-b),SP=19,RH=16.5,info=ks.map(k=>{
     const ids=blks[k],m=ids.length;let r=18,pts;
@@ -2643,7 +2649,20 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- HD30 circular insert renderer + controls ---------- */
 function bgeo(p){
- const t=T[p.t],idsByBlock={};
+ const t=T[p.t],key=p.t;
+ if(t.circ&&window.WF_MS3476){
+   const base=BG[key]||(function(){
+     const coords=window.WF_MS3476[t.circ]||window.WF_MS3476.male;
+     const scale=4.6,faceR=(window.WF_MS3476.shellDia||31.2)*scale/2;
+     const cx=faceR+28,cy=HDR+faceR+20,w=faceR*2+56,h=cy+faceR+24,pos={};
+     coords.forEach((q,i)=>{pos[i]={x:cx+q[0]*scale,y:cy+q[1]*scale}});
+     return BG[key]={w,h,blocks:[{cx,cy,R:faceR,m:t.pins.length,ids:t.pins.map((_,i)=>i),key:'24-61',circular:true}],pos,legend:[]};
+   })();
+   if(p.bulkFace!=='wire')return base;
+   const pos={};Object.keys(base.pos).forEach(i=>{const q=base.pos[i];pos[i]={x:2*base.blocks[0].cx-q.x,y:q.y}});
+   return {...base,pos};
+ }
+  const idsByBlock={};
  t.pins.forEach((pin,i)=>{(idsByBlock[pin.blk||0]=idsByBlock[pin.blk||0]||[]).push(i)});
  const keys=Object.keys(idsByBlock).sort((a,b)=>+a-+b),layout=p.bulkLayout||t.defaultBulkLayout||(keys.length>1?'horizontal':'vertical');
  const spacing=21,ringStep=22;
