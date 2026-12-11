@@ -42,3 +42,44 @@ table{border-collapse:separate;border-spacing:0}th{font-size:10px;letter-spacing
 @media(max-width:700px){body{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));padding-bottom:24px}.wrap>header{padding:12px 13px;gap:8px}.wrap>header .sub{width:100%;max-width:none}#t-draw .main{grid-template-columns:minmax(0,1fr);gap:10px}#t-draw .stage{height:58vh;min-height:390px;max-height:650px}#t-draw .insp{min-height:0;max-height:none}#t-draw>.bar{position:relative;gap:6px;max-height:none}#t-draw>.bar .btn{flex:0 0 auto;min-height:40px}#t-draw>.bar label{flex:1 1 120px;max-width:none}#t-draw .wf-draw-intro{align-items:flex-start}#t-formboard .fb-wrap{grid-template-columns:minmax(0,1fr)}#t-formboard .fb-stage{height:58vh;min-height:390px}#t-formboard .fb-bar{gap:6px}#t-formboard .fb-actions button{min-height:40px}.app-footer{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 body:has(.layout){background:#0b1118;color:#e8f1f5}body:has(.layout) .layout{background:#0b1118}body:has(.layout) header{background:#111c26;border-bottom:1px solid #2a3b49;box-shadow:0 5px 20px #0003}body:has(.layout) .brand{letter-spacing:-.35px}body:has(.layout) .button{border-radius:8px;min-height:38px}body:has(.layout) button:focus-visible,body:has(.layout) input:focus-visible,body:has(.layout) select:focus-visible{outline:2px solid #8bd4e4;outline-offset:2px}
+
+
+/* Physical formboard studio — use the same surfaces and states as the schematic */
+#t-formboard .fb-header,#t-formboard .fb-workspace,#t-formboard .fb-bar,#t-formboard .fb-sidebar,
+#t-formboard .ds-head,#t-formboard .ds-foot,#t-formboard .ds-panel,#t-formboard .ds-prompt,
+#t-formboard .ds-wirepanel,#t-formboard .ds-wireeditor,#t-formboard .ds-first{
+  background:var(--panel)!important;color:var(--fg)!important;border-color:var(--line)!important;
+}
+#t-formboard .fb-workspace,#t-formboard .ds-shell{border:1px solid var(--line);border-radius:12px;box-shadow:var(--lw-shadow)}
+#t-formboard .ds-head,#t-formboard .ds-foot{border-bottom:1px solid var(--line);box-shadow:0 3px 12px #0002}
+#t-formboard .ds-head strong,#t-formboard .ds-panelhead h3,#t-formboard .fb-panel-title{color:var(--fg)}
+#t-formboard .ds-project,#t-formboard .ds-head small,#t-formboard .ds-foot{color:var(--mute)}
+#t-formboard .ds-desk{background:var(--bg)}
+#t-formboard .ds-desk>#wfFormSvg{background:#0c141c}
+#t-formboard .ds-panel{border:1px solid var(--line)!important;border-radius:11px!important;box-shadow:var(--lw-shadow)}
+#t-formboard .ds-panelhead{border-bottom:1px solid var(--line)}
+#t-formboard .ds-panelhead button,#t-formboard .ds-head button,#t-formboard .ds-zoom button,
+#t-formboard .ds-modes button,#t-formboard .ds-rail button,#t-formboard .ds-shell button{
+  border-radius:8px!important;border-color:var(--line)!important;transition:background .14s,border-color .14s,transform .14s;
+}
+#t-formboard .ds-shell button:hover{border-color:var(--accent)!important}
+#t-formboard .ds-shell button.active,#t-formboard .ds-shell button.fb-primary{
+  background:color-mix(in srgb,var(--accent) 18%,var(--panel2))!important;border-color:var(--accent)!important;color:var(--fg)!important;
+}
+#t-formboard .ds-palette .ds-part{background:var(--panel2);border:1px solid var(--line);border-radius:9px}
+#t-formboard .ds-part:hover{border-color:var(--accent)}
+#t-formboard .ds-cav{background:var(--panel2);border:1px solid var(--line);border-radius:8px;min-height:48px}
+#t-formboard .ds-cav.used{border-color:var(--good);background:color-mix(in srgb,var(--good) 9%,var(--panel2))}
+#t-formboard .ds-cav.sel,#t-formboard .ds-cav:focus-visible{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 22%,transparent)}
+#t-formboard .ds-cav b{color:var(--accent)}
+#t-formboard .ds-cav span,#t-formboard .ds-cav small{color:var(--mute)}
+#t-formboard .ds-wirelist button,#t-formboard .ds-steps button,#t-formboard .ds-chip,
+#t-formboard .ds-viewbar button,#t-formboard .ds-toolsbtn{background:var(--panel2)!important;color:var(--fg)!important;border-color:var(--line)!important;border-radius:8px!important}
+#t-formboard .ds-wirelist button:hover,#t-formboard .ds-steps button:hover,
+#t-formboard .ds-chip.active,#t-formboard .ds-viewbar button.active{border-color:var(--accent)!important}
+#t-formboard .ds-assume{border-color:var(--warn);border-radius:8px}
+#t-formboard .ds-first .ds-tile{background:var(--panel2)!important;border-color:var(--line)!important;color:var(--fg)!important;border-radius:10px!important}
+#t-formboard .ds-first .ds-tile:hover{border-color:var(--accent)!important}
+#t-formboard .ds-first input,#t-formboard .ds-first select,#t-formboard .ds-wireeditor input,#t-formboard .ds-wireeditor select{background:var(--panel2);color:var(--fg);border-color:var(--line);border-radius:8px}
+#t-formboard .fb-output,#t-formboard .ds-report{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#t-formboard .fb-output td,#t-formboard .ds-report td{border-color:var(--line)}
