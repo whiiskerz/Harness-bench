@@ -1,3 +1,9 @@
+## v0.58.0 — Workspace polish and connector grid refinement
+- Added a shared visual system for the main workspace and 3D studio, with consistent spacing, controls, surfaces, focus states and responsive layouts.
+- Changed the MaxxECU RACE C1 48-way and C2 32-way connector faces and matching pigtails to square 48 × 48 px cavity pitch.
+- Increased the visibility of individual connector terminal markers; connected, pending and unused cavities remain visually distinct.
+- Added regression coverage for all four MaxxECU connector variants.
+
 # Changelog
 
 ## v0.57.0 — Generic LS V8 starting harness
