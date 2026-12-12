@@ -335,7 +335,19 @@ function scene(g,report){
  const from=view.drag?.type==='lead'?view.drag.start:view.drag?.type==='connect'?ns.get(view.drag.id):null,to=view.drag?.to;
  const preview=from&&to?`<path d="${curve(from,to,{}).path}" fill="none" stroke="#008578" stroke-width="3" stroke-dasharray="6 4" pointer-events="none"/>`:'';
  const mates=nodes.map(n=>{const p=part(n.partId),q=p?.mate&&byPart.get(key(p.mate));if(!q||key(p.id)>key(p.mate))return '';const on=tchain.some(w=>[w.a,w.b].some(e=>e.p===p.id||e.p===p.mate));return '<path data-mate-trace="'+(on?'active':'idle')+'" d="M'+xy(project(n))+' L'+xy(project(q))+'" stroke="'+(on?'#00a88e':'#87979a')+'" stroke-width="'+(on?7:3)+'" stroke-dasharray="6 4" fill="none" pointer-events="none"><title>Assumed mate interface, not a physical wire</title></path>';}).join('');
- return guideMarkup+branches+mates+components+groupLabels+marquee+preview;
+ return guideMarkup+branches+mates+components+groupLabels+notesMarkup(g,nodes)+marquee+preview;
+}
+function notesMarkup(g,nodes){
+ if(view.notes===false||!Array.isArray(g.notes)||!g.notes.length)return '';
+ let k=0;
+ return g.notes.map(n=>{
+  const num=n.num?++k:0,lines=String(n.text||'').split('\n').flatMap(l=>l.match(/.{1,30}(\s|$)|\S+/g)||['']).map(l=>l.trim()).filter((l,i,a)=>l||a.length===1).slice(0,8);
+  const w=Math.max(60,Math.min(190,Math.max(...lines.map(l=>l.length))*5.6+(num?30:16))),hgt=lines.length*13+12,x=n.x,y=n.y;
+  const tg=n.target?(n.target.node?nodes.find(q=>q.id===n.target.node):n.target):null;
+  const tx=tg?.x,ty=tg?.y,ax=Math.max(x,Math.min(x+w,tx??x)),ay=Math.max(y,Math.min(y+hgt,ty??y));
+  const leader=tg&&Number.isFinite(tx)?`<path d="M${ax} ${ay}L${tx} ${ty}" stroke="#d89a00" stroke-width="1.6" fill="none" pointer-events="none"/><circle cx="${tx}" cy="${ty}" r="4" fill="#ffd34d" stroke="#8a6200" stroke-width="1.5" pointer-events="none"/>`:'';
+  return `<g data-note="${h(n.id)}" style="cursor:pointer">${leader}<rect x="${x}" y="${y}" width="${w}" height="${hgt}" rx="5" fill="#fff6c9" stroke="#d89a00" stroke-width="1.4"/>${num?`<circle cx="${x+11}" cy="${y+11}" r="8" fill="#d89a00"/><text x="${x+11}" y="${y+14.2}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">${num}</text>`:''}${lines.map((l,i)=>`<text x="${x+(num?24:8)}" y="${y+14+i*13}" font-size="10.5" fill="#3b2f00" font-weight="600">${h(l)}</text>`).join('')}</g>`;
+ }).join('');
 }
 function renderScene(g,report){
  const svg=$('wfFormSvg');if(!svg)return;
@@ -1877,8 +1889,9 @@ function actionsPanel(){
  const tog=(a,label,on)=>'<button type="button" class="ds-tog" data-fb="'+a+'" aria-pressed="'+!!on+'"><span>'+label+'</span><i></i></button>';
  return ('<aside class="ds-actions" aria-label="Actions"><div class="ds-act-head"><b>Actions</b><button type="button" data-fb="actionsToggle" aria-label="Close actions">›</button></div>'+
  '<h4>Place on canvas</h4><div class="ds-act-grid">'+btn('parts','＋<small>Connector</small>','ds-tile'+(view.panel==='parts'?' active':''))+btn('junction','⑂<small>Branch Pt.</small>','ds-tile'+(view.mode==='junction'?' active':''))+btn('connect','↝<small>Route wires</small>','ds-tile'+(view.mode==='connect'?' active':''))+'</div>'+
+ '<h4>Notes</h4>'+row('noteAdd','Add Note')+row('noteAddNum','Add Numbered Note')+
  '<h4>Layout</h4>'+row('tidy','Auto-Scale Layout')+row('fit','Fit to screen')+row('splitView','Schematic + Layout split',view.split)+
- '<h4>View</h4>'+tog('labels','Show Details',view.details)+tog('guides','Wiring guides',view.guides!==false)+tog(view.look==='wires'?'lookLoom':'lookWires','Individual wires',view.look==='wires')+
+ '<h4>View</h4>'+tog('labels','Show Details',view.details)+tog('notesToggle','Show Notes',view.notes!==false)+tog('guides','Wiring guides',view.guides!==false)+tog(view.look==='wires'?'lookLoom':'lookWires','Individual wires',view.look==='wires')+
  '<h4>Export · Settings</h4>'+row('studioShop','Export for manufacturer')+row('studioBom','Bill of materials')+row('studioCuts','Cut list')+'</aside>').replace(/data-fb="/g,'data-fbx="');
 }
 function splitHighlight(el,g){
@@ -2256,6 +2269,8 @@ document.addEventListener('click',e=>{
  }
  const wirepart=e.target.closest('#t-formboard [data-wirepart]');
  if(wirepart)return pinSchedule(part(wirepart.dataset.wirepart));
+ const noteEl=e.target.closest('#t-formboard [data-note]');
+ if(noteEl){const gg=graph(),nt=(gg.notes||[]).find(q=>q.id===noteEl.dataset.note);if(nt){const t=prompt('Edit note (clear text to delete)',nt.text);if(t!==null)mutate(g2=>{const q=g2.notes.find(x=>x.id===nt.id);if(!t.trim())g2.notes=g2.notes.filter(x=>x!==q);else q.text=t.trim();});}return;}
  const wireline=e.target.closest('#t-formboard [data-wiredetail]');
  if(wireline){const w=wireById(wireline.dataset.wiredetail);if(w)return pinSchedule(part(w.a.p));}
  const config=e.target.closest('[data-pin-config]');
@@ -2285,6 +2300,14 @@ document.addEventListener('click',e=>{
  if(action==='wpAdd'){const id=view.chosen?.id;mutate(g2=>{const s=g2.segments.find(x=>x.id===id);if(!s)return;const a=g2.nodes.find(n=>n.id===s.a),b=g2.nodes.find(n=>n.id===s.b);if(!a||!b)return;const c=curve(a,b,s).sample(.5);s.pts=s.pts||[];s.pts.push(point(Math.round(c.x),Math.round(c.y)));s.pts.sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y));s.route='manual';});toast('Waypoint added. Drag the yellow dot.');render();return;}
  if(action==='wpClear'){const id=view.chosen?.id;mutate(g2=>{const s=g2.segments.find(x=>x.id===id);if(s)delete s.pts;});render();return;}
  if(action==='tidy'){autoLayout();return;}
+
+ if(action==='noteAdd'||action==='noteAddNum'){
+  const text=prompt(action==='noteAddNum'?'Numbered note text (e.g. "Seal unused cavities")':'Note text','');if(!text||!text.trim())return;
+  const svg=$('wfFormSvg'),r=svg.getBoundingClientRect(),c=position(svg,r.left+r.width/2,r.top+r.height/2);
+  const near=graph().nodes.filter(n=>n.partId!=null).map(n=>({n,d:Math.hypot(n.x-c.x,n.y-c.y)})).sort((u,v)=>u.d-v.d)[0],sel=(view.chosen&&graph().nodes.find(n=>n.id===view.chosen.id))||(near&&near.d<260?near.n:null);
+  mutate(g2=>{(g2.notes=g2.notes||[]).push({id:'t'+g2.next++,text:text.trim(),num:action==='noteAddNum',x:Math.round(sel?sel.x+70:c.x),y:Math.round(sel?sel.y-90:c.y),target:sel?{node:sel.id}:null});});
+  toast('Note added. Tap it to edit or delete.');return;}
+ if(action==='notesToggle'){view.notes=view.notes===false;render();return;}
  if(action==='actionsToggle'){view.actionsOpen=view.actionsOpen===false;render();return;}
  if(action==='splitView'){if(view.page==='design'&&view.split)view.split=false;else{view.page='design';view.split=true;}render();return;}
  if(action==='tools'){view.tools=!view.tools;render();return;}

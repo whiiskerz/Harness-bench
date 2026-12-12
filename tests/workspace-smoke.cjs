@@ -173,6 +173,7 @@ const testFormboard=require('./formboard-browser.cjs');
   await require("./flying-lead-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./ms3476-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./layers-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
+  await require("./notes-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./pigtail48-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./canvas-studio-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
  }finally{await browser.close()}
