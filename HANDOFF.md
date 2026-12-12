@@ -71,3 +71,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 ## v0.61.0-theme
 - New `loomwright-theme.css` (graphite workspace, blue accent, rounded floating pills, blueprint-grid canvas).
 - New right-side Actions panel on the Layout view (Place on canvas / Layout / View toggles / Export), collapsible via `actionsToggle`. Only wired to existing actions; Notes and Ring Term. are not built yet and are intentionally absent.
+
+## v0.62.0-notes
+- Notes: Actions panel -> Add Note / Add Numbered Note (prompt text). Attaches a leader line + flag dot to the selected or nearest connector. Tap a note to edit or delete (clear text). Show Notes toggle. Stored in `graph.notes`. Notes cannot be dragged yet; Ring Term. still not built.
