@@ -275,9 +275,14 @@ function cleanPartImage(src,cors){
   im.src=src;
  });
 }
-function partImageMarkup(img,len){
- const W=Math.max(46,len*1.1),sc=Math.min(W/img.w,64/img.h),w=img.w*sc,hh=img.h*sc;
- return `<image href="${h(img.href)}" x="${len/2-w/2}" y="${-hh/2}" width="${w}" height="${hh}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`;
+let img3dSeq=0;
+function partImageMarkup(img,len,bodyAngle){
+ const rot=((Number(img.rot)||0)%360+360)%360,sw=rot%180?img.h:img.w,sh=rot%180?img.w:img.h;
+ const W=Math.max(46,len*1.1),sc=Math.min(W/sw,64/sh),w=img.w*sc,hh=img.h*sc,ew=sw*sc,eh=sh*sc,cx=len/2,id='lw3d'+(++img3dSeq);
+ const ba=Number(bodyAngle)||0;
+ /* Light, bevel and soft shadow are computed in screen space so every photo is lit from the top-left, whatever the cable angle. */
+ const filt=`<filter id="${id}" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="b"/><feSpecularLighting in="b" surfaceScale="3.2" specularConstant=".6" specularExponent="22" lighting-color="#fff" result="sp"><fePointLight x="${cx-ew*.7}" y="${-eh*.9}" z="46"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/><feComposite in="SourceGraphic" in2="sp2" operator="arithmetic" k1="0" k2="1" k3=".5" k4="0" result="lit"/><feDropShadow in="lit" dx="1.8" dy="3.6" stdDeviation="2.4" flood-color="#0b1216" flood-opacity=".42"/></filter>`;
+ return `<g transform="rotate(${-ba} ${cx} 0)" pointer-events="none"><defs>${filt}</defs><g filter="url(#${id})"><g transform="rotate(${ba} ${cx} 0)"><g transform="translate(${cx} 0) rotate(${rot}) scale(${img.flip?-1:1} 1)"><image href="${h(img.href)}" x="${-w/2}" y="${-hh/2}" width="${w}" height="${hh}" preserveAspectRatio="xMidYMid meet"/></g></g></g></g>`;
 }
 function nodeMarkup(n,p,neighbors,project,orbit){
  const type=p&&T[p.t],connector=n.partId!=null,chosen=view.chosen?.id===n.id||view.origin===n.id||view.drag?.target===n.id;
@@ -324,10 +329,12 @@ function nodeMarkup(n,p,neighbors,project,orbit){
  const rad=bodyAngle*Math.PI/180;
  const bottomOfShell=target.y+Math.max(0,Math.sin(rad)*shellLength)+Math.abs(Math.cos(rad))*23;
  const centerY=connector?(view.advanced?center.y+34:bottomOfShell+15):target.y+24;
- const text=view.details?`<text x="${connector?center.x:target.x}" y="${centerY}" text-anchor="middle" fill="#1b3440" stroke="#edf2f3" stroke-width="4" paint-order="stroke" font-size="11" font-weight="700">${h(label.length>35?label.slice(0,33)+'…':label)}</text>`:'';
+ const sub=connector?[p?.wfPN||type?.pn||'',type?.name&&type.name!==label?type.name:''].filter(Boolean).map(t=>String(t).length>34?String(t).slice(0,32)+'…':String(t)):[];
+ const tx=connector?center.x:target.x;
+ const text=view.details?`<text x="${tx}" y="${centerY}" text-anchor="middle" fill="#111b21" stroke="#f3f5f8" stroke-width="4" paint-order="stroke" font-size="12" font-weight="800">${h(label.length>35?label.slice(0,33)+'…':label)}</text>${sub.map((t,i)=>`<text x="${tx}" y="${centerY+11.5*(i+1)}" text-anchor="middle" fill="${i?'#8b929c':'#5d6671'}" stroke="#f3f5f8" stroke-width="3" paint-order="stroke" font-size="${i?8.5:9.5}" font-weight="${i?500:600}" pointer-events="none">${h(t)}</text>`).join('')}`:'';
  return `<g data-node="${h(n.id)}"><title>${h(label)}</title>
  <g transform="translate(${xy(target)}) rotate(${bodyAngle})">
- ${connector?`<path class="fb-node-mark" d="M-28-28H${shellLength+4}V29H-28Z" fill="transparent" stroke="${chosen?'#008d82':'transparent'}" rx="4" stroke-dasharray="4 3"/>${tails}${boot}${p?.wfImg?partImageMarkup(p.wfImg,shellLength):art.hardware(family,p?.t,{rear:!!n.rear})}`:
+ ${connector?`<path class="fb-node-mark" d="M-28-28H${shellLength+4}V29H-28Z" fill="transparent" stroke="${chosen?'#008d82':'transparent'}" rx="4" stroke-dasharray="4 3"/>${tails}${boot}${p?.wfImg?partImageMarkup(p.wfImg,shellLength,bodyAngle):art.hardware(family,p?.t,{rear:!!n.rear})}`:
  `<circle r="20" fill="#4fd1c5" fill-opacity="${chosen?.18:.07}"/><circle class="fb-node-mark" r="12" fill="#273d43" stroke="${chosen?'#008d82':'#738a90'}" stroke-width="2"/>`}${port}</g>${text}</g>`;
 }
 function scene(g,report){
@@ -1285,7 +1292,7 @@ function mateSel(p){
  return '<label class="ds-mate">Mated with<select id="dsMate"><option value="">Not mated</option>'+opts.map(q=>option(q.id,q.name,p.mate)).join('')+'</select></label>'+(p.mate?'<p class="muted">Cavity n joins cavity n. The mate adds no wire to the cut list.</p>':'');
 }
 function idRow(n,p){
- return '<div class="ds-idrow"><label>Name<input id="dsName" value="'+h(n.label||p.name)+'" placeholder="INJ1"></label><label>Housing P/N<input id="dsPN" value="'+h(p.wfPN||'')+'" placeholder="'+h(pnOf(p)||'TBD')+'"></label>'+btn('partSave','Save')+btn('partDup','Duplicate')+'</div>'+(()=>{const q=p;return '<div class="ds-img"><b>Part image</b>'+(q.wfImg?'<img src="'+h(q.wfImg.href)+'" alt="Part image">':'<small class="muted">Drawn symbol. Add a real photo to show the actual connector.</small>')+'<div class="fb-actions">'+btn('imgUpload','Upload photo')+btn('imgUrl','Paste image link')+(q.wfImg?btn('imgClear','Use drawn symbol'):'')+'</div><small class="muted">Background is removed automatically. Best: a clean side view on a plain background.</small></div>';})();
+ return '<div class="ds-idrow"><label>Name<input id="dsName" value="'+h(n.label||p.name)+'" placeholder="INJ1"></label><label>Housing P/N<input id="dsPN" value="'+h(p.wfPN||'')+'" placeholder="'+h(pnOf(p)||'TBD')+'"></label>'+btn('partSave','Save')+btn('partDup','Duplicate')+'</div>'+(()=>{const q=p;return '<div class="ds-img"><b>Part image</b>'+(q.wfImg?'<img src="'+h(q.wfImg.href)+'" alt="Part image">':'<small class="muted">Drawn symbol. Add a real photo to show the actual connector.</small>')+'<div class="fb-actions">'+btn('imgUpload','Upload photo')+btn('imgUrl','Paste image link')+(q.wfImg?btn('imgRot','Rotate 90°')+btn('imgFlip','Flip')+btn('imgClear','Use drawn symbol'):'')+'</div><small class="muted">Background is removed automatically. Best: a clean side view on a plain background.</small></div>';})();
 }
 function wirePanel(g,n){
  const p=part(n.partId),t=T[p.t],run=view.run,srcNode=run&&g.nodes.find(x=>x.id===run.nid),srcPart=part(srcNode?.partId);
@@ -2530,6 +2537,7 @@ if(action==='connPick'){const w=S.wires.find(x=>String(x.id)===button.dataset.id
   return;
  }
  if(action==='nodeSave'&&n)return saveNode(n);
+ if((action==='imgRot'||action==='imgFlip')&&n&&n.partId!=null){mutate(()=>{const q=part(n.partId);if(q?.wfImg){if(action==='imgRot')q.wfImg.rot=((Number(q.wfImg.rot)||0)+90)%360;else q.wfImg.flip=!q.wfImg.flip;}});return;}
  if((action==='imgUpload'||action==='imgUrl'||action==='imgClear')&&n&&n.partId!=null){
   const pid=n.partId,apply=async(src,cors)=>{try{const r=await cleanPartImage(src,cors);mutate(()=>{const q=part(pid);if(q)q.wfImg=r;});toast(r.cleaned?'Photo added and background removed.':'Photo added. Background could not be removed automatically; use a plain background.');}catch(e){toast(e.message+'. Try uploading the file instead.');}};
   if(action==='imgClear'){mutate(()=>{const q=part(pid);if(q)delete q.wfImg;});return;}

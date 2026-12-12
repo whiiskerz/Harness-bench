@@ -82,3 +82,8 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - Part images: Part inspector -> Upload photo / Paste image link. Canvas flood-fills the plain background to transparent, crops, scales to 360px, stores as `part.wfImg` {href,w,h,cleaned}. Shows on the canvas instead of the drawn symbol; "Use drawn symbol" reverts. Pasted links need CORS; otherwise upload the file. No AI search (no backend).
 - Laid bundles: run inspector -> "Laid bundle (concentric twist)" + lay-length ratio (default 12x, ASSUMED, edit from cable spec). Outer-ring wires get take-up sqrt(1+(pi/ratio)^2) (~+3.4% at 12x); centre wire straight. Cut length = run*take-up + service loop + 2*allowance + slack. Export wire `len` now uses the analyzed run so take-up is included. Default off, so existing numbers are unchanged.
 - Tests: tests/lay-length.test.cjs, tests/part-image-browser.cjs.
+
+## v0.65.0-3d-parts
+- Uploaded/pasted connector photos are now lit like 3D parts: SVG specular bevel from a fixed top-left light + soft drop shadow (screen-space, so lighting is consistent at any cable angle). Rotate 90 / Flip buttons (`wfImg.rot`, `wfImg.flip`) orient the photo so its cable end faces the run. This is a lighting effect on a flat photo, not a real 3D model.
+- Connector label is a stack like wiring.studio: bold name, housing P/N, description.
+- Demo harness dropdown is parked invisibly (1px) unless URL contains `dev`; kept in DOM for tests. Dashboard demo section untouched.

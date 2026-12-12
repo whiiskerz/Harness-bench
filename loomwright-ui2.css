@@ -46,3 +46,5 @@ nav#tabs,nav#tabs::before{background:transparent!important;box-shadow:none!impor
 .wrap>section [style*="IBM Plex"],[class*="sheet"] .mono{font-family:var(--body)!important}
 .ds-actions h4{text-transform:uppercase!important;letter-spacing:.14em!important;font-size:10px!important;color:var(--mute)!important}
 #t-formboard .ds-modes button.active{background:var(--accent)!important;color:#fff!important;box-shadow:none!important}
+/* Demo loader is parked out of sight (kept in the DOM for automated tests and ?dev use). */
+body:not(.lw-dev) #dsDemoSelect{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
