@@ -47,8 +47,11 @@ function syncAutoLayout(g,parts,wires){
  // keep their intentional breakouts and manual routing instead of being rewired.
  const ordered=(parts||[]).slice().sort((a,b)=>(a.x||0)-(b.x||0)||(a.y||0)-(b.y||0));
  const cols=Math.max(2,Math.ceil(Math.sqrt(Math.max(ordered.length,1)*1.45)));
+ const multi=Array.isArray(g.otherSheets)&&g.otherSheets.length>0,sid=g.sheetId||'s1';
  ordered.forEach(p=>{
   if(placed.has(key(p.id)))return;
+  if(multi&&p.wfSheet&&p.wfSheet!==sid)return;
+  if(multi)p.wfSheet=sid;
   const i=g.nodes.length;
   const x=startingNodes===0?150+(i%cols)*190:Math.max(150,...g.nodes.map(n=>n.x))+190+Math.floor((i-startingNodes)/6)*190;
   const y=startingNodes===0?110+Math.floor(i/cols)*130:110+((i-startingNodes)%6)*130;
@@ -1911,7 +1914,8 @@ function studioRender(el,g,report){
  const n=g.nodes.find(n=>n.id===view.chosen?.id),seg=report.bundles.find(b=>b.s.id===view.chosen?.id);
  const selected=n||seg,empty=!g.nodes.length;
  const name=h(S.wfProjectName||S.projectName||'E90 LS');
- const toolbar='<div class="ds-modes" aria-label="Workspace views">'+btn('studioWiring','Schematic',page==='studioWiring'?'active':'')+btn('design','Layout',page==='design'?'active':'')+btn('splitView','Split',view.split&&page==='design'?'active':'')+btn('studioBom','Parts',page==='studioBom'?'active':'')+btn('studioConn','Connections',page==='studioConn'?'active':'')+btn('orbit','3D',page==='orbit'?'active':'')+btn('studioCuts','Cut list',page==='studioCuts'?'active':'')+btn('studioShop','Export',page==='studioShop'?'active':'')+'</div>';
+ const vb=(a,label,ico,on)=>'<button type="button" data-fb="'+a+'" class="'+(on?'active':'')+'" aria-label="'+label+'">'+ico+'<span>'+label+'</span></button>';
+ const toolbar='<div class="ds-modes" aria-label="Workspace views">'+vb('design','Design','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>',page==='design'&&!view.split)+vb('studioWiring','Wiring','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 6h5a3 3 0 013 3v7"/></svg>',page==='studioWiring')+vb('orbit','3D','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>',page==='orbit')+vb('studioBom','BOM','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M10 12h6M10 16h6"/></svg>',page==='studioBom')+vb('studioCuts','Cutlist','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 18M8 15.5L20 6"/></svg>',page==='studioCuts')+'<i class="ds-modes-sep"></i>'+btn('splitView','Split',view.split&&page==='design'?'active':'')+btn('studioConn','Connections',page==='studioConn'?'active':'')+btn('studioShop','Export',page==='studioShop'?'active':'')+'</div>';
  const caption=view.run?'Tap the destination connector':view.placing?'Tap the canvas to place '+palette.find(p=>p[0]===view.placing)?.[1]:view.mode==='junction'?'Tap the split location':view.mode==='connect'?'Drag between connector ports':'';
  const tools='<div class="ds-rail">'+studioTool('parts','Parts',view.panel==='parts')+studioTool('select','Select',view.mode==='select')+studioTool('connect','Route',view.mode==='connect')+studioTool('pan','Pan',view.mode==='pan')+studioTool('flying','Wires')+btn('tapWire','Tap wire',view.tap?'active':'')+btn('quickWire','Quick wire',view.quick?'active':'')+'</div>';
  const wsel=view.wsel&&S.wires.find(w=>w.id===view.wsel);
@@ -1921,12 +1925,13 @@ function studioRender(el,g,report){
  el.innerHTML='<div class="ds-shell fb-workspace'+(view.split&&page==='design'?' ds-split':'')+(view.full?' ds-full':'')+(view.hidePanels?' ds-nopanels':'')+(view.fold?' ds-fold':'')+'"><div class="ds-head"><strong>Loomwright</strong>'+btn('home','Home')+btn('sections','Sections',view.secPanel?'active':'')+btn('nmode',view.nmode?'Done selecting':'Multi-select',view.nmode?'active':'')+(view.nmode?btn('groupSelected','Group selected')+btn('ungroupSelected','Ungroup'):'')+'<span class="ds-project">'+name+'</span><div><select id="dsDemoSelect" aria-label="Load demo harness"><option value="">Demo harnesses</option><option value="hd30">MaxxECU / HD30</option><option value="ls">E90 LS / dual HD30</option><option value="lsstarter">Generic LS V8 starter</option></select>'+btn('studioShop','Export for manufacturer','fb-primary')+(page==='design'?'<details class="ds-demomenu"><summary>Design actions</summary><div>'+btn('loadHD30Demo','Load Demo Harness → MaxxECU Race / HD30')+btn('loadLSBulkheadDemo','Load E90 LS / dual HD30')+btn('loadLSStarter','Load Generic LS V8 Starting Harness')+btn('importWireCSV','Import CSV')+btn('multiMode',view.multiMode?'Exit multi-select':'Multi-select')+btn('deleteSelected','Delete selected'+(view.multi?.length?' ('+view.multi.length+')':''))+btn('designUndo','Undo')+btn('designRedo','Redo')+btn('clearDesign','Clear Design')+'</div></details>':'')+btn('advanced','Project tools')+'<button type="button" data-tab="project">Overview</button></div></div>'+
  '<div class="ds-desk">'+toolbar+(S.wires.some(w=>w.auditNotes?.includes('UNVERIFIED EXAMPLE'))?'<p role="note" class="ds-demo-warning">UNVERIFIED EXAMPLE — NOT FOR FABRICATION</p>':'')+(page==='design'&&!empty?stepsBar(g,report):'')+(page==='design'&&view.split&&!empty?'<div class="ds-splitpane" aria-label="Schematic">'+wiringSheet(g)+'</div>':'')+(page==='studioShop'?shopPanel(g,report):stage?canvas()+preview+(page==='design'?tools:'')+(caption?'<div class="ds-prompt">'+h(caption)+' '+btn('dismiss','Cancel')+'</div>':'')+
  (view.panel==='parts'&&page==='design'?studioParts():inspector)+controls+(page==='design'?actionsPanel():''):page==='studioWiring'?wiringSheet(g):page==='studioConn'?connectionsView(g,report):'<div class="ds-report"><div class="ds-panelhead"><h3>'+(page==='studioBom'?'Bill of materials':'Wire cut list')+'</h3>'+btn(page==='studioBom'?'bom':'cut','Cut list CSV')+(page==='studioBom'?'':btn('schedule','Wire schedule CSV'))+'</div>'+studioReport(page,report,g)+'</div>')+
- '</div><div class="ds-foot"><b>Formboard</b><span>'+g.nodes.filter(n=>n.partId!=null).length+' parts &nbsp;·&nbsp; '+g.segments.length+' cable runs</span><span>'+ (page==='orbit'?'Drag to orbit':'Dimensions in inches')+'</span></div></div>';
+ '</div><div class="ds-foot">'+sheetTabs(g)+'<span>'+g.nodes.filter(n=>n.partId!=null).length+' parts &nbsp;·&nbsp; '+g.segments.length+' cable runs</span><span>'+ (page==='orbit'?'Drag to orbit':'Dimensions in inches')+'</span></div></div>';
  if(stage){renderScene(g,report);bindCanvas(g,report);}
  splitHighlight(el,g);
  el.querySelectorAll('.ds-panel .ds-panelhead').forEach(hd=>{if(!hd.querySelector('[data-fb="panelFold"]'))hd.insertAdjacentHTML('beforeend','<button type="button" data-fb="panelFold" aria-label="Fold panel">'+(view.fold?'▸':'▾')+'</button>');});
 }
 function actionsPanel(){
+ if(view.home||(S.parts.length===0))return '';
  if(view.actionsOpen===false||view.chosen||view.panel||view.wsel)return '<button type="button" class="ds-actions-tab" data-fb="actionsToggle" aria-label="Open actions">Actions ‹</button>';
  const row=(a,label,on)=>btn(a,label,'ds-act'+(on?' active':''));
  const tog=(a,label,on)=>'<button type="button" class="ds-tog" data-fb="'+a+'" aria-pressed="'+!!on+'"><span>'+label+'</span><i></i></button>';
@@ -1936,6 +1941,32 @@ function actionsPanel(){
  '<h4>Layout</h4>'+row('tidy','Auto-Scale Layout')+row('fit','Fit to screen')+row('splitView','Schematic + Layout split',view.split)+
  '<h4>View</h4>'+tog('labels','Show Details',view.details)+tog('notesToggle','Show Notes',view.notes!==false)+tog('guides','Wiring guides',view.guides!==false)+tog(view.look==='wires'?'lookLoom':'lookWires','Individual wires',view.look==='wires')+
  '<h4>Export · Settings</h4>'+row('studioShop','Export for manufacturer')+row('studioBom','Bill of materials')+row('studioCuts','Cut list')+'</aside>').replace(/data-fb="/g,'data-fbx="');
+}
+function sheetTabs(g){
+ const cur={id:g.sheetId||'s1',name:g.sheetName||'Sheet 1'},all=[cur].concat((g.otherSheets||[]).map(o=>({id:o.id,name:o.name})));
+ const order=Array.isArray(g.sheetOrder)?g.sheetOrder:[];
+ all.sort((a,b)=>{const i=order.indexOf(a.id),j=order.indexOf(b.id);return (i<0?99:i)-(j<0?99:j);});
+ return '<div class="ds-sheets" role="tablist" aria-label="Sheets">'+all.map(t=>t.id===cur.id?'<button type="button" role="tab" aria-selected="true" class="active" data-fb="sheetRename" title="Tap to rename">'+h(t.name)+'</button>'+(all.length>1?'<button type="button" class="ds-sheet-x" data-fb="sheetDel" aria-label="Delete sheet">×</button>':''):'<button type="button" role="tab" aria-selected="false" data-fb="sheetGo" data-sheet="'+h(t.id)+'">'+h(t.name)+'</button>').join('')+'<button type="button" class="ds-sheet-add" data-fb="sheetAdd" aria-label="Add sheet">+</button></div>';
+}
+function stampSheet(g){
+ const sid=g.sheetId||'s1',placed=new Set(g.nodes.filter(n=>n.partId!=null).map(n=>key(n.partId)));
+ S.parts.forEach(p=>{if(placed.has(key(p.id)))p.wfSheet=sid;});
+}
+function goSheet(id){
+ const g=graph(),target=(g.otherSheets||[]).find(o=>o.id===id);if(!target)return;
+ stampSheet(g);commit();
+ const cur={id:g.sheetId||'s1',name:g.sheetName||'Sheet 1',g:Object.assign({},g)};delete cur.g.otherSheets;
+ const rest=(g.otherSheets||[]).filter(o=>o!==target),ng=target.g;
+ ng.sheetId=target.id;ng.sheetName=target.name;ng.sheetOrder=g.sheetOrder;ng.otherSheets=rest.concat([cur]);
+ S.wfFormboard=ng;view.chosen=null;view.run=null;view.cam=null;save();render();
+}
+function addSheet(){
+ const g=graph();stampSheet(g);
+ const used=new Set([g.sheetName||'Sheet 1'].concat((g.otherSheets||[]).map(o=>o.name)));let k=used.size+1;while(used.has('Sheet '+k))k++;
+ const id='s'+Date.now().toString(36);
+ g.sheetOrder=(g.sheetOrder&&g.sheetOrder.length?g.sheetOrder:[g.sheetId||'s1']).concat([id]);
+ g.otherSheets=(g.otherSheets||[]).concat([{id,name:'Sheet '+k,g:fresh()}]);
+ goSheet(id);
 }
 function splitHighlight(el,g){
  const pane=el.querySelector('.ds-splitpane');if(!pane)return;
@@ -2351,6 +2382,12 @@ document.addEventListener('click',e=>{
   mutate(g2=>{(g2.notes=g2.notes||[]).push({id:'t'+g2.next++,text:text.trim(),num:action==='noteAddNum',x:Math.round(sel?sel.x+70:c.x),y:Math.round(sel?sel.y-90:c.y),target:sel?{node:sel.id}:null});});
   toast('Note added. Tap it to edit or delete.');return;}
  if(action==='notesToggle'){view.notes=view.notes===false;render();return;}
+ if(action==='sheetAdd'){addSheet();return;}
+ if(action==='sheetGo'){goSheet(button.dataset.sheet);return;}
+ if(action==='sheetRename'){const gg=graph(),t=prompt('Sheet name',gg.sheetName||'Sheet 1');if(t&&t.trim()){commit();gg.sheetName=t.trim().slice(0,32);save();render();}return;}
+ if(action==='sheetDel'){const gg=graph();if(!(gg.otherSheets||[]).length)return;if(!confirm('Delete sheet "'+(gg.sheetName||'Sheet 1')+'"? Its parts stay in the project and return to the next sheet.'))return;
+  const next=gg.otherSheets[0],cur=gg.sheetId||'s1';S.parts.forEach(p=>{if(p.wfSheet===cur)delete p.wfSheet;});
+  goSheet(next.id);const ng=graph();ng.otherSheets=(ng.otherSheets||[]).filter(o=>o.id!==cur);ng.sheetOrder=(ng.sheetOrder||[]).filter(i=>i!==cur);save();render();return;}
  if(action==='actionsToggle'){view.actionsOpen=view.actionsOpen===false;render();return;}
  if(action==='splitView'){if(view.page==='design'&&view.split)view.split=false;else{view.page='design';view.split=true;}render();return;}
  if(action==='tools'){view.tools=!view.tools;render();return;}

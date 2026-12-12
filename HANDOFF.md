@@ -87,3 +87,9 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - Uploaded/pasted connector photos are now lit like 3D parts: SVG specular bevel from a fixed top-left light + soft drop shadow (screen-space, so lighting is consistent at any cable angle). Rotate 90 / Flip buttons (`wfImg.rot`, `wfImg.flip`) orient the photo so its cable end faces the run. This is a lighting effect on a flat photo, not a real 3D model.
 - Connector label is a stack like wiring.studio: bold name, housing P/N, description.
 - Demo harness dropdown is parked invisibly (1px) unless URL contains `dev`; kept in DOM for tests. Dashboard demo section untouched.
+
+## v0.66.0-views
+- Five-view floating toolbar: Design, Wiring, 3D, BOM, Cutlist (with icons); Split / Connections / Export kept as a lighter secondary group after a divider. data-fb action names unchanged (design, studioWiring, orbit, studioBom, studioCuts).
+- Sheets: bottom tab bar (tap active tab to rename, x to delete, + to add). Stored inside the graph (`otherSheets`, `sheetId`, `sheetName`, `sheetOrder`) so undo, vault and reload carry it. Parts get `wfSheet` once multiple sheets exist so each sheet only auto-places its own parts. Wires spanning sheets show as unrouted.
+- Start screen restyled (Home): big Blank project card, demos demoted to "optional". Actions panel hidden on Home / empty project.
+- Next: selection handles + rotate on connectors, curved boot exits, pinout tables, true blank-first launch.
