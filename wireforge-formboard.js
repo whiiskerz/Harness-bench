@@ -89,18 +89,27 @@ function upgradeStarter(g,parts,wires){
  return true;
 }
 const typical={8:5.0,10:4.0,12:3.3,14:2.7,16:2.3,18:1.9,20:1.6,22:1.4,24:1.2,26:1.0};
+function layFactor(seg,idx){
+ /* Concentric lay: ring 0 is the centre wire (straight). Outer rings travel a helix.
+    Lay length is proportional to the layer diameter, so take-up = sqrt(1+(pi/ratio)^2) for every outer ring. */
+ if(!seg||!seg.laid||idx<1)return 1;
+ const ratio=Number(seg.layRatio)>0?Number(seg.layRatio):12;
+ return Math.sqrt(1+Math.pow(Math.PI/ratio,2));
+}
 function analyze(g,wires,parts){
  const partIds=new Set(parts.map(p=>key(p.id))),map=new Map();
  for(const n of g.nodes)if(n.partId!=null&&partIds.has(key(n.partId))){const k=key(n.partId);map.set(k,map.has(k)?null:n.id);}
  const bySeg=new Map(g.segments.map(s=>[s.id,[]])),rows=[];
  for(const w of wires){
  const a=map.get(key(w.a?.p)),b=map.get(key(w.b?.p)),route=path(g,a,b);
- if(route)for(const s of route)bySeg.get(s.id)?.push(w);
+ const tk=[];
+ if(route)for(const s of route){const list=bySeg.get(s.id),i=list?list.length:0;tk.push(layFactor(s,i));list?.push(w);}
  const measured=route!==null&&route.length>0&&route.every(s=>positive(s.length));
- const run=measured?route.reduce((v,s)=>v+Number(s.length)+(Number(s.loop)>0?Number(s.loop):0),0):null;
+ const run=measured?route.reduce((v,s,j)=>v+Number(s.length)*tk[j]+(Number(s.loop)>0?Number(s.loop):0),0):null;
+ const takeup=measured?route.reduce((v,s,j)=>v+Number(s.length)*(tk[j]-1),0):0;
  const allowance=nonnegative(g.allowance)&&nonnegative(g.slack)?2*Number(g.allowance)+Number(g.slack):null;
  const cut=run!==null&&allowance!==null?run+allowance:null;
- rows.push({w,route,run,cut,status:route===null?'Unrouted':!route.length?'Local lead – measure separately':cut===null?'Measure branch / allowance':'Measured route'});
+ rows.push({w,route,run,cut,takeup,status:route===null?'Unrouted':!route.length?'Local lead – measure separately':cut===null?'Measure branch / allowance':'Measured route'});
  }
  const bundles=g.segments.map(s=>{
  const members=bySeg.get(s.id)||[],ds=members.map(w=>positive(g.od?.[key(w.id)])?Number(g.od[key(w.id)]):typical[w.awg]||null);
@@ -110,7 +119,7 @@ function analyze(g,wires,parts){
  });
  return {rows,bundles};
 }
-const api={fresh,path,addSegment,addNode,seed,analyze,upgradeStarter};
+const api={fresh,path,addSegment,addNode,seed,analyze,upgradeStarter,layFactor};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(!root?.document)return;
 const $=id=>document.getElementById(id);
@@ -244,6 +253,32 @@ function branchMarkup(bundle,c,active,orbit){
  ${covered&&/split|braid/i.test(sleeve)?`<path d="${d}" stroke="#759096" stroke-opacity=".5" stroke-width="${width*.66}" stroke-dasharray="1.5 3" fill="none"/>`:''}
  ${skin}${ends}${labels}${loopMark}${handle}${wpHandles}</g>`;
 }
+function cleanPartImage(src,cors){
+ return new Promise((ok,fail)=>{
+  const im=new Image();if(cors)im.crossOrigin='anonymous';
+  im.onerror=()=>fail(new Error('Image could not be loaded'));
+  im.onload=()=>{try{
+   const sc=Math.min(1,360/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(8,Math.round(im.naturalWidth*sc)),hh=Math.max(8,Math.round(im.naturalHeight*sc));
+   const c=document.createElement('canvas');c.width=w;c.height=hh;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,hh);
+   const d=x.getImageData(0,0,w,hh),px=d.data,at=(a,b)=>(b*w+a)*4;
+   const cs=[[0,0],[w-1,0],[0,hh-1],[w-1,hh-1]].map(([a,b])=>px.slice(at(a,b),at(a,b)+3)),bg=[0,1,2].map(k=>cs.reduce((t,q)=>t+q[k],0)/4);
+   const near=i=>Math.hypot(px[i]-bg[0],px[i+1]-bg[1],px[i+2]-bg[2])<46,seen=new Uint8Array(w*hh),st=[];
+   const push=(a,b)=>{if(a<0||b<0||a>=w||b>=hh)return;const k=b*w+a;if(seen[k]||!near(k*4))return;seen[k]=1;st.push(k);};
+   for(let a=0;a<w;a++){push(a,0);push(a,hh-1);}for(let b=0;b<hh;b++){push(0,b);push(w-1,b);}
+   while(st.length){const k=st.pop(),a=k%w,b=(k-a)/w;px[k*4+3]=0;push(a+1,b);push(a-1,b);push(a,b+1);push(a,b-1);}
+   let x0=w,y0=hh,x1=0,y1=0,solid=0;
+   for(let b=0;b<hh;b++)for(let a=0;a<w;a++)if(px[at(a,b)+3]){solid++;if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b;}
+   if(solid<w*hh*.04){ok({href:c.toDataURL('image/png'),w,h:hh,cleaned:false});return;}
+   x.putImageData(d,0,0);const cw=x1-x0+1,ch=y1-y0+1,o=document.createElement('canvas');o.width=cw;o.height=ch;o.getContext('2d').drawImage(c,x0,y0,cw,ch,0,0,cw,ch);
+   ok({href:o.toDataURL('image/png'),w:cw,h:ch,cleaned:true});
+  }catch(e){ok({href:src,w:im.naturalWidth,h:im.naturalHeight,cleaned:false});}};
+  im.src=src;
+ });
+}
+function partImageMarkup(img,len){
+ const W=Math.max(46,len*1.1),sc=Math.min(W/img.w,64/img.h),w=img.w*sc,hh=img.h*sc;
+ return `<image href="${h(img.href)}" x="${len/2-w/2}" y="${-hh/2}" width="${w}" height="${hh}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`;
+}
 function nodeMarkup(n,p,neighbors,project,orbit){
  const type=p&&T[p.t],connector=n.partId!=null,chosen=view.chosen?.id===n.id||view.origin===n.id||view.drag?.target===n.id;
  const target=project(n),near=neighbors[0];
@@ -292,7 +327,7 @@ function nodeMarkup(n,p,neighbors,project,orbit){
  const text=view.details?`<text x="${connector?center.x:target.x}" y="${centerY}" text-anchor="middle" fill="#1b3440" stroke="#edf2f3" stroke-width="4" paint-order="stroke" font-size="11" font-weight="700">${h(label.length>35?label.slice(0,33)+'…':label)}</text>`:'';
  return `<g data-node="${h(n.id)}"><title>${h(label)}</title>
  <g transform="translate(${xy(target)}) rotate(${bodyAngle})">
- ${connector?`<path class="fb-node-mark" d="M-28-28H${shellLength+4}V29H-28Z" fill="transparent" stroke="${chosen?'#008d82':'transparent'}" rx="4" stroke-dasharray="4 3"/>${tails}${boot}${art.hardware(family,p?.t,{rear:!!n.rear})}`:
+ ${connector?`<path class="fb-node-mark" d="M-28-28H${shellLength+4}V29H-28Z" fill="transparent" stroke="${chosen?'#008d82':'transparent'}" rx="4" stroke-dasharray="4 3"/>${tails}${boot}${p?.wfImg?partImageMarkup(p.wfImg,shellLength):art.hardware(family,p?.t,{rear:!!n.rear})}`:
  `<circle r="20" fill="#4fd1c5" fill-opacity="${chosen?.18:.07}"/><circle class="fb-node-mark" r="12" fill="#273d43" stroke="${chosen?'#008d82':'#738a90'}" stroke-width="2"/>`}${port}</g>${text}</g>`;
 }
 function scene(g,report){
@@ -461,7 +496,7 @@ function layersPanel(s){
 function branchInspector(seg){
  const {s,members,d,estimated}=seg;
  return '<div class="fb-panel-title">Branch '+h(s.id)+'</div>'+(s.needsMeasure&&!positive(s.length)?'<p class="ds-assume"><b>Needs measuring.</b> This branch was split'+(s.wasLength?' from a '+num(s.wasLength)+' in cable':'')+'. Enter its measured length.</p>':'')+(!view.advanced?conductorView(members,seg):'')+input('Cable label','fbSegLabel',s.label)+
- '<div class="fb-unit">'+field('Measured length (in)','fbLength',s.length,'TBD')+field('Sleeve ID (mm)','fbSize',s.size,'TBD')+field('Service loop (in)','fbLoop',s.loop,'None')+'</div>'+
+ '<div class="fb-unit">'+field('Measured length (in)','fbLength',s.length,'TBD')+field('Sleeve ID (mm)','fbSize',s.size,'TBD')+field('Service loop (in)','fbLoop',s.loop,'None')+'</div>'+'<label class="ds-check"><input type="checkbox" id="fbLaid"'+(s.laid?' checked':'')+'> Laid bundle (concentric twist) — adds helix take-up to outer-ring wires</label>'+(s.laid?field('Lay length ÷ layer diameter','fbLayRatio',s.layRatio,'12 (assumed — use your cable spec)','1')+'<p class="muted">Outer rings run +'+((layFactor(s,1)-1)*100).toFixed(1)+'% longer than the sleeve. Centre wire is straight. Service loops are added after take-up.</p>':'')+
  layersPanel(s)+ '<label>Covering<input id="fbSleeve" list="fbCoverings" value="'+h(s.sleeve)+'" placeholder="Unspecified"></label><datalist id="fbCoverings">'+root.WF_LIB.searchMats('','protect').filter(m=>m.kind==='cover').map(m=>'<option value="'+h(m.name)+'">').join('')+'</datalist>'+
  '<p class="muted">'+members.length+' wires · '+(d?(estimated?'Approx. ':'Modeled ')+num(d)+' mm bundle OD':'Bundle OD TBD')+'</p><div class="fb-actions">'+btn('segSave','Save branch','fb-primary')+btn('segRoute','Route: '+(s.route||'project'))+btn('wpAdd','Add waypoint')+(s.pts&&s.pts.length?btn('wpClear','Clear waypoints'):'')+btn('segExpand',(view.look==='wires'?!s.collapsed:s.expanded)?'Collapse to loom':'Show conductors')+btn('split','Insert breakout')+btn('resetCurve','Reset curve')+btn('delete','Remove')+'</div>'+
  '<div class="fb-members">'+members.map(w=>'<button type="button" data-fb="trace" data-wire="'+h(w.id)+'">'+h(wireName(w))+'</button>').join('')+'</div>'+(members.length?'<div class="ds-exits"><h4>Wires in this loom</h4>'+exitList(seg,graph())+'</div>':'');
@@ -473,6 +508,7 @@ function nodeInspector(n){
  input('Canvas label','fbLabel',n.label)+(hardware?input('Cable boot part / label','fbBoot',n.boot,'Unspecified'):'')+(hardware?'<label class="ds-check"><input type="checkbox" id="fbRear"'+(n.rear?' checked':'')+'> Show rear view (mirrors cavity order)</label>':'')+
  '<div class="fb-unit"><label>Preview depth<input id="fbElevation" type="number" step="1" value="'+h(n.elevation??'')+'" placeholder="0"></label>'+
  (hardware?'<label>Rotation (°)<input id="fbRotation" type="number" step="1" value="'+h(n.rotation??'')+'" placeholder="Auto"></label>':'')+'</div>'+
+ (hardware?'<div class="ds-img"><b>Part image</b>'+(p.wfImg?'<img src="'+h(p.wfImg.href)+'" alt="Part image">':'<small class="muted">Drawn symbol. Add a real photo to show the actual connector.</small>')+'<div class="fb-actions">'+btn('imgUpload','Upload photo')+btn('imgUrl','Paste image link')+(p.wfImg?btn('imgClear','Use drawn symbol'):'')+'</div><small class="muted">Background is removed automatically. Best: a clean side view on a plain background.</small></div>':'')+
  '<div class="fb-actions">'+btn('nodeSave','Save component','fb-primary')+btn('delete','Remove')+'</div>'+(hardware?btn('pinSchedule','Pin configuration')+(p.wfFlying||p.t==='mxrace32'||p.t==='mxrace48'?btn('flyingPart','Show flying leads'):'')+pins(n):'');
 }
 function bulkheadSelection(w){
@@ -1083,7 +1119,7 @@ function shopModel(g,report){
  const by=new Map(report.rows.map(r=>[r.w,r]));
  const rows=S.wires.map(w=>{
   const a=endC(w.a),b=endC(w.b),[base,stripe]=String(w.color||'').split('/');
-  return{id:w.wid||String(w.id),circuit:w.sig||'',loom:(S.looms||[]).find(l=>l.id===w.loom)?.name||'',awg:w.awg||'TBD',color:w.color||'TBD',base:base||'TBD',stripe:stripe||'',aConn:a.c,aPn:a.pn,aCav:a.cav,bConn:b.c,bPn:b.pn,bCav:b.cav,len:positive(w.len)?String(w.len):(rt=>rt.length&&rt.every(x=>positive(x.length))?String(Math.round(rt.reduce((t,x)=>t+Number(x.length)+(Number(x.loop)>0?Number(x.loop):0),0)*100)/100):'TBD')(by.get(w)?.route||[]),source:w.wfSupplied?'Supplied lead':'Cut wire',mate:[w.a,w.b].some(e=>part(e.p)?.mate)?'TBD - assumed 1:1, unverified':'',routed:!!by.get(w)?.route?.length};
+  return{id:w.wid||String(w.id),circuit:w.sig||'',loom:(S.looms||[]).find(l=>l.id===w.loom)?.name||'',awg:w.awg||'TBD',color:w.color||'TBD',base:base||'TBD',stripe:stripe||'',aConn:a.c,aPn:a.pn,aCav:a.cav,bConn:b.c,bPn:b.pn,bCav:b.cav,len:positive(w.len)?String(w.len):(rt=>rt.length&&rt.every(x=>positive(x.length))&&by.get(w)?.run!=null?String(Math.round(by.get(w).run*100)/100):'TBD')(by.get(w)?.route||[]),source:w.wfSupplied?'Supplied lead':'Cut wire',mate:[w.a,w.b].some(e=>part(e.p)?.mate)?'TBD - assumed 1:1, unverified':'',routed:!!by.get(w)?.route?.length};
  });
  const c=f=>rows.filter(f).length;
  if(c(r=>r.awg==='TBD'))notes.push(c(r=>r.awg==='TBD')+' wire(s) have AWG TBD');
@@ -1249,7 +1285,7 @@ function mateSel(p){
  return '<label class="ds-mate">Mated with<select id="dsMate"><option value="">Not mated</option>'+opts.map(q=>option(q.id,q.name,p.mate)).join('')+'</select></label>'+(p.mate?'<p class="muted">Cavity n joins cavity n. The mate adds no wire to the cut list.</p>':'');
 }
 function idRow(n,p){
- return '<div class="ds-idrow"><label>Name<input id="dsName" value="'+h(n.label||p.name)+'" placeholder="INJ1"></label><label>Housing P/N<input id="dsPN" value="'+h(p.wfPN||'')+'" placeholder="'+h(pnOf(p)||'TBD')+'"></label>'+btn('partSave','Save')+btn('partDup','Duplicate')+'</div>';
+ return '<div class="ds-idrow"><label>Name<input id="dsName" value="'+h(n.label||p.name)+'" placeholder="INJ1"></label><label>Housing P/N<input id="dsPN" value="'+h(p.wfPN||'')+'" placeholder="'+h(pnOf(p)||'TBD')+'"></label>'+btn('partSave','Save')+btn('partDup','Duplicate')+'</div>'+(()=>{const q=p;return '<div class="ds-img"><b>Part image</b>'+(q.wfImg?'<img src="'+h(q.wfImg.href)+'" alt="Part image">':'<small class="muted">Drawn symbol. Add a real photo to show the actual connector.</small>')+'<div class="fb-actions">'+btn('imgUpload','Upload photo')+btn('imgUrl','Paste image link')+(q.wfImg?btn('imgClear','Use drawn symbol'):'')+'</div><small class="muted">Background is removed automatically. Best: a clean side view on a plain background.</small></div>';})();
 }
 function wirePanel(g,n){
  const p=part(n.partId),t=T[p.t],run=view.run,srcNode=run&&g.nodes.find(x=>x.id===run.nid),srcPart=part(srcNode?.partId);
@@ -2146,7 +2182,7 @@ function bindCanvas(g,report){
 function saveBranch(s){
  const length=numeric('fbLength'),size=numeric('fbSize');
  if((val('fbLength')&&length===null)||(val('fbSize')&&size===null))return toast('Enter positive dimensions or leave the fields blank.');
- mutate(()=>{if(s.wfDemoMm&&length!==s.length)delete s.wfDemoMm;Object.assign(s,{length,size,label:val('fbSegLabel').trim(),sleeve:val('fbSleeve').trim(),layers:(()=>{const o=val('fbSleeve').trim(),L=(s.layers||[]).slice();if(o){L[0]=o;}else L.shift();return L;})(),loop:val('fbLoop')!==''&&Number(val('fbLoop'))>0?Number(val('fbLoop')):undefined});});
+ mutate(()=>{if(s.wfDemoMm&&length!==s.length)delete s.wfDemoMm;Object.assign(s,{length,size,label:val('fbSegLabel').trim(),sleeve:val('fbSleeve').trim(),layers:(()=>{const o=val('fbSleeve').trim(),L=(s.layers||[]).slice();if(o){L[0]=o;}else L.shift();return L;})(),loop:val('fbLoop')!==''&&Number(val('fbLoop'))>0?Number(val('fbLoop')):undefined,laid:$('fbLaid')?.checked||undefined,layRatio:$('fbLayRatio')&&Number(val('fbLayRatio'))>0?Number(val('fbLayRatio')):undefined});});
 }
 function saveNode(n){
  const z=val('fbElevation'),rotation=val('fbRotation');
@@ -2494,6 +2530,11 @@ if(action==='connPick'){const w=S.wires.find(x=>String(x.id)===button.dataset.id
   return;
  }
  if(action==='nodeSave'&&n)return saveNode(n);
+ if((action==='imgUpload'||action==='imgUrl'||action==='imgClear')&&n&&n.partId!=null){
+  const pid=n.partId,apply=async(src,cors)=>{try{const r=await cleanPartImage(src,cors);mutate(()=>{const q=part(pid);if(q)q.wfImg=r;});toast(r.cleaned?'Photo added and background removed.':'Photo added. Background could not be removed automatically; use a plain background.');}catch(e){toast(e.message+'. Try uploading the file instead.');}};
+  if(action==='imgClear'){mutate(()=>{const q=part(pid);if(q)delete q.wfImg;});return;}
+  if(action==='imgUrl'){const u=prompt('Paste an image link (https://…)','');if(u&&/^https?:\/\//i.test(u.trim()))apply(u.trim(),true);else if(u)toast('That is not an image link.');return;}
+  const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{const file=f.files&&f.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>apply(rd.result,false);rd.readAsDataURL(file);};f.click();return;}
  if(action==='layerAdd'||action==='layerUp'||action==='layerDown'||action==='layerDel'||action==='layFlip'){
   if(!s)return toast('Select a cable run first.');
   const i=Number(button.dataset.i);

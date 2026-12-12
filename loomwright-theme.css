@@ -44,3 +44,5 @@
 #t-formboard .ds-actions .ds-act.active{background:#2b3350!important}
 #t-formboard .ds-actions .ds-tile{min-height:0!important;color:var(--lw-text)!important;font-size:22px!important}
 #t-formboard .ds-actions .ds-tile small{display:block;font-size:10px!important;color:var(--lw-mute)}
+.ds-img{display:grid;gap:6px;margin:10px 0;padding:10px;border:1px solid var(--lw-line,#2b3038);border-radius:12px}
+.ds-img img{max-width:100%;max-height:110px;object-fit:contain;background:repeating-conic-gradient(#e9ebf0 0 25%,#fff 0 50%) 0 0/12px 12px;border-radius:8px;justify-self:center}
