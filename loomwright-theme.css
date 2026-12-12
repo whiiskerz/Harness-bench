@@ -1,0 +1,46 @@
+/* Loomwright theme v0.61 — graphite workspace, blue accent, floating panels */
+#t-formboard{--lw-bg:#16181b;--lw-panel:#202328;--lw-panel2:#2a2e35;--lw-line:#363b44;--lw-text:#e8eaee;--lw-mute:#98a0ad;--lw-accent:#4c6fff;--lw-accent2:#7c93ff;--lw-ok:#35c49a}
+#t-formboard .ds-shell{background:var(--lw-bg);font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
+#t-formboard .ds-head,#t-formboard .ds-foot{background:var(--lw-panel);border-color:var(--lw-line);color:var(--lw-mute)}
+#t-formboard .ds-head strong{font-size:16px;font-weight:800;letter-spacing:.2px;color:var(--lw-text)}
+#t-formboard .ds-head strong::first-letter{color:var(--lw-accent2)}
+#t-formboard .ds-head button,#t-formboard .ds-head select{background:var(--lw-panel2);color:var(--lw-text);border:1px solid var(--lw-line);border-radius:10px}
+#t-formboard .ds-head button:hover{border-color:var(--lw-accent)}
+#t-formboard .ds-head [data-fb="studioShop"]{background:var(--lw-accent);border-color:var(--lw-accent);color:#fff;font-weight:700}
+/* floating pills */
+#t-formboard .ds-modes,.ds-rail,.ds-zoom,.ds-panel,.ds-prompt{background:var(--lw-panel);border:1px solid var(--lw-line);box-shadow:0 10px 30px #0006;color:var(--lw-text)}
+#t-formboard .ds-modes{border-radius:999px;padding:5px;gap:3px}
+#t-formboard .ds-modes button{color:var(--lw-mute);background:transparent;border:0;border-radius:999px}
+#t-formboard .ds-modes button:hover{color:var(--lw-text);background:var(--lw-panel2)}
+#t-formboard .ds-modes button.active{background:var(--lw-accent);color:#fff}
+#t-formboard .ds-rail{border-radius:16px;padding:6px}
+#t-formboard .ds-rail button{border-radius:11px;background:transparent;color:var(--lw-mute);border:0}
+#t-formboard .ds-rail button.active,#t-formboard .ds-rail button:hover{background:var(--lw-panel2);color:#fff}
+#t-formboard .ds-rail button.active{box-shadow:inset 0 0 0 1.5px var(--lw-accent)}
+/* canvas: soft blueprint grid */
+#t-formboard .ds-desk{background-color:#f3f4f7;background-image:linear-gradient(#e3e6ec 1px,transparent 1px),linear-gradient(90deg,#e3e6ec 1px,transparent 1px);background-size:24px 24px}
+#t-formboard .ds-steps button{border-radius:999px}
+/* Actions panel */
+.ds-actions{position:absolute;z-index:4;top:70px;right:14px;width:250px;max-height:calc(100% - 100px);overflow:auto;background:var(--lw-panel);border:1px solid var(--lw-line);border-radius:16px;box-shadow:0 14px 36px #0007;color:var(--lw-text);padding:10px 12px 14px;font-size:13px}
+.ds-act-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.ds-act-head b{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--lw-mute)}
+.ds-actions h4{margin:14px 0 6px;font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--lw-mute);font-weight:700}
+.ds-actions button{font:inherit;color:inherit;cursor:pointer}
+.ds-act-head button{background:none;border:0;font-size:18px;color:var(--lw-mute)}
+.ds-act-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ds-actions .ds-tile{display:grid;justify-items:center;gap:3px;padding:10px 2px;border-radius:12px;background:var(--lw-panel2);border:1px solid var(--lw-line);font-size:20px;line-height:1}
+.ds-actions .ds-tile small{font-size:10px;color:var(--lw-mute)}
+.ds-actions .ds-tile.active,.ds-actions .ds-tile:hover{border-color:var(--lw-accent);background:#2b3350}
+.ds-actions .ds-act{display:block;width:100%;text-align:left;padding:9px 10px;margin-bottom:3px;background:transparent;border:0;border-radius:9px}
+.ds-actions .ds-act:hover{background:var(--lw-panel2)}.ds-actions .ds-act.active{background:#2b3350;color:#fff}
+.ds-actions .ds-tog{display:flex;justify-content:space-between;align-items:center;width:100%;padding:8px 10px;background:transparent;border:0;border-radius:9px}
+.ds-actions .ds-tog i{width:36px;height:20px;border-radius:999px;background:#444b57;position:relative;transition:.15s}
+.ds-actions .ds-tog i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.ds-actions .ds-tog[aria-pressed="true"] i{background:var(--lw-accent)}.ds-actions .ds-tog[aria-pressed="true"] i::after{left:18px}
+.ds-actions-tab{position:absolute;z-index:2;top:14px;right:0;padding:9px 12px;background:var(--lw-panel);color:var(--lw-text);border:1px solid var(--lw-line);border-right:0;border-radius:12px 0 0 12px;font-weight:700;cursor:pointer}
+@media(max-width:900px){.ds-actions{top:auto;bottom:12px;right:8px;left:8px;width:auto;max-height:42%}.ds-actions-tab{top:auto;bottom:90px}}
+#t-formboard .ds-actions .ds-act,#t-formboard .ds-actions .ds-tog{border:0!important;background:transparent!important;min-height:0!important;box-shadow:none!important;color:var(--lw-text)!important;font-size:13px!important}
+#t-formboard .ds-actions .ds-act:hover,#t-formboard .ds-actions .ds-tog:hover{background:var(--lw-panel2)!important}
+#t-formboard .ds-actions .ds-act.active{background:#2b3350!important}
+#t-formboard .ds-actions .ds-tile{min-height:0!important;color:var(--lw-text)!important;font-size:22px!important}
+#t-formboard .ds-actions .ds-tile small{display:block;font-size:10px!important;color:var(--lw-mute)}

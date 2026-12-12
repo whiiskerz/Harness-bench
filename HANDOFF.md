@@ -67,3 +67,7 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 ## v0.60.0-sleeve
 - Covered runs (DR-25, heat-shrink, etc.) now draw as thick glossy black sleeve with shine, dark lower edge, and the covering name + length printed along the sleeve (wiring.studio style). Uncovered runs unchanged.
 - Next: dark Actions panel (Place on canvas / Notes / View toggles), pinout tables beside connectors, xlsx export, connector pictures.
+
+## v0.61.0-theme
+- New `loomwright-theme.css` (graphite workspace, blue accent, rounded floating pills, blueprint-grid canvas).
+- New right-side Actions panel on the Layout view (Place on canvas / Layout / View toggles / Export), collapsible via `actionsToggle`. Only wired to existing actions; Notes and Ring Term. are not built yet and are intentionally absent.
