@@ -48,3 +48,32 @@ nav#tabs,nav#tabs::before{background:transparent!important;box-shadow:none!impor
 #t-formboard .ds-modes button.active{background:var(--accent)!important;color:#fff!important;box-shadow:none!important}
 /* Demo loader is parked out of sight (kept in the DOM for automated tests and ?dev use). */
 body:not(.lw-dev) #dsDemoSelect{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
+/* five-view toolbar + sheet tabs */
+#t-formboard .ds-modes button{display:inline-flex;align-items:center;gap:7px;padding:8px 14px}
+#t-formboard .ds-modes button svg{flex:none}
+#t-formboard .ds-modes-sep{width:1px;height:20px;background:var(--lw-line);margin:0 6px;align-self:center}
+#t-formboard .ds-modes button[data-fb="splitView"],#t-formboard .ds-modes button[data-fb="studioConn"],#t-formboard .ds-modes button[data-fb="studioShop"]{font-size:12px;opacity:.8}
+#t-formboard .ds-foot{display:flex;align-items:center;gap:10px;padding:0 10px;min-height:46px}
+.ds-sheets{display:flex;align-items:stretch;gap:2px;overflow-x:auto;flex:1;min-width:0}
+.ds-sheets button{font:600 13px var(--body,Inter,system-ui);color:var(--lw-muted,#8d95a3);background:transparent;border:0;border-radius:9px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.ds-sheets button:hover{color:var(--lw-text,#eceef2);background:var(--lw-panel2,#1f2329)}
+.ds-sheets button.active{color:#fff;background:var(--lw-panel2,#1f2329);box-shadow:inset 0 -2px var(--lw-accent,#6d7cff)}
+.ds-sheets .ds-sheet-x{padding:8px 6px;margin-left:-6px;opacity:.6}
+.ds-sheets .ds-sheet-add{font-size:18px;line-height:1;padding:6px 12px}
+/* Start screen */
+#t-formboard .ds-first{width:min(880px,calc(100% - 40px));max-width:none;max-height:calc(100% - 150px);overflow:auto;margin:92px auto 0;background:var(--lw-panel);border:1px solid var(--lw-line);border-radius:20px;padding:26px 28px;box-shadow:0 24px 60px #0007;color:var(--lw-text)}
+#t-formboard .ds-first h2{font-size:26px;letter-spacing:-.02em;margin:0 0 4px}
+#t-formboard .ds-first h3{font-size:12px!important;letter-spacing:.12em!important;text-transform:uppercase!important;color:var(--lw-muted);margin:22px 0 8px}
+#t-formboard .ds-first .ds-dash{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+#t-formboard .ds-first .ds-tile{min-height:92px;padding:16px;border-radius:14px;background:var(--lw-panel2);border:1px solid var(--lw-line);transition:.15s}
+#t-formboard .ds-first .ds-tile:hover{border-color:var(--lw-accent);transform:translateY(-2px);background:#222845}
+#t-formboard .ds-first .ds-tile b{font-size:15px}
+#t-formboard .ds-first .ds-tile small{color:var(--lw-muted)}
+#t-formboard .ds-first [data-fb="dashBlank"]{background:var(--lw-accent);border-color:var(--lw-accent);color:#fff}
+#t-formboard .ds-first [data-fb="dashBlank"] small{color:#e4e7ff}
+#t-formboard .ds-first input[type=search]{background:var(--lw-panel2);border:1px solid var(--lw-line);border-radius:12px;color:var(--lw-text)}
+#t-formboard .ds-first .ds-chip,#t-formboard .ds-first .ds-first-or button{background:var(--lw-panel2);border:1px solid var(--lw-line);color:var(--lw-text);border-radius:999px}
+#t-formboard .ds-first .ds-dash-sec:last-of-type{opacity:.55;margin-top:26px}
+#t-formboard .ds-first .ds-dash-sec:last-of-type h3::after{content:" (optional)"}
+#t-formboard .ds-first .ds-tile[data-fb="dashBlank"]{background:var(--lw-accent)!important;border-color:var(--lw-accent)!important;color:#fff!important}
+#t-formboard .ds-first .ds-tile[data-fb="dashBlank"] small{color:#e4e7ff!important}
