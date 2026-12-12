@@ -74,3 +74,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.62.0-notes
 - Notes: Actions panel -> Add Note / Add Numbered Note (prompt text). Attaches a leader line + flag dot to the selected or nearest connector. Tap a note to edit or delete (clear text). Show Notes toggle. Stored in `graph.notes`. Notes cannot be dragged yet; Ring Term. still not built.
+
+## v0.63.0-ui2
+- UI 2 pass: `loomwright-ui2.css` (loaded last) retokens the whole app: graphite + indigo accent, Inter, flat panels, no teal glow, new logo tile, indigo nav rail. Pure CSS; no feature changes. Next UI phases: rebuild Overview as a project home, dark canvas mode, pinout tables beside connectors, icon sidebar.
