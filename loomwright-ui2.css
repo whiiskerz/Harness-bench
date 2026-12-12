@@ -77,3 +77,4 @@ body:not(.lw-dev) #dsDemoSelect{position:absolute;width:1px;height:1px;opacity:0
 #t-formboard .ds-first .ds-dash-sec:last-of-type h3::after{content:" (optional)"}
 #t-formboard .ds-first .ds-tile[data-fb="dashBlank"]{background:var(--lw-accent)!important;border-color:var(--lw-accent)!important;color:#fff!important}
 #t-formboard .ds-first .ds-tile[data-fb="dashBlank"] small{color:#e4e7ff!important}
+path.fb-node-mark[stroke="#2f6bff"]{stroke:#2f6bff!important;stroke-dasharray:none!important}

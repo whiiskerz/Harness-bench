@@ -93,3 +93,8 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - Sheets: bottom tab bar (tap active tab to rename, x to delete, + to add). Stored inside the graph (`otherSheets`, `sheetId`, `sheetName`, `sheetOrder`) so undo, vault and reload carry it. Parts get `wfSheet` once multiple sheets exist so each sheet only auto-places its own parts. Wires spanning sheets show as unrouted.
 - Start screen restyled (Home): big Blank project card, demos demoted to "optional". Actions panel hidden on Home / empty project.
 - Next: selection handles + rotate on connectors, curved boot exits, pinout tables, true blank-first launch.
+
+## v0.67.0-handles
+- Selected connector (Design view, select mode) shows a blue box with 4 corner handles and a rotate handle past the front face (`data-rot`). Drag to set `node.rotation` (Shift or snap = 15 degree steps); undoable (commit at drag start).
+- Cable boot redrawn as a tapered glossy molded boot with ribs (was a flat sketch). Still driven by the `Cable boot part / label` field.
+- Not done: corner handles are visual only (no resize); 90-degree elbow boots (need the cable attach point to move to the boot outlet); blank-first launch.
