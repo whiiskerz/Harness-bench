@@ -77,3 +77,8 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.63.0-ui2
 - UI 2 pass: `loomwright-ui2.css` (loaded last) retokens the whole app: graphite + indigo accent, Inter, flat panels, no teal glow, new logo tile, indigo nav rail. Pure CSS; no feature changes. Next UI phases: rebuild Overview as a project home, dark canvas mode, pinout tables beside connectors, icon sidebar.
+
+## v0.64.0-parts-lay
+- Part images: Part inspector -> Upload photo / Paste image link. Canvas flood-fills the plain background to transparent, crops, scales to 360px, stores as `part.wfImg` {href,w,h,cleaned}. Shows on the canvas instead of the drawn symbol; "Use drawn symbol" reverts. Pasted links need CORS; otherwise upload the file. No AI search (no backend).
+- Laid bundles: run inspector -> "Laid bundle (concentric twist)" + lay-length ratio (default 12x, ASSUMED, edit from cable spec). Outer-ring wires get take-up sqrt(1+(pi/ratio)^2) (~+3.4% at 12x); centre wire straight. Cut length = run*take-up + service loop + 2*allowance + slack. Export wire `len` now uses the analyzed run so take-up is included. Default off, so existing numbers are unchanged.
+- Tests: tests/lay-length.test.cjs, tests/part-image-browser.cjs.
