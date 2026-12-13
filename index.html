@@ -392,7 +392,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <link rel="stylesheet" href="./loomwright-ui2.css?v=067-ui2e">
 <script src="./wireforge-ms3476.js?v=038-circ"></script>
 <script>
-const APP_VERSION='0.67.0-handles';
+const APP_VERSION='0.68.0-ls-connectors';
 const CREATOR_HANDLE='@whiiskerzbuilt';
 document.getElementById('appVersion').textContent='v'+APP_VERSION;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -590,6 +590,29 @@ group('Circular MIL-DTL-26482 (bulkhead / plug kits)',[
  {id:'ms3476_61s',name:'MS3476A24-61S · 61-way straight plug (sockets)',fam:'bulk',bulk:true,mateWith:'ms3476_61p',sub:'MIL-DTL-26482 Series 2 · shell 24 · insert 24-61 · class A',pn:'MS3476A24-61S',desc:'61 × size 20 rear-release crimp socket contacts. Face positions and labels follow MIL-STD-1669 24-61. Pin-front view is mirrored for socket mating-face orientation; confirm against the actual mating pair before fabrication.',circ:'female',bulk:true,seal:true,pins:WF_MS3476.labels.map(p=>({p,l:'',size:20}))},
  {id:'ms3476_61p',name:'MS3476A24-61P · 61-way straight plug (pins)',fam:'bulk',mateWith:'ms3476_61s',sub:'MIL-DTL-26482 Series 2 · shell 24 · insert 24-61 · class A',pn:'MS3476A24-61P',desc:'61 × size 20 rear-release crimp pin contacts. Face positions and labels follow the MIL-STD-1669 24-61 pin-front view.',circ:'male',bulk:true,seal:true,pins:WF_MS3476.labels.map(p=>({p,l:'',size:20}))}
 ]);
+
+/* ---------- LS engine connector library ----------
+   Status vocabulary: "Sourced" = part number or pinout read from a named source below.
+   "Verify" = no published OEM number found; do not order from this entry alone.
+   Pin functions are only filled where a source states them. Vendor SKUs are retail references, not OEM numbers. */
+group('LS engine: additional sensors and keypad',[
+ Object.assign(lab('flex3','GM / Continental flex fuel (ethanol) sensor · 3-way',[['1','+12V switched ignition'],['2','Ground'],['3','Sensor signal output → ECU']],'sens','Sensors 13577429 · 13577394 · 13577379 (vendor-listed compatible)'),{pn:'Connector P/N: verify',desc:'Pinout as listed by Michigan Motorsports (MM-FLEXPT pigtail): 1 switched +12V, 2 ground, 3 signal. No GM/Aptiv connector number was published by the sources found. Confirm the pin order on your own sensor before crimping.'}),
+ Object.assign(lab('press3','Pressure sensor · generic 3-way',[['1','Per sensor datasheet'],['2','Per sensor datasheet'],['3','Per sensor datasheet']],'sens','Generic 0–5V transducer (fuel, oil, boost)'),{pn:'Housing: set to your sensor',desc:'Generic 3-wire pressure sensor placeholder. Typical sensors use +5V, ground and signal, but the order differs per sensor. Set each pin from the sensor datasheet, and replace the housing with the real one (Metri-Pack, Superseal, Deutsch DT, etc.).'}),
+ Object.assign(lab('lsu42','Bosch LSU 4.2 wideband O2 sensor · 6-way',[['1','IP/APE (pump current)'],['2','UN/RE (Nernst cell)'],['3','VM/IPN (virtual ground)'],['4','H− (heater)'],['5','H+ (heater)'],['6','IA/RT (trim resistor)']],'sens','Bosch 0 258 007 057 (vendor-listed LSU 4.2)'),{pn:'Plug: VW 1J0973733 equiv.',desc:'Pin labels from the Bosch LSU 4.2 datasheet. Bosch datasheet connector numbers: Y 928 K00 050 and mating D 261 205 138-01. Vendor kits list this plug as equal to VW 1J0973733, with 2.8 mm flat Junior Power Timer terminals and Metri-Pack 150 seals. MaxxECU sells the 6-way housing as store product 894. Heater and sensor wiring: follow your wideband controller manual.'}),
+ Object.assign(lab('cankey4','CAN keypad · 4-way (CAN H, CAN L, switched +12V, GND)',[['1','CAN H'],['2','CAN L'],['3','Switched +12V'],['4','Ground']],'dt','Generic CAN keypad, 4 ports'),{pn:'AT04-4P · TPA-AW4P · AT60-202-16141',desc:'Four functions as you specified: CAN H, CAN L, switched +12V, ground. The pin numbers 1 to 4 are placeholders in that order. Match them to your keypad maker pinout. Connector and terminal numbers are the CAN connector set listed in the HP Tuners CORE install guide (AT04-4P housing, TPA-AW4P wedge, AT60-202-16141 terminal); confirm against your keypad.'})
+]);
+const CONN_DATA={
+ oilp3:{pn:'GT 150 3-way · ref GM 13501882 / ACDelco PT2466',desc:'Vendor (bmotorsports) lists the 3-way GT 150 plug as equal to GM pigtail 13501882 and ACDelco PT2466, fitting GM sensor 12621234. Terminals: GT 150 female, 20 to 16 AWG. Seals: GT 150 white, 24 to 18 AWG. Retail SKUs are references only. Pin order is the common LS A/B/C mapping; confirm on your sensor.'},
+ crank3g3:{pn:'GM 12059595 (3-way female)',desc:'GM 12059595, 3-way female with Delphi terminals, listed by EFI Hardware for Gen III LS1/L76/L98 crank (24x) sensors. Pin functions per MaxxECU LS trigger documentation (A signal, B ground, C +5V).'},
+ crank3g4:{pn:'Verify (no GM P/N found)',desc:'Gen IV 58x crank connector. Only a vendor SKU was found (Wiring Specialties WRS-LS3CRK, 3 in pigtail). No GM number published by the sources checked. Pin functions per MaxxECU trigger documentation.'},
+ cam3g3:{pn:'GM 12059595 (3-way female)',desc:'Same 3-way connector as the Gen III crank sensor: GM 12059595 with Delphi terminals (EFI Hardware listing). Pin functions per MaxxECU trigger documentation.'},
+ cam3g4:{pn:'GM 12059595 (vendor-stated fit)',desc:'EFI Hardware states 12059595 fits the cam sensor on LS2, LS3 and LS7 as well. Gen IV pinout is reversed against Gen III per MaxxECU: A +5V, C home signal. Confirm on your sensor.'},
+ clt2:{pn:'Aptiv 12162193 (Metri-Pack 150.2, 2-way, black)',desc:'Aptiv/Delphi 12162193 is a 2-way Metri-Pack 150.2 sealed connector (black), commonly used on the GM coolant temperature sensor. The thermistor has no polarity. Confirm the fit on your sensor.'},
+ iat2:{pn:'Aptiv 12162197 (Metri-Pack 150, 2-way)',desc:'Aptiv 12162197 is a 2-way Metri-Pack 150 sealed connector. A distributor lists a gray 2-way Metri-Pack 150.2 for the GM IAT sensor. Confirm the fit on your sensor. The thermistor has no polarity.'},
+ etb6:{pn:'LS2/LS3 6-way DBW · GM P/N: verify',desc:'LS2/LS3/LS7 drive-by-wire throttle body 6-way connector. Vendor pigtails exist (Michigan Motorsports, ICT Billet WPTHB40) but no GM/Aptiv number is published there. Pins A to F per MaxxECU.'},
+ tps3:{pn:'Verify',desc:'3-pin cable throttle TPS connector. Pins per MaxxECU. No connector number found.'}
+};
+Object.keys(CONN_DATA).forEach(id=>{const t=T[id];if(t){t.pn=CONN_DATA[id].pn;t.desc=CONN_DATA[id].desc;t.libStatus='sourced-or-verify';}});
 
 /* ---------- state ---------- */
 const mkW=(a,b,o)=>Object.assign({id:0,a,b,sig:'',awg:18,color:'',len:0,amps:0,fuse:'',fa:0},o);

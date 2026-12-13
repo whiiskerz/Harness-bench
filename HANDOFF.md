@@ -98,3 +98,9 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - Selected connector (Design view, select mode) shows a blue box with 4 corner handles and a rotate handle past the front face (`data-rot`). Drag to set `node.rotation` (Shift or snap = 15 degree steps); undoable (commit at drag start).
 - Cable boot redrawn as a tapered glossy molded boot with ribs (was a flat sketch). Still driven by the `Cable boot part / label` field.
 - Not done: corner handles are visual only (no resize); 90-degree elbow boots (need the cable attach point to move to the boot outlet); blank-first launch.
+
+## v0.68.0-ls-connectors
+- New group "LS engine: additional sensors and keypad" (flex3, press3, lsu42, cankey4) plus `CONN_DATA` that adds sourced part numbers/notes to existing oilp3, crank3g3/g4, cam3g3/g4, clt2, iat2, etb6, tps3.
+- Sourced: GM 12059595 (3-way crank/cam, EFI Hardware); Aptiv 12162193 (CLT 2-way MP150.2) and 12162197 (IAT 2-way MP150); oil pressure GT150 3-way (vendor ref GM 13501882 / ACDelco PT2466); LSU 4.2 pinout from Bosch datasheet (1 IP/APE, 2 UN/RE, 3 VM/IPN, 4 H-, 5 H+, 6 IA/RT); flex fuel pinout from Michigan Motorsports (1 +12V sw, 2 GND, 3 signal); CAN set AT04-4P / TPA-AW4P / AT60-202-16141 (HP Tuners).
+- Marked "verify": Gen IV crank, LS2/LS3 DBW 6-way, TPS 3-pin, flex-fuel connector P/N. Keypad pin numbers 1 to 4 are placeholders in the order CAN H, CAN L, switched 12V, GND.
+- Retail SKUs (bmotorsports CONN-xxxx etc.) are references, not OEM numbers.
