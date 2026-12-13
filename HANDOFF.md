@@ -111,3 +111,9 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - Drop a photo file or image link onto a connector to apply it (setPartImage).
 - Not done: photo -> extruded 3D in orbit view (planned, client-side estimate only).
 - Test: tests/branches-select-browser.cjs
+
+## v0.70.0-parts-library
+- Connector button (Actions panel / Parts rail) now opens an Add Connector dialog: name, description, main part, then tap canvas to place with that name.
+- Library window: categories with counts, search, picture grid (own drawn pictures by family via pickerPic). Shielded 2/3/4 conductor cable materials added.
+- Next: blank-first new project, one example harness on Home (8 injectors, 2 bank branches, one DT connector), 3D estimate from photo.
+- Test: tests/add-connector-dialog-browser.cjs

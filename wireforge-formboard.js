@@ -1965,8 +1965,48 @@ function studioRender(el,g,report){
  (view.panel==='parts'&&page==='design'?studioParts():inspector)+controls+(page==='design'?actionsPanel():''):page==='studioWiring'?wiringSheet(g):page==='studioConn'?connectionsView(g,report):'<div class="ds-report"><div class="ds-panelhead"><h3>'+(page==='studioBom'?'Bill of materials':'Wire cut list')+'</h3>'+btn(page==='studioBom'?'bom':'cut','Cut list CSV')+(page==='studioBom'?'':btn('schedule','Wire schedule CSV'))+'</div>'+studioReport(page,report,g)+'</div>')+
  '</div><div class="ds-foot">'+sheetTabs(g)+'<span>'+g.nodes.filter(n=>n.partId!=null).length+' parts &nbsp;·&nbsp; '+g.segments.length+' cable runs</span><span>'+ (page==='orbit'?'Drag to orbit':'Dimensions in inches')+'</span></div></div>';
  if(stage){renderScene(g,report);bindCanvas(g,report);}
+ { const dm=dlgMarkup(); if(dm)el.insertAdjacentHTML('beforeend',dm); }
  splitHighlight(el,g);
  el.querySelectorAll('.ds-panel .ds-panelhead').forEach(hd=>{if(!hd.querySelector('[data-fb="panelFold"]'))hd.insertAdjacentHTML('beforeend','<button type="button" data-fb="panelFold" aria-label="Fold panel">'+(view.fold?'▸':'▾')+'</button>');});
+}
+
+
+function pickerPic(t){
+ if(t.circ||/HD30|MS3476|circular|^bulk/i.test((t.name||'')+(t.sub||'')+t.id))return '<svg viewBox="-4 -35 122 70">'+art.hardware(t.fam,t.id)+'</svg>';
+ const n=Math.max(1,(t.pins||[]).length),txt=((t.name||'')+' '+(t.sub||'')+' '+(t.id||'')).toLowerCase();
+ let kind='gen';
+ if(/\bdtm?p?\d|deutsch dt|dt0|dtm0|dtp0|\bdt\b/.test(txt))kind='dt';
+ else if(/m\/p|metri|gt ?150|gt150|aptiv|delphi/.test(txt))kind='mp';
+ else if(/bosch|ev1|ev6|jpt|lsu|compact/.test(txt))kind='bosch';
+ else if(/molex|mx150|micro-fit|mega/.test(txt))kind='mol';
+ else if(/maxx|race|ecu/.test(txt))kind='ecu';
+ const body={dt:['#8a929c','#4b535c'],mp:['#2a2f33','#0f1214'],bosch:['#1f2427','#0a0c0d'],mol:['#d9d4c4','#8d8873'],ecu:['#2c3338','#0f1315'],gen:['#59636b','#2a3136']}[kind];
+ const rows=n<=3?1:n<=4?2:n<=12&&kind==='dt'?2:n<=8?2:Math.ceil(n/6),cols=Math.ceil(n/rows),pw=Math.min(78,cols*14+14),ph=Math.min(52,rows*14+12),x0=34,y0=-ph/2;
+ let cav='';for(let i=0;i<n&&i<60;i++){const c=i%cols,r=Math.floor(i/cols),cx=x0+8+c*((pw-16)/Math.max(cols,1))+((pw-16)/Math.max(cols,1))/2,cy=y0+7+r*((ph-10)/rows)+((ph-10)/rows)/2;
+  cav+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+Math.min(4,(pw-16)/cols/2.6).toFixed(1)+'" fill="'+(kind==='mp'||kind==='bosch'||kind==='ecu'?'#050607':'#15191c')+'" stroke="'+(kind==='dt'?'#c58a2a':'#8d98a0')+'" stroke-width="1"/>';}
+ const seal=kind==='dt'?'<rect x="'+(x0-8)+'" y="'+(y0+4)+'" width="8" height="'+(ph-8)+'" rx="2" fill="#c8791f" stroke="#7a4710"/>':kind==='mp'?'<rect x="'+(x0-8)+'" y="'+(y0+4)+'" width="8" height="'+(ph-8)+'" rx="2" fill="#b36a2a" stroke="#6b3f17"/>':'';
+ const latch=kind==='dt'?'<path d="M'+(x0+8)+' '+y0+'v-6h'+(pw-26)+'v6" fill="'+body[0]+'" stroke="'+body[1]+'"/>':'<path d="M'+(x0+10)+' '+y0+'l6-8h'+(pw-34)+'l5 8" fill="'+body[0]+'" stroke="'+body[1]+'"/>';
+ return '<svg viewBox="-4 -35 122 70"><defs><linearGradient id="lwg'+kind+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+body[0]+'"/><stop offset="1" stop-color="'+body[1]+'"/></linearGradient></defs><path d="M0-4H'+(x0-8)+'V4H0Z" fill="#1b1f21" stroke="#0a0c0d"/>'+seal+latch+'<rect x="'+x0+'" y="'+y0+'" width="'+pw+'" height="'+ph+'" rx="5" fill="url(#lwg'+kind+')" stroke="'+body[1]+'" stroke-width="1.4"/><rect x="'+(x0+4)+'" y="'+(y0+4)+'" width="'+(pw-8)+'" height="'+(ph-8)+'" rx="3" fill="none" stroke="rgba(255,255,255,.14)"/>'+cav+'</svg>';
+}
+function libTiles(){
+ const L=root.WF_LIB,lib=view.lib||{},all=allParts();
+ const r=L.search(all,lib.q||'',lib.cat||'');
+ return r.map(t=>'<button type="button" class="lw-tile'+(view.dlg&&view.dlg.type===t.id?' sel':'')+'" data-fbx="libPick" data-type="'+h(t.id)+'"><span class="lw-pic">'+pickerPic(t)+'</span><b>'+h(t.pn||t.name)+'</b><small>'+h(t.pn?t.name:(t.sub||''))+'</small><em>'+(t.pins||[]).length+' cavities'+(t.sub&&t.pn?' · '+h(t.sub):'')+'</em></button>').join('')||'<p class="lw-none">No match. Try another word.</p>';
+}
+function dlgMarkup(){
+ if(!view.dlg||view.page!=='design')return '';
+ const d=view.dlg,t=d.type&&T[d.type];
+ let out='<div class="lw-modal" data-lw-modal><div class="lw-dlg" role="dialog" aria-label="Add connector"><div class="lw-dh"><h3>Add Connector</h3><button type="button" class="lw-x" data-fbx="dlgCancel" aria-label="Close">×</button></div>'+
+  '<label>NAME / FUNCTION<input id="lwName" value="'+h(d.name||'')+'" placeholder="e.g. TPS, MAP, COIL_1..." autocomplete="off"></label>'+
+  '<label>DESCRIPTION<textarea id="lwDesc" rows="3" placeholder="Purpose, location, notes...">'+h(d.desc||'')+'</textarea></label>'+
+  '<div class="lw-lbl">MAIN PART</div><button type="button" class="lw-main'+(t?' has':'')+'" data-fbx="libOpen">'+(t?'<span class="lw-pic">'+pickerPic(t)+'</span><span><b>'+h(t.pn||t.name)+'</b><small>'+h(t.name)+'</small></span>':'<span>Select Main Part</span>')+'</button>'+
+  '<div class="lw-foot"><button type="button" data-fbx="dlgCancel">Cancel</button><button type="button" class="pri" data-fbx="dlgAdd"'+(t?'':' disabled')+'>+ Add Part</button></div></div></div>';
+ if(view.libOpen){
+  const lib=view.lib||(view.lib={q:'',cat:''}),all=allParts(),cnt=c=>all.filter(t=>!c||root.WF_LIB.catOf(t)===c).length;
+  out+='<div class="lw-modal lw-modal2" data-lw-modal><div class="lw-lib" role="dialog" aria-label="Select part to use"><div class="lw-lh"><div><h3>Select Part to Use</h3><small>Loomwright library</small></div><input id="lwQ" type="search" placeholder="Part number, manufacturer, series, gauge..." value="'+h(lib.q||'')+'" autocomplete="off"><button type="button" class="lw-x" data-fbx="libClose" aria-label="Close">×</button></div><div class="lw-lbody"><nav>'+
+   ['',...root.WF_LIB.CATS.map(c=>c[0])].map(c=>'<button type="button" class="'+((lib.cat||'')===c?'on':'')+'" data-fbx="libCat" data-cat="'+c+'">'+h(c?root.WF_LIB.catName(c):'All')+'<i>'+cnt(c)+'</i></button>').join('')+'</nav><div class="lw-grid" id="lwGrid">'+libTiles()+'</div></div></div></div>';
+ }
+ return out;
 }
 function actionsPanel(){
  if(view.home||(S.parts.length===0))return '';
@@ -2128,7 +2168,7 @@ function bindCanvas(g,report){
   const p=position(svg,e.clientX,e.clientY);
   if(view.placing){
    const t=view.placing;view.placing=null;view.panel=null;
-   mutate(()=>{const n=placeHardware(g,t,T[t].name,Math.round(p.x),Math.round(p.y),Math.round(p.x),Math.round(p.y));view.chosen={id:n.id};});return;
+   mutate(()=>{const nm=view.placeName||T[t].name,ds=view.placeDesc;view.placeName=view.placeDesc=null;const n=placeHardware(g,t,nm,Math.round(p.x),Math.round(p.y),Math.round(p.x),Math.round(p.y));if(ds&&n.partId!=null){const q=part(n.partId);if(q)q.wfDesc=ds;}view.chosen={id:n.id};});return;
   }
   const node=e.target.closest('[data-node]')?.dataset.node;
   const port=e.target.closest('[data-port]')?.dataset.port;
@@ -2392,6 +2432,9 @@ document.addEventListener('input',e=>{if(e.target.dataset.quickQuery){const side
  if(e.target.dataset?.secName){const s=secList().find(x=>x.id===e.target.dataset.secName);if(s){s.name=e.target.value;save();}return;}
  if(e.target.dataset?.twQuery){view.tw['q'+e.target.dataset.twQuery]=e.target.value;const pos=e.target.selectionStart;render();const i=document.querySelector('[data-tw-query="'+e.target.dataset.twQuery+'"]');if(i){i.focus();i.setSelectionRange(pos,pos);}return;}
  if(e.target.id==='dsPartQ'){view.partQ=e.target.value;const r=$('dsPartRes');if(r)r.innerHTML=view.partQ||view.partCat?resultsHtml(view.partQ,view.partCat):palette.map(([id,label,tag])=>'<button class="ds-part" type="button" data-fb="startPlace" data-type="'+id+'"><svg viewBox="-4 -35 122 70" aria-hidden="true">'+art.hardware(T[id].fam,id)+'</svg><span>'+h(label)+'<small>'+h(tag)+'</small></span></button>').join('');}
+ if(e.target.id==='lwName'&&view.dlg){view.dlg.name=e.target.value;return;}
+ if(e.target.id==='lwDesc'&&view.dlg){view.dlg.desc=e.target.value;return;}
+ if(e.target.id==='lwQ'){(view.lib=view.lib||{}).q=e.target.value;const gr=$('lwGrid');if(gr)gr.innerHTML=libTiles();return;}
  if(e.target.id==='dsFirstQ'){view.firstQ=e.target.value;const r=$('dsFirstRes');if(r)r.innerHTML=firstResults();}});
 document.addEventListener('click',e=>{
  const inSplit=e.target.closest('.ds-splitpane');
@@ -2504,7 +2547,13 @@ document.addEventListener('click',e=>{
  if(action==='landStart'){const src=graph().nodes.find(n=>n.id===view.chosen?.id);if(src){view.landing={src:src.id,i:T[part(src.partId).t].pins.findIndex((_,i)=>!usedOn(src.partId,i).length)};view.panel=null;render();}return;}
  if(action==='land')return finishLanding(graph());
  if(action==='advanced'||action==='studio'){view.advanced=action==='advanced';view.page='design';view.panel=null;view.placing=null;render();return;}
- if(action==='parts'){view.panel=view.panel==='parts'?null:'parts';view.placing=null;render();return;}
+ if(action==='parts'){view.panel=null;view.placing=null;view.dlg={name:'',desc:'',type:null};view.libOpen=false;render();setTimeout(()=>$('lwName')?.focus(),30);return;}
+ if(action==='dlgCancel'){view.dlg=null;view.libOpen=false;render();return;}
+ if(action==='libOpen'){view.libOpen=true;view.lib=view.lib||{q:'',cat:''};render();setTimeout(()=>$('lwQ')?.focus(),30);return;}
+ if(action==='libClose'){view.libOpen=false;render();return;}
+ if(action==='libCat'){view.lib=view.lib||{q:''};view.lib.cat=button.dataset.cat||'';render();return;}
+ if(action==='libPick'){if(view.dlg)view.dlg.type=button.dataset.type;view.libOpen=false;render();return;}
+ if(action==='dlgAdd'){const d=view.dlg;if(!d||!d.type)return;view.placing=d.type;view.placeName=(d.name||'').trim();view.placeDesc=(d.desc||'').trim();view.home=false;view.dlg=null;view.libOpen=false;view.chosen=null;view.mode='select';render();toast('Tap the canvas to place it.');return;}
  if(action==='dismiss'){view.run=null;view.cav=null;view.wsel=null;view.wdraft=null;view.panel=null;view.chosen=null;view.placing=null;view.origin=null;view.mode='select';render();return;}
  if(action==='startPlace'&&(palette.some(p=>p[0]===button.dataset.type)||T[button.dataset.type])){
   const pt=T[button.dataset.type];if(pt?.personal&&!S.wfCustom?.[pt.id]){S.wfCustom=S.wfCustom||{};S.wfCustom[pt.id]={name:pt.name,pn:pt.pn,labels:pt.pins.map(x=>x.p),pins:pt.pins.map(x=>({p:x.p,l:x.l})),cat:pt.cat,short:pt.name};save();}
