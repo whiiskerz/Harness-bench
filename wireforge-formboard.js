@@ -1130,7 +1130,7 @@ function firstCard(){
  const back=view.home&&S.parts.length?btn('home','Back to project'):'';
  const tiles='<div class="ds-dash">'+tile('dashBlank','Blank project','Start empty')+tile('dashOpen','Open project','Your saved projects')+tile('dashImport','Import project','Open a project file')+tile('dashCsv','Import CSV','Wire list from a spreadsheet')+'</div>';
  const tpl='<div class="ds-dash-sec"><h3>Templates</h3><div class="ds-dash">'+root.WF_LIB.TEMPLATES.map(t=>'<button type="button" class="ds-tile" data-fb="tpl" data-id="'+t.id+'"><b>'+h(t.name)+'</b><small>'+h(t.desc)+'</small></button>').join('')+'</div></div>';
- const demos='<div class="ds-dash-sec"><h3>Demonstration harnesses</h3><div class="ds-first-or">'+btn('loadHD30Demo','Load Demo Harness → MaxxECU Race / HD30')+btn('loadLSDemo','Load Demo Harness → E90 LS dual HD30')+btn('loadLSStarter','Load Generic LS V8 Starting Harness')+btn('loadFlyLead','Load Demo Harness → MaxxECU flying lead / bulkhead')+btn('loom','Or open the sample E90 layout')+'</div></div>';
+ const demos='<div class="ds-dash-sec"><h3>Example project</h3><div class="ds-first-or"><button type="button" class="ds-tile" data-fb="loadInjEx"><b>8 injectors → one connector</b><small>Two banks, two branches each, one DT 12-way. Open it, drag things around, change lengths.</small></button></div></div>';
  return '<div class="ds-first"><h2>'+(view.home&&S.parts.length?'Home':'Start a harness')+'</h2>'+back+tiles+
   '<h3>Add a part</h3><p>Search or pick a category, then tap a result and tap the canvas to place it.</p>'+
   '<input id="dsFirstQ" type="search" placeholder="Search parts, connectors, sensors, relays" value="'+h(view.firstQ||'')+'" autocomplete="off">'+catChips('firstCat',view.firstCat)+
@@ -1589,6 +1589,40 @@ function loadLSBulkheadDemo(){
  UNDO.length=0;REDO.length=0;syncUndo();Object.assign(S,{parts,wires,looms:[{id:10,name:'Main bulkhead',cover:'DR-25',color:'#343b40'},{id:11,name:'Aux bulkhead',cover:'DR-25',color:'#343b40'},{id:12,name:'Vehicle side · E90 LS',cover:'DR-25',color:'#2f4650'},{id:13,name:'Engine bay power',cover:'DR-25',color:'#7a2b2b'},{id:14,name:'Engine bay ground',cover:'DR-25',color:'#262b2e'},...extraLooms],nid:next,zones:[],circuitBook:[],wfBranches:[],examples:false,pro:null,wfFormboard:g,wfVaultId:null,wfProjectName:name,wfDemoNotice:notice,tab:'formboard'});
  resetDesignSelection();view.demoFit=true;view.cam=null;view.look='loom';view.page='design';view.advanced=false;save();root.WFPro?.saveNamed({asNew:true,name});render();
 }
+function loadInjectorExample(){
+ if((S.parts.length||S.wires.length)&&!confirm('Load the injector example as a new project? Your current project will be saved separately first.'))return;
+ if((S.parts.length||S.wires.length)&&!root.WFPro?.saveNamed({asNew:false,name:S.wfProjectName||S.projectName||'Previous harness'}))return;
+ const name='Example · 8 injectors, two banks, one connector';
+ const notice='EXAMPLE FOR LEARNING — NOT FOR FABRICATION. Lengths, wire gauge and colors are placeholders. Connector pin use is an example layout: DT 12-way cavities 1-8 carry the eight injector driver lines and cavity 9 carries the shared switched supply. Verify injector connector type, firing order and cavity function for your own engine.';
+ const parts=[],wires=[],g=fresh();let next=100;
+ const addP=(t,n,x,y,rot,pl={})=>{const p={id:parts.length+1,t,name:n,x,y,rotation:rot||0,pl};parts.push(p);const nd=addNode(g,x,y,n,p.id);nd.rotation=rot||0;return p;};
+ const nodeOf=p=>g.nodes.find(n=>n.partId===p.id);
+ const jn=(x,y,l)=>addNode(g,x,y,l);
+ const seg=(a,b,len,label,sleeve)=>{if(addSegment(g,a.id,b.id)){const q=g.segments[g.segments.length-1];q.length=len/25.4;q.wfDemoMm=len;q.label=label||'';q.sleeve=sleeve||'DR-25';}};
+ const ecu=addP('dt12','ECU · DT 12-way',0,0,180);
+ const sp=addP('splice','Injector +12V splice',300,-330,0);
+ const inj=[];const order=[[1,3],[5,7],[2,4],[6,8]];
+ const jt=jn(300,0,'MAIN TRUNK'),jb1=jn(560,-190,'BANK 1'),jb2=jn(560,190,'BANK 2');
+ const ja=jn(760,-300,'BANK 1 · A'),jb=jn(760,-110,'BANK 1 · B'),jc=jn(760,110,'BANK 2 · A'),jd=jn(760,300,'BANK 2 · B');
+ const subs=[ja,jb,jc,jd],ys=[-360,-240,-170,-50,50,170,240,360];
+ let k=0;
+ order.forEach((pair,bi)=>pair.forEach(c=>{const y=[-340,-260,-150,-70,70,150,260,340][k++];const p=addP('inj2','INJ'+c+' · cylinder '+c,1030,y,0);inj[c]=p;}));
+ seg(nodeOf(ecu),jt,350,'Main trunk','DR-25');seg(jt,jb1,320,'Bank 1','DR-25');seg(jt,jb2,320,'Bank 2','DR-25');
+ seg(jb1,ja,250,'','DR-25');seg(jb1,jb,250,'','DR-25');seg(jb2,jc,250,'','DR-25');seg(jb2,jd,250,'','DR-25');
+ order.forEach((pair,bi)=>pair.forEach(c=>seg(subs[bi],nodeOf(inj[c]),150+c*10,'INJ'+c,'DR-25')));
+ seg(jt,nodeOf(sp),300,'+12V feed','DR-25');
+ const loom=[11,12];
+ const wire=(a,ai,b,bi,wid,sig,awg,color,lm)=>{wires.push(mkW({p:a.id,i:ai},{p:b.id,i:bi},{id:next++,wid,sig,awg,color,loom:lm,wfSuggested:true,auditStatus:'unverified',auditNotes:notice}));};
+ [1,3,5,7].forEach((c,i)=>wire(ecu,c-1,inj[c],1,'I'+String(c).padStart(2,'0'),'Injector '+c+' driver',20,'GRN',11));
+ [2,4,6,8].forEach(c=>wire(ecu,c-1,inj[c],1,'I'+String(c).padStart(2,'0'),'Injector '+c+' driver',20,'BLU',12));
+ wire(ecu,8,sp,0,'P01','Switched +12V feed to injectors',18,'RED',11);
+ [1,3,5,7].forEach(c=>wire(sp,0,inj[c],0,'P'+String(c+1).padStart(2,'0'),'Injector '+c+' +12V',20,'RED',11));
+ [2,4,6,8].forEach(c=>wire(sp,0,inj[c],0,'P'+String(c+1).padStart(2,'0'),'Injector '+c+' +12V',20,'RED',12));
+ const looms=[{id:11,name:'Bank 1 · cylinders 1/3/5/7',cover:'DR-25',color:'#384f5c'},{id:12,name:'Bank 2 · cylinders 2/4/6/8',cover:'DR-25',color:'#384f5c'}];
+ UNDO.length=0;REDO.length=0;syncUndo();
+ Object.assign(S,{parts,wires,looms,nid:next,zones:[],circuitBook:[],wfBranches:[],examples:false,pro:null,wfFormboard:g,wfVaultId:null,wfProjectName:name,wfDemoNotice:notice,tab:'formboard'});
+ resetDesignSelection();view.demoFit=true;view.cam=null;view.look='loom';view.page='design';view.advanced=false;view.home=false;save();root.WFPro?.saveNamed({asNew:true,name});render();
+}
 function loadLSStarterHarness(){
  if((S.parts.length||S.wires.length)&&!confirm('Load the generic LS V8 starter as a new project? Save the current drawing first.'))return;
  if((S.parts.length||S.wires.length)&&!root.WFPro?.saveNamed({asNew:false,name:S.wfProjectName||S.projectName||'Previous harness'}))return;
@@ -1960,7 +1994,7 @@ function studioRender(el,g,report){
  const inspector=view.secPanel&&page==='design'?secPanel(g):view.tap&&page==='design'?tapWirePanel(g):view.quick&&page==='design'?quickWirePanel(g):view.multiMode&&page==='design'?'<aside class="ds-panel ds-wirepanel"><h3>Select wires</h3>'+btn('deleteSelected','Delete selected wires')+'<div class="ds-wirelist">'+S.wires.map(w=>'<button type="button" data-fb="multiWire" data-wire="'+w.id+'" aria-pressed="'+!!view.multi?.includes(w.id)+'">'+(view.multi?.includes(w.id)?'✓ ':'')+h(wireName(w))+'<small>'+h(endWho(w.a))+' → '+h(endWho(w.b))+'</small></button>').join('')+'</div></aside>':wsel&&page==='design'?wireEditor(g,wsel):view.pick&&page==='design'?pickPanel(g):view.landing?landingPanel(g):page==='design'&&n?.partId!=null&&part(n.partId)&&!T[part(n.partId).t]?.node?wirePanel(g,n):page==='design'&&selected?'<aside class="ds-panel ds-inspector"><div class="ds-panelhead"><h3>'+h(n?captionForNode(n):seg.s.label||'Cable run')+'</h3>'+btn('dismiss','Close')+'</div>'+(n?.partId&&['mxrace32','mxrace48'].includes(part(n.partId)?.t)?btn('landStart','Land a wire','fb-primary'):'')+(n?nodeInspector(n):branchInspector(seg))+'</aside>':'';
  const preview=(empty||view.home)&&page==='design'&&!view.placing&&view.mode==='select'?'<div class="ds-start ds-start-first">'+firstCard()+'</div>':'';
  const controls='<div class="ds-look" role="group" aria-label="Harness view">'+btn('lookLoom','Loom',view.look!=='wires'?'active':'')+btn('lookWires','Individual wires',view.look==='wires'?'active':'')+'</div><div class="ds-zoom">'+btn('zoomOut','−')+btn('fit','Fit')+btn('zoomIn','+')+'</div>'+(page==='design'?viewBar():'');
- el.innerHTML='<div class="ds-shell fb-workspace'+(view.split&&page==='design'?' ds-split':'')+(view.full?' ds-full':'')+(view.hidePanels?' ds-nopanels':'')+(view.fold?' ds-fold':'')+'"><div class="ds-head"><strong>Loomwright</strong>'+btn('home','Home')+btn('sections','Sections',view.secPanel?'active':'')+btn('nmode',view.nmode?'Done selecting':'Multi-select',view.nmode?'active':'')+(view.nmode?btn('groupSelected','Group selected')+btn('ungroupSelected','Ungroup'):'')+'<span class="ds-project">'+name+'</span><div><select id="dsDemoSelect" aria-label="Load demo harness"><option value="">Demo harnesses</option><option value="hd30">MaxxECU / HD30</option><option value="ls">E90 LS / dual HD30</option><option value="lsstarter">Generic LS V8 starter</option></select>'+btn('studioShop','Export for manufacturer','fb-primary')+(page==='design'?'<details class="ds-demomenu"><summary>Design actions</summary><div>'+btn('loadHD30Demo','Load Demo Harness → MaxxECU Race / HD30')+btn('loadLSBulkheadDemo','Load E90 LS / dual HD30')+btn('loadLSStarter','Load Generic LS V8 Starting Harness')+btn('importWireCSV','Import CSV')+btn('multiMode',view.multiMode?'Exit multi-select':'Multi-select')+btn('deleteSelected','Delete selected'+(view.multi?.length?' ('+view.multi.length+')':''))+btn('designUndo','Undo')+btn('designRedo','Redo')+btn('clearDesign','Clear Design')+'</div></details>':'')+btn('advanced','Project tools')+'<button type="button" data-tab="project">Overview</button></div></div>'+
+ el.innerHTML='<div class="ds-shell fb-workspace'+(view.split&&page==='design'?' ds-split':'')+(view.full?' ds-full':'')+(view.hidePanels?' ds-nopanels':'')+(view.fold?' ds-fold':'')+'"><div class="ds-head"><strong>Loomwright</strong>'+btn('home','Home')+btn('sections','Sections',view.secPanel?'active':'')+btn('nmode',view.nmode?'Done selecting':'Multi-select',view.nmode?'active':'')+(view.nmode?btn('groupSelected','Group selected')+btn('ungroupSelected','Ungroup'):'')+'<span class="ds-project">'+name+'</span><div><select id="dsDemoSelect" aria-label="Load demo harness"><option value="">Demo harnesses</option><option value="inj8">Example: 8 injectors</option><option value="hd30">MaxxECU / HD30</option><option value="ls">E90 LS / dual HD30</option><option value="lsstarter">Generic LS V8 starter</option></select>'+btn('studioShop','Export for manufacturer','fb-primary')+(page==='design'?'<details class="ds-demomenu"><summary>Design actions</summary><div>'+btn('loadHD30Demo','Load Demo Harness → MaxxECU Race / HD30')+btn('loadLSBulkheadDemo','Load E90 LS / dual HD30')+btn('loadLSStarter','Load Generic LS V8 Starting Harness')+btn('importWireCSV','Import CSV')+btn('multiMode',view.multiMode?'Exit multi-select':'Multi-select')+btn('deleteSelected','Delete selected'+(view.multi?.length?' ('+view.multi.length+')':''))+btn('designUndo','Undo')+btn('designRedo','Redo')+btn('clearDesign','Clear Design')+'</div></details>':'')+btn('advanced','Project tools')+'<button type="button" data-tab="project">Overview</button></div></div>'+
  '<div class="ds-desk">'+toolbar+(S.wires.some(w=>w.auditNotes?.includes('UNVERIFIED EXAMPLE'))?'<p role="note" class="ds-demo-warning">UNVERIFIED EXAMPLE — NOT FOR FABRICATION</p>':'')+(page==='design'&&!empty?stepsBar(g,report):'')+(page==='design'&&view.split&&!empty?'<div class="ds-splitpane" aria-label="Schematic">'+wiringSheet(g)+'</div>':'')+(page==='studioShop'?shopPanel(g,report):stage?canvas()+preview+(page==='design'?tools:'')+(caption?'<div class="ds-prompt">'+h(caption)+' '+btn('dismiss','Cancel')+'</div>':'')+
  (view.panel==='parts'&&page==='design'?studioParts():inspector)+controls+(page==='design'?actionsPanel():''):page==='studioWiring'?wiringSheet(g):page==='studioConn'?connectionsView(g,report):'<div class="ds-report"><div class="ds-panelhead"><h3>'+(page==='studioBom'?'Bill of materials':'Wire cut list')+'</h3>'+btn(page==='studioBom'?'bom':'cut','Cut list CSV')+(page==='studioBom'?'':btn('schedule','Wire schedule CSV'))+'</div>'+studioReport(page,report,g)+'</div>')+
  '</div><div class="ds-foot">'+sheetTabs(g)+'<span>'+g.nodes.filter(n=>n.partId!=null).length+' parts &nbsp;·&nbsp; '+g.segments.length+' cable runs</span><span>'+ (page==='orbit'?'Drag to orbit':'Dimensions in inches')+'</span></div></div>';
@@ -2547,6 +2581,7 @@ document.addEventListener('click',e=>{
  if(action==='landStart'){const src=graph().nodes.find(n=>n.id===view.chosen?.id);if(src){view.landing={src:src.id,i:T[part(src.partId).t].pins.findIndex((_,i)=>!usedOn(src.partId,i).length)};view.panel=null;render();}return;}
  if(action==='land')return finishLanding(graph());
  if(action==='advanced'||action==='studio'){view.advanced=action==='advanced';view.page='design';view.panel=null;view.placing=null;render();return;}
+ if(action==='loadInjEx'){loadInjectorExample();return;}
  if(action==='parts'){view.panel=null;view.placing=null;view.dlg={name:'',desc:'',type:null};view.libOpen=false;render();setTimeout(()=>$('lwName')?.focus(),30);return;}
  if(action==='dlgCancel'){view.dlg=null;view.libOpen=false;render();return;}
  if(action==='libOpen'){view.libOpen=true;view.lib=view.lib||{q:'',cat:''};render();setTimeout(()=>$('lwQ')?.focus(),30);return;}
@@ -2755,7 +2790,7 @@ document.addEventListener('pointerup',e=>{
  if(!tn||tn.partId==null||tn.id===src)return;
  view.run={nid:src,i:Number(d.b.dataset.i),s:d.b.dataset.s||''};view.cav=null;view.chosen={id:tn.id};render();
 });
-document.addEventListener('change',e=>{if(e.target.dataset.quickConnector){const side=e.target.dataset.quickConnector;view['quick'+side]=e.target.value;view['quickQuery'+side]='';view.quickStart=null;view.quickMessage='';render();return;}if(e.target.dataset.quickFace){view['quickFace'+e.target.dataset.quickFace]=e.target.value;view.quickStart=null;render();return;}if(e.target.id==='dsDemoSelect'){const v=e.target.value;e.target.value='';if(v==='hd30')loadHD30Demo();if(v==='ls')loadLSBulkheadDemo();if(v==='lsstarter')loadLSStarterHarness();return;}
+document.addEventListener('change',e=>{if(e.target.dataset.quickConnector){const side=e.target.dataset.quickConnector;view['quick'+side]=e.target.value;view['quickQuery'+side]='';view.quickStart=null;view.quickMessage='';render();return;}if(e.target.dataset.quickFace){view['quickFace'+e.target.dataset.quickFace]=e.target.value;view.quickStart=null;render();return;}if(e.target.id==='dsDemoSelect'){const v=e.target.value;e.target.value='';if(v==='inj8')loadInjectorExample();if(v==='hd30')loadHD30Demo();if(v==='ls')loadLSBulkheadDemo();if(v==='lsstarter')loadLSStarterHarness();return;}
  if(e.target.id==='dsMate'){
   const n=graph().nodes.find(x=>x.id===view.chosen?.id),p=part(n?.partId);if(!p)return;
   commit();

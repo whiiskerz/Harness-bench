@@ -117,3 +117,8 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - Library window: categories with counts, search, picture grid (own drawn pictures by family via pickerPic). Shielded 2/3/4 conductor cable materials added.
 - Next: blank-first new project, one example harness on Home (8 injectors, 2 bank branches, one DT connector), 3D estimate from photo.
 - Test: tests/add-connector-dialog-browser.cjs
+
+## v0.71.0-example
+- Home now shows one example project: 8 injectors, two banks, two branches each, one DT 12-way (loadInjectorExample). Also in the Demo dropdown.
+- Other demos still reachable from Design actions and the dropdown.
+- Test: tests/injector-example-browser.cjs
