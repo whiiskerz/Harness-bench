@@ -78,3 +78,42 @@ body:not(.lw-dev) #dsDemoSelect{position:absolute;width:1px;height:1px;opacity:0
 #t-formboard .ds-first .ds-tile[data-fb="dashBlank"]{background:var(--lw-accent)!important;border-color:var(--lw-accent)!important;color:#fff!important}
 #t-formboard .ds-first .ds-tile[data-fb="dashBlank"] small{color:#e4e7ff!important}
 path.fb-node-mark[stroke="#2f6bff"]{stroke:#2f6bff!important;stroke-dasharray:none!important}
+
+/* v0.70 Add Connector dialog + parts library window */
+.lw-modal{position:fixed;inset:0;z-index:5000;background:rgba(6,8,12,.62);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+.lw-modal2{z-index:5100}
+.lw-dlg{width:min(520px,100%);background:#1c1e24;color:#e8eaf0;border:1px solid #30343d;border-radius:14px;padding:18px 20px;box-shadow:0 24px 60px rgba(0,0,0,.5);font-family:Inter,system-ui,sans-serif}
+.lw-dh,.lw-lh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lw-dh h3,.lw-lh h3{margin:0;font-size:18px}
+.lw-x{background:none;border:0;color:#9aa3b2;font-size:26px;line-height:1;cursor:pointer;min-width:44px;min-height:44px}
+.lw-dlg label,.lw-lbl{display:block;margin-top:12px;font-size:11px;letter-spacing:.08em;color:#8d95a5;font-weight:600}
+.lw-dlg input,.lw-dlg textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;background:#111318;color:#e8eaf0;border:1px solid #343944;border-radius:8px;padding:11px 12px;font:15px Inter,system-ui,sans-serif}
+.lw-dlg input:focus,.lw-dlg textarea:focus{outline:0;border-color:#6d7cff}
+.lw-main{display:flex;align-items:center;gap:12px;justify-content:center;width:100%;min-height:84px;margin-top:6px;background:#111318;color:#9aa3b2;border:1.5px dashed #3a3f4b;border-radius:10px;cursor:pointer;font:14px Inter,system-ui,sans-serif}
+.lw-main.has{justify-content:flex-start;padding:8px 12px;border-style:solid;color:#e8eaf0;text-align:left}
+.lw-main small{display:block;color:#8d95a5}
+.lw-pic{display:block;background:#fff;border-radius:8px}
+.lw-main .lw-pic{width:96px;height:62px;flex:none}
+.lw-pic svg{width:100%;height:100%;display:block}
+.lw-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.lw-foot button{min-height:44px;padding:0 18px;border-radius:9px;border:1px solid #343944;background:#252932;color:#e8eaf0;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.lw-foot .pri{background:#6d7cff;border-color:#6d7cff;color:#fff}.lw-foot .pri:disabled{opacity:.4;cursor:default}
+.lw-lib{width:min(1040px,100%);height:min(720px,94vh);display:flex;flex-direction:column;background:#1c1e24;color:#e8eaf0;border:1px solid #30343d;border-radius:14px;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+.lw-lh{padding:14px 16px;border-bottom:1px solid #2b2f38}.lw-lh small{color:#8d95a5}
+.lw-lh input{flex:1;max-width:520px;background:#111318;color:#e8eaf0;border:1px solid #343944;border-radius:8px;padding:11px 12px;font:15px Inter,system-ui,sans-serif}
+.lw-lbody{display:flex;min-height:0;flex:1}
+.lw-lbody nav{width:210px;flex:none;overflow:auto;padding:10px;border-right:1px solid #2b2f38;display:flex;flex-direction:column;gap:2px}
+.lw-lbody nav button{display:flex;justify-content:space-between;align-items:center;min-height:42px;padding:0 12px;border:0;border-radius:8px;background:none;color:#c4cad6;font:14px Inter,system-ui,sans-serif;cursor:pointer;text-align:left}
+.lw-lbody nav button i{font-style:normal;color:#7d8596;font-size:12px}
+.lw-lbody nav button.on{background:#252a3d;color:#9aa6ff}
+.lw-grid{flex:1;overflow:auto;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start}
+.lw-tile{display:flex;flex-direction:column;gap:3px;text-align:left;padding:6px 6px 10px;background:#23262e;border:1px solid #30343d;border-radius:10px;color:#e8eaf0;cursor:pointer;font-family:Inter,system-ui,sans-serif}
+.lw-tile.sel,.lw-tile:hover{border-color:#6d7cff}
+.lw-tile .lw-pic{height:104px;margin-bottom:6px}
+.lw-tile b{font:600 13px ui-monospace,Menlo,monospace;padding:0 4px;overflow-wrap:anywhere}
+.lw-tile small{font-size:12px;color:#aab1c0;padding:0 4px}
+.lw-tile em{font-style:normal;font-size:11px;color:#7d8596;padding:0 4px}
+.lw-none{color:#8d95a5;padding:20px}
+@media (max-width:700px){.lw-lbody nav{width:120px}.lw-grid{grid-template-columns:repeat(2,1fr)}}
+.lw-lbody nav button,.lw-lh h3,.lw-dlg label,.lw-tile{text-transform:none;letter-spacing:normal}
+.lw-dlg label,.lw-lbl{text-transform:uppercase;letter-spacing:.08em}
