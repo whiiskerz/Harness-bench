@@ -129,7 +129,38 @@ const $=id=>document.getElementById(id);
 const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>v==null?'—':Number(v).toFixed(1);
 const art=root.WFFormArt;
-const {point,xy,curve,angle}=art;
+const {point,xy,angle}=art;
+const HINTS=new Map();
+const curve=(a,b,s)=>{const t=s&&s.id!=null&&!s.route&&!(s.pts&&s.pts.length)?HINTS.get(s.id):null;return art.curve(a,b,t?Object.assign({},s,{tan:t}):s);};
+const unit=(x,y)=>{const l=Math.hypot(x,y)||1;return{x:x/l,y:y/l};};
+function computeHints(g,report){
+ HINTS.clear();
+ const byId=new Map(g.nodes.map(n=>[n.id,n])),inc=new Map(),count=new Map();
+ g.segments.forEach(s=>{[s.a,s.b].forEach(id=>{if(!inc.has(id))inc.set(id,[]);inc.get(id).push(s);});});
+ (report?.rows||[]).forEach(r=>(r.route||[]).forEach(x=>count.set(x.id,(count.get(x.id)||0)+1)));
+ const isJ=n=>{if(!n)return false;if(n.partId==null)return true;const p=part(n.partId);return !p||!!T[p.t]?.node;};
+ const set=(id,k,v)=>{const h=HINTS.get(id)||{};h[k]=v;HINTS.set(id,h);};
+ const other=(s,id)=>byId.get(s.a===id?s.b:s.a);
+ for(const [id,list] of inc){
+  const J=byId.get(id);if(!isJ(J)||list.length<2)continue;
+  const dist=s=>{const o=other(s,id);return o?Math.hypot(o.x-J.x,o.y-J.y):0;};
+  const trunk=list.slice().sort((p,q)=>(count.get(q.id)||0)-(count.get(p.id)||0)||dist(q)-dist(p))[0],ot=other(trunk,id);
+  if(!ot)continue;
+  const D=unit(J.x-ot.x,J.y-ot.y);
+  for(const s of list){
+   const o=other(s,id);if(!o)continue;const v=unit(o.x-J.x,o.y-J.y);
+   if(s===trunk){if(s.b===id)set(s.id,'tb',D);else set(s.id,'ta',{x:-D.x,y:-D.y});continue;}
+   const dot=D.x*v.x+D.y*v.y,lead=dot<-.2?v:unit(D.x*.75+v.x*.25*(dot<.2?2:1),D.y*.75+v.y*.25*(dot<.2?2:1));
+   if(s.a===id)set(s.id,'ta',lead);else set(s.id,'tb',{x:-lead.x,y:-lead.y});
+  }
+ }
+ /* connectors with an explicit rotation: the cable leaves the rear face */
+ g.segments.forEach(s=>[[s.a,'ta',1],[s.b,'tb',-1]].forEach(([id,k,sign])=>{
+  const n=byId.get(id);if(!n||isJ(n)||!Number.isFinite(Number(n.rotation)))return;
+  const r=(Number(n.rotation)+180)*Math.PI/180,e={x:Math.cos(r),y:Math.sin(r)};
+  set(s.id,k,sign>0?e:{x:-e.x,y:-e.y});
+ }));
+}
 const btn=(id,label,cls='')=>'<button type="button" data-fb="'+id+'" class="'+cls+'">'+label+'</button>';
 const field=(label,id,value,placeholder='',step='.1')=>'<label>'+label+'<input id="'+id+'" type="number" min="0" step="'+step+'" value="'+h(value)+'" placeholder="'+placeholder+'"></label>';
 const input=(label,id,value='',placeholder='')=>'<label>'+label+'<input id="'+id+'" value="'+h(value)+'" placeholder="'+placeholder+'"></label>';
@@ -278,6 +309,10 @@ function cleanPartImage(src,cors){
   im.src=src;
  });
 }
+async function setPartImage(pid,src,cors){
+ try{const r=await cleanPartImage(src,cors);mutate(()=>{const q=part(pid);if(q)q.wfImg=r;});toast(r.cleaned?'Photo added and background removed.':'Photo added. Background could not be removed automatically; use a plain background.');}
+ catch(e){toast((e&&e.message||'Image could not be loaded')+'. If this is a web page link, right-click the product photo and copy the image address, or drop the image file.');}
+}
 let img3dSeq=0;
 function partImageMarkup(img,len,bodyAngle){
  const rot=((Number(img.rot)||0)%360+360)%360,sw=rot%180?img.h:img.w,sh=rot%180?img.w:img.h;
@@ -399,6 +434,7 @@ function notesMarkup(g,nodes){
 function renderScene(g,report){
  const svg=$('wfFormSvg');if(!svg)return;
  art.setRouteMode(g.routeMode);
+ computeHints(g,report);
  if(!view.cam)fit(g,view.page==='design');
  camera(svg);
  svg.querySelector('#fb-scene').innerHTML=scene(g,report);twDecorate(g);secApply(g);guideDecorate(g);
@@ -1941,7 +1977,7 @@ function actionsPanel(){
  '<h4>Place on canvas</h4><div class="ds-act-grid">'+btn('parts','＋<small>Connector</small>','ds-tile'+(view.panel==='parts'?' active':''))+btn('junction','⑂<small>Branch Pt.</small>','ds-tile'+(view.mode==='junction'?' active':''))+btn('connect','↝<small>Route wires</small>','ds-tile'+(view.mode==='connect'?' active':''))+'</div>'+
  '<h4>Notes</h4>'+row('noteAdd','Add Note')+row('noteAddNum','Add Numbered Note')+
  '<h4>Layout</h4>'+row('tidy','Auto-Scale Layout')+row('fit','Fit to screen')+row('splitView','Schematic + Layout split',view.split)+
- '<h4>View</h4>'+tog('labels','Show Details',view.details)+tog('notesToggle','Show Notes',view.notes!==false)+tog('guides','Wiring guides',view.guides!==false)+tog(view.look==='wires'?'lookLoom':'lookWires','Individual wires',view.look==='wires')+
+ '<h4>View</h4>'+tog('labels','Show Details',view.details)+tog('boxSelToggle','Box select (drag empty space)',!!view.boxSel)+tog('notesToggle','Show Notes',view.notes!==false)+tog('guides','Wiring guides',view.guides!==false)+tog(view.look==='wires'?'lookLoom':'lookWires','Individual wires',view.look==='wires')+
  '<h4>Export · Settings</h4>'+row('studioShop','Export for manufacturer')+row('studioBom','Bill of materials')+row('studioCuts','Cut list')+'</aside>').replace(/data-fb="/g,'data-fbx="');
 }
 function sheetTabs(g){
@@ -2070,6 +2106,22 @@ function bindCanvas(g,report){
  svg.addEventListener('contextmenu',e=>{const t=targetAt(e);if(view.page&&view.page!=='design')return;e.preventDefault();if(t){view.drag=null;showMenu(e.clientX,e.clientY,t);}});
  svg.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8){clearTimeout(lp.t);lp=null;}});
  ['pointerup','pointercancel'].forEach(ev=>svg.addEventListener(ev,()=>{if(lp){clearTimeout(lp.t);lp=null;}}));
+ svg.addEventListener('dragover',e=>{if(view.page==='design'){e.preventDefault();e.dataTransfer.dropEffect='copy';}});
+ svg.addEventListener('drop',e=>{
+  if(view.page!=='design')return;e.preventDefault();
+  const nodeId=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-node]')?.dataset.node,gg=graph(),nn=gg.nodes.find(x=>x.id===nodeId);
+  if(!nn||nn.partId==null)return toast('Drop the photo onto a connector.');
+  const dt=e.dataTransfer,file=[...(dt.files||[])].find(f=>/^image\//.test(f.type));
+  if(file){const rd=new FileReader();rd.onload=()=>setPartImage(nn.partId,rd.result,false);rd.readAsDataURL(file);return;}
+  const url=(dt.getData('text/uri-list')||dt.getData('text/plain')||'').split('\n')[0].trim();
+  if(/^https?:\/\//i.test(url))setPartImage(nn.partId,url,true);else toast('Drop an image file or an image link onto the connector.');
+ });
+ svg.addEventListener('contextmenu',e=>{
+  if(view.page!=='design')return;e.preventDefault();
+  const t=targetAt(e);
+  if(t){showMenu(e.clientX,e.clientY,t);return;}
+  if((view.nmsel||[]).length>1)showMenu(e.clientX,e.clientY,{sel:true});
+ });
  svg.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'&&view.mode==='select'&&!view.placing){const t=targetAt(e);if(t){const cx=e.clientX,cy=e.clientY;lp={x:cx,y:cy,t:setTimeout(()=>{lp=null;view.drag=null;showMenu(cx,cy,t);},520)};}}
   if(view.drag||![0,1].includes(e.button))return;
@@ -2100,7 +2152,7 @@ function bindCanvas(g,report){
    view.drag={type:'lead',spread:tip.hasAttribute('data-spread-tip'),id:node,i:Number(tip.dataset.leadTip),start:p,...xyStart};
   }else if(view.page==='orbit'){
    view.drag={type:e.button===1?'pan':'orbit',cam:{...view.cam},yaw:view.yaw,pitch:view.pitch,...xyStart};
-  }else if(e.shiftKey&&!node&&!segment&&view.page==='design'&&view.mode==='select'){
+  }else if((e.shiftKey||view.boxSel)&&!node&&!segment&&!bend&&view.page==='design'&&view.mode==='select'){
    view.drag={type:'marquee',start:p,to:p,...xyStart};
   }else if(e.button===1||view.mode==='pan'||(!node&&!segment&&view.mode==='select')){
    view.drag={type:'pan',cam:{...view.cam},...xyStart};
@@ -2251,7 +2303,8 @@ function closeMenu(){document.getElementById('dsMenu')?.remove();}
 function showMenu(cx,cy,t){
  closeMenu();
  const g=graph(),node=t.node&&g.nodes.find(n=>n.id===t.node),p=node&&part(node.partId);
- const items=t.seg?[['breakout','Add breakout here'],['wires','Choose wires for branch'],['covering','Set covering'],['label','Label'],['length','Enter measured length']]
+ const items=t.sel?[['groupSelected','Group selected'],['ungroupSelected','Ungroup'],['alignH','Align in a row'],['alignV','Align in a column'],['nmClear','Clear selection']]
+  :t.seg?[['breakout','Add breakout here'],['wires','Choose wires for branch'],['covering','Set covering'],['label','Label'],['length','Enter measured length']]
   :p&&!T[p.t]?.node?[['cavities','Inspect cavities'],['run','Run wire'],['mate','Show mate']]
   :[['delnode','Delete breakout']];
  const m=document.createElement('div');m.id='dsMenu';m.className='ds-menu';m.setAttribute('role','menu');
@@ -2261,6 +2314,7 @@ function showMenu(cx,cy,t){
  m.style.left=Math.max(8,Math.min(cx,W-r.width-8))+'px';m.style.top=Math.max(8,Math.min(cy,H-r.height-8))+'px';
  m.addEventListener('click',e=>{
   const k=e.target.closest('[data-menu]')?.dataset.menu;if(!k)return;closeMenu();
+  if(t.sel){const b=document.querySelector('#t-formboard [data-fb="'+k+'"]');if(b)b.click();return;}
   const g=graph(),seg=t.seg&&g.segments.find(x=>x.id===t.seg);
   view.wsel=null;view.pick=null;view.cav=null;
   if(seg){
@@ -2394,6 +2448,7 @@ document.addEventListener('click',e=>{
  if(action==='sheetDel'){const gg=graph();if(!(gg.otherSheets||[]).length)return;if(!confirm('Delete sheet "'+(gg.sheetName||'Sheet 1')+'"? Its parts stay in the project and return to the next sheet.'))return;
   const next=gg.otherSheets[0],cur=gg.sheetId||'s1';S.parts.forEach(p=>{if(p.wfSheet===cur)delete p.wfSheet;});
   goSheet(next.id);const ng=graph();ng.otherSheets=(ng.otherSheets||[]).filter(o=>o.id!==cur);ng.sheetOrder=(ng.sheetOrder||[]).filter(i=>i!==cur);save();render();return;}
+ if(action==='boxSelToggle'){view.boxSel=!view.boxSel;render();return;}
  if(action==='actionsToggle'){view.actionsOpen=view.actionsOpen===false;render();return;}
  if(action==='splitView'){if(view.page==='design'&&view.split)view.split=false;else{view.page='design';view.split=true;}render();return;}
  if(action==='tools'){view.tools=!view.tools;render();return;}
@@ -2582,7 +2637,7 @@ if(action==='connPick'){const w=S.wires.find(x=>String(x.id)===button.dataset.id
  if(action==='nodeSave'&&n)return saveNode(n);
  if((action==='imgRot'||action==='imgFlip')&&n&&n.partId!=null){mutate(()=>{const q=part(n.partId);if(q?.wfImg){if(action==='imgRot')q.wfImg.rot=((Number(q.wfImg.rot)||0)+90)%360;else q.wfImg.flip=!q.wfImg.flip;}});return;}
  if((action==='imgUpload'||action==='imgUrl'||action==='imgClear')&&n&&n.partId!=null){
-  const pid=n.partId,apply=async(src,cors)=>{try{const r=await cleanPartImage(src,cors);mutate(()=>{const q=part(pid);if(q)q.wfImg=r;});toast(r.cleaned?'Photo added and background removed.':'Photo added. Background could not be removed automatically; use a plain background.');}catch(e){toast(e.message+'. Try uploading the file instead.');}};
+  const pid=n.partId,apply=(src,cors)=>setPartImage(pid,src,cors);
   if(action==='imgClear'){mutate(()=>{const q=part(pid);if(q)delete q.wfImg;});return;}
   if(action==='imgUrl'){const u=prompt('Paste an image link (https://…)','');if(u&&/^https?:\/\//i.test(u.trim()))apply(u.trim(),true);else if(u)toast('That is not an image link.');return;}
   const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{const file=f.files&&f.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>apply(rd.result,false);rd.readAsDataURL(file);};f.click();return;}
