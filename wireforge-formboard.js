@@ -297,7 +297,9 @@ function nodeMarkup(n,p,neighbors,project,orbit){
  const family=type?.fam;
  const shellLength=family==='mxecu'?(p.t==='mxrace48'||p.t==='mxpig48'?94:76):family==='mx'?110:family==='term'?47:family==='bulk'||family==='maven'?72:family==='dt'||family==='pwr'?64:51;
  const center=point(target.x+Math.cos(bodyAngle*Math.PI/180)*shellLength*.54,target.y+Math.sin(bodyAngle*Math.PI/180)*shellLength*.54);
- const boot=n.boot?`<path d="M-26-5H-16L-8-11H4V11H-8L-16 5H-26Z" fill="url(#fb-rubber)" stroke="#1c282d"/><path d="M-19-5V5M-11-8V8M-4-10V10" stroke="#65767c" stroke-opacity=".5"/>`:'';
+ const selected=view.chosen?.id===n.id&&connector&&!orbit&&view.page==='design'&&view.mode==='select';
+ const hs=[[-28,-28],[shellLength+4,-28],[shellLength+4,29],[-28,29]],handles=selected?hs.map(([x,y])=>`<rect x="${x-3.5}" y="${y-3.5}" width="7" height="7" rx="1.5" fill="#fff" stroke="#2f6bff" stroke-width="1.3" pointer-events="none"/>`).join('')+`<path d="M${shellLength+4} 0H${shellLength+22}" stroke="#2f6bff" stroke-width="1.2" pointer-events="none"/><circle data-rot="${h(n.id)}" cx="${shellLength+27}" cy="0" r="6.5" fill="#fff" stroke="#2f6bff" stroke-width="1.6" style="cursor:grab"><title>Drag to rotate (hold Shift or enable snap for 15° steps)</title></circle>`:'';
+ const boot=n.boot?`<g pointer-events="none"><path d="M1-14C-8-14-10-9-19-8L-35-7.2Q-39-7-39 0Q-39 7-35 7.2L-19 8C-10 9-8 14 1 14Z" fill="#0e1214" stroke="#05080a" stroke-width=".8"/><path d="M-3-11C-9-11-11-7-19-6L-34-5.4" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.2" stroke-linecap="round"/><path d="M-8 9C-10 9-11 11-14 11.4" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/><path d="M-6-12.6V12.6M-11-11V11" stroke="#2a3236" stroke-width="1"/></g>`:'';
  const spread=view.chosen?.id===n.id && !view.advanced && !orbit && view.page==='design'
   && !view.run && !view.landing && (p?.t==='mxpig48'||p?.t==='mxpig32');
  let tails='';
@@ -337,7 +339,7 @@ function nodeMarkup(n,p,neighbors,project,orbit){
  const text=view.details?`<text x="${tx}" y="${centerY}" text-anchor="middle" fill="#111b21" stroke="#f3f5f8" stroke-width="4" paint-order="stroke" font-size="12" font-weight="800">${h(label.length>35?label.slice(0,33)+'…':label)}</text>${sub.map((t,i)=>`<text x="${tx}" y="${centerY+11.5*(i+1)}" text-anchor="middle" fill="${i?'#8b929c':'#5d6671'}" stroke="#f3f5f8" stroke-width="3" paint-order="stroke" font-size="${i?8.5:9.5}" font-weight="${i?500:600}" pointer-events="none">${h(t)}</text>`).join('')}`:'';
  return `<g data-node="${h(n.id)}"><title>${h(label)}</title>
  <g transform="translate(${xy(target)}) rotate(${bodyAngle})">
- ${connector?`<path class="fb-node-mark" d="M-28-28H${shellLength+4}V29H-28Z" fill="transparent" stroke="${chosen?'#008d82':'transparent'}" rx="4" stroke-dasharray="4 3"/>${tails}${boot}${p?.wfImg?partImageMarkup(p.wfImg,shellLength,bodyAngle):art.hardware(family,p?.t,{rear:!!n.rear})}`:
+ ${connector?`<path class="fb-node-mark" d="M-28-28H${shellLength+4}V29H-28Z" fill="transparent" stroke="${chosen?'#2f6bff':'transparent'}" stroke-width="1.2" rx="4"/>${handles}${tails}${boot}${p?.wfImg?partImageMarkup(p.wfImg,shellLength,bodyAngle):art.hardware(family,p?.t,{rear:!!n.rear})}`:
  `<circle r="20" fill="#4fd1c5" fill-opacity="${chosen?.18:.07}"/><circle class="fb-node-mark" r="12" fill="#273d43" stroke="${chosen?'#008d82':'#738a90'}" stroke-width="2"/>`}${port}</g>${text}</g>`;
 }
 function scene(g,report){
@@ -2092,7 +2094,9 @@ function bindCanvas(g,report){
    const dst=part(g.nodes.find(n=>n.id===node)?.partId);
    if(dst&&T[dst.t].bulk){view.landing.dst=node;render();}return;
   }
-  if(tip&&!view.advanced&&view.page==='design'){
+  const rotEl=e.target.closest('[data-rot]');
+  if(rotEl&&view.page==='design'){e.preventDefault();commit();view.drag={type:'rot',id:rotEl.dataset.rot,...xyStart};}
+  else if(tip&&!view.advanced&&view.page==='design'){
    view.drag={type:'lead',spread:tip.hasAttribute('data-spread-tip'),id:node,i:Number(tip.dataset.leadTip),start:p,...xyStart};
   }else if(view.page==='orbit'){
    view.drag={type:e.button===1?'pan':'orbit',cam:{...view.cam},yaw:view.yaw,pitch:view.pitch,...xyStart};
@@ -2154,6 +2158,7 @@ function bindCanvas(g,report){
    return;
   }
   const a=position(svg,e.clientX,e.clientY);
+  if(d.type==='rot'){const nn=g.nodes.find(x=>x.id===d.id);if(nn){let deg=Math.atan2(a.y-nn.y,a.x-nn.x)*180/Math.PI;if(e.shiftKey||view.snap)deg=Math.round(deg/15)*15;nn.rotation=Math.round(deg*10)/10;d.moved=true;repaint();}return;}
   if(d.type==='marquee'){d.to=a;repaint();return;}
   if(d.type==='nodes'){d.to={x:a.x-d.p.x,y:a.y-d.p.y};repaint();return;}
   if(d.type==='connect'||d.type==='lead'){
@@ -2172,6 +2177,7 @@ function bindCanvas(g,report){
   const d=view.drag;
   if(!d||d.pointerId!==e.pointerId)return;
   view.drag=null;
+  if(d.type==='rot'){save();render();return;}
   if(d.type==='pan'||d.type==='orbit'){
    if(!d.moved&&view.page==='design'){view.chosen=null;view.origin=null;view.wsel=null;view.pick=null;view.cav=null;view.wdraft=null;view.trace=null;render();}
    return;

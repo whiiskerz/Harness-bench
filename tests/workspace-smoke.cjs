@@ -176,6 +176,7 @@ const testFormboard=require('./formboard-browser.cjs');
   await require("./notes-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./part-image-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./sheets-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
+  await require("./rotate-handle-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./pigtail48-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./canvas-studio-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
  }finally{await browser.close()}
