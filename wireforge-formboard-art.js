@@ -42,8 +42,14 @@ function curveBezier(start,end,segment){
  const a=point(start.x,start.y),b=point(end.x,end.y);
  const dx=b.x-a.x,dy=b.y-a.y;
  const bend=point(segment.bend?.x,segment.bend?.y);
- const c=offset(a,dx*.52+bend.x,dy*.1+bend.y);
- const d=offset(b,-dx*.52+bend.x,-dy*.1+bend.y);
+ let c=offset(a,dx*.52+bend.x,dy*.1+bend.y);
+ let d=offset(b,-dx*.52+bend.x,-dy*.1+bend.y);
+ const tn=segment.tan;
+ if(tn&&(tn.ta||tn.tb)){
+  /* Tangent-aware: leave/arrive along the supplied directions so trunks and branches meet smoothly. */
+  const len=Math.hypot(dx,dy)||1,h=Math.min(len*.42,260),u={x:dx/len,y:dy/len},ta=tn.ta||u,tb=tn.tb||u;
+  c=offset(a,ta.x*h+bend.x,ta.y*h+bend.y);d=offset(b,-tb.x*h+bend.x,-tb.y*h+bend.y);
+ }
  const sample=t=>mix(mix(mix(a,c,t),mix(c,d,t),t),mix(mix(c,d,t),mix(d,b,t),t),t);
  return {a,b,c,d,sample,path:'M'+xy(a)+' C'+xy(c)+' '+xy(d)+' '+xy(b)};
 }

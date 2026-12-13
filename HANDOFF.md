@@ -104,3 +104,10 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - Sourced: GM 12059595 (3-way crank/cam, EFI Hardware); Aptiv 12162193 (CLT 2-way MP150.2) and 12162197 (IAT 2-way MP150); oil pressure GT150 3-way (vendor ref GM 13501882 / ACDelco PT2466); LSU 4.2 pinout from Bosch datasheet (1 IP/APE, 2 UN/RE, 3 VM/IPN, 4 H-, 5 H+, 6 IA/RT); flex fuel pinout from Michigan Motorsports (1 +12V sw, 2 GND, 3 signal); CAN set AT04-4P / TPA-AW4P / AT60-202-16141 (HP Tuners).
 - Marked "verify": Gen IV crank, LS2/LS3 DBW 6-way, TPS 3-pin, flex-fuel connector P/N. Keypad pin numbers 1 to 4 are placeholders in the order CAN H, CAN L, switched 12V, GND.
 - Retail SKUs (bmotorsports CONN-xxxx etc.) are references, not OEM numbers.
+
+## v0.69.0-branches
+- Branch points: trunk/branch tangents so fan-outs leave a junction smoothly (computeHints, curveBezier `tan`).
+- Box select toggle (Actions > View) for touch; right-click / long-press menu with Group, Ungroup, Align, Clear.
+- Drop a photo file or image link onto a connector to apply it (setPartImage).
+- Not done: photo -> extruded 3D in orbit view (planned, client-side estimate only).
+- Test: tests/branches-select-browser.cjs
