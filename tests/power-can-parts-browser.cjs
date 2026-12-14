@@ -7,7 +7,7 @@ module.exports=async function testPwr(browser,url){
   await page.goto(url.split('#')[0]+'#studio',{waitUntil:'domcontentloaded'});await page.waitForSelector('.lw-proj');
   await page.locator('.lw-pcard.new').click();await page.waitForSelector('.lw-emptyhint');
   for(const [q,t,pins] of [['rtmr','rtmr3',20],['rtmr','rtmr5',26],['can hub','canhub4',16]]){
-   await page.locator('[data-fbx="parts"]').first().click();await page.waitForSelector('.lw-dlg');
+   await page.locator('[data-fb="parts"],[data-fbx="parts"]').first().click();await page.waitForSelector('.lw-dlg');
    await page.locator('[data-fbx="libOpen"]').click();await page.fill('#lwQ',q);await page.waitForTimeout(200);
    await page.locator('.lw-tile[data-type="'+t+'"]').click();await page.locator('[data-fbx="dlgAdd"]').click();
    await page.mouse.click(500+Math.random()*200,300+Math.random()*200);await page.waitForTimeout(300);
