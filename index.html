@@ -289,7 +289,7 @@ a{color:var(--accent)}
 <section id="t-save" hidden></section>
 </div>
 <div id="toast" class="toast" hidden></div>
-<footer class="app-footer"><span>Loomwright <b id="appVersion">v0.80.0-fuse-relay-can</b></span><span>Built by <b>@whiiskerzbuilt</b></span><a href="CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></footer>
+<footer class="app-footer"><span>Loomwright <b id="appVersion">v0.81.0-canhub-row</b></span><span>Built by <b>@whiiskerzbuilt</b></span><a href="CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></footer>
 
 <style id="wfBlackglassTheme">.connection-table{table-layout:auto;min-width:780px}.connection-table th{resize:horizontal;overflow:hidden;min-width:70px}.connection-table .table-sort{padding:4px 6px;border:0;background:transparent;color:inherit;font:inherit;font-weight:650;cursor:pointer;white-space:nowrap}.connection-table .table-sort:hover{color:var(--accent)}.connection-table td{white-space:nowrap}.parts-section{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.parts-section>h3{margin:0 0 10px;font-size:15px}.parts-section .catalog-tools{margin:10px 0}
 /* Visual-only refresh. Semantic good/warning/error colors stay distinct. */
@@ -389,10 +389,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <link rel="stylesheet" href="./wireforge-premium.css?v=038-circ">
 <link rel="stylesheet" href="./wireforge-dt-visual.css?v=038-circ">
 <link rel="stylesheet" href="./loomwright-theme.css?v=061-theme">
-<link rel="stylesheet" href="./loomwright-ui2.css?v=067-ui2k">
+<link rel="stylesheet" href="./loomwright-ui2.css?v=067-ui2l">
 <script src="./wireforge-ms3476.js?v=038-circ"></script>
 <script>
-const APP_VERSION='0.80.0-fuse-relay-can';
+const APP_VERSION='0.81.0-canhub-row';
 const CREATOR_HANDLE='@whiiskerzbuilt';
 document.getElementById('appVersion').textContent='v'+APP_VERSION;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -516,7 +516,7 @@ group('Power & starting',[
  lab('bmwbig','BMW big stud (unfused 12V)',[['B+','Unfused 12V (starter, alternator, main feed)']],'pwr','OEM BMW'),
  lab('bmwsmall','BMW small stud (fused 12V)',[['12V','Fused 12V (rear battery box)']],'pwr','OEM BMW')
 ]);
-const canhub=m=>lab('canhub'+m,'CAN hub '+m+'-port',Array.from({length:m},(_,i)=>[['P'+(i+1)+'-1','Port '+(i+1)+' · Pin 1 · CAN H'],['P'+(i+1)+'-2','Port '+(i+1)+' · Pin 2 · CAN L'],['P'+(i+1)+'-3','Port '+(i+1)+' · Pin 3 · VDD (switched 12V)'],['P'+(i+1)+'-4','Port '+(i+1)+' · Pin 4 · GND']]).flat(),'sens','Planned CAN bus hub; every port repeats pins 1–4');
+const canhub=m=>lab('canhub'+m,'CAN hub '+m+'-port · 1×'+m+' row · DTM 4-way ports',Array.from({length:m},(_,i)=>[['P'+(i+1)+'-H','Port '+(i+1)+' · CAN-H (top-left)'],['P'+(i+1)+'-L','Port '+(i+1)+' · CAN-L (bottom-left)'],['P'+(i+1)+'-VDD','Port '+(i+1)+' · VDD (top-right)'],['P'+(i+1)+'-GND','Port '+(i+1)+' · GND (bottom-right)']]).flat(),'sens','CAN hub, ports side by side in one row. Every port repeats the standard pinout: CAN-H top-left, CAN-L bottom-left, VDD top-right, GND bottom-right (mating-face view, from the builder\'s pinout sheet; a flipped pinout exists on request from some vendors). DTM 4-way port housing part number: verify.');
 group('CAN & data',[canhub(4),canhub(6),lab('cansplit','CAN1 DT twisted splitter — 1-in / 3-out',[['H-IN','CAN H from ECU'],['L-IN','CAN L from ECU'],['H-OUT1','CAN H · branch 1'],['L-OUT1','CAN L · branch 1'],['H-OUT2','CAN H · branch 2'],['L-OUT2','CAN L · branch 2'],['H-OUT3','CAN H · branch 3'],['L-OUT3','CAN L · branch 3']],'sens','Installed twisted CAN splitter; no CAN hub installed')]);
 group('Sensors & loads',[
  lab('ac-tap','BMW X126 A/C pressure signal tap',[['SIG','OEM black/white wire · signal tap only']],'sens','No added sensor power or ground'),
@@ -1684,7 +1684,7 @@ function mockArtExt(p,t,R,C,grid,X){
   if(id==='nsol'||id==='psol')return X(64,44,R(0,10,40,30,6,id==='nsol'?'#1f4f8a':'#2f6f4a','#6a727d')+R(40,16,22,18,3,'#9aa1ab','#6a727d')+R(8,0,8,12,2,'#c9a24a','none')+R(24,0,8,12,2,'#c9a24a','none'));
   if(id==='starter')return X(86,52,R(0,12,74,38,14,'#59606b','#3a3f47')+R(18,0,36,14,3,'#3a4049','#6a727d')+C(12,6,6,'#c9a24a','#8a6c1e')+C(60,6,4,'#c9a24a','#8a6c1e'));
   if(id==='bmwbig'||id==='bmwsmall'){const big=id==='bmwbig';return X(70,46,R(0,0,70,46,6,'#2b2f36')+C(35,23,big?13:7,big?'#c9a24a':'#b8bec6','#8a6c1e'))}
-  if(id.startsWith('canhub')){const m=id==='canhub4'?4:6,c=Math.ceil(m/2);let o=R(0,0,c*34+14,84,8,'#1d2026','#ff8a1f');for(let k=0;k<m;k++)o+=R(8+(k%c)*34,10+Math.floor(k/c)*34,28,26,4,'#2c3036','#6a727d')+grid(2,2,12+(k%c)*34,13+Math.floor(k/c)*34,10,3);return X(c*34+14,84,o)}
+  if(id.startsWith('canhub')){const m=id==='canhub4'?4:6,W=m*34+14;let o=R(0,0,W,48,8,'#1d2026','#ff8a1f');for(let k=0;k<m;k++)o+=R(8+k*34,8,28,32,5,'#2c3036','#6a727d')+grid(2,2,13+k*34,13,10,3);return X(W,48,o)}
   return null;
 }
 function mockArt(p){
