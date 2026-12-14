@@ -139,3 +139,9 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 ## v0.75.0-61pin-delete
 - Example harness now uses the MS3476 61-pin connector with pin letters from the builder's own MaxxECU Gen2 Race sheet (serial 2634). Coil low ref is a TBD placeholder (sensor ground k).
 - Projects screen: right-click (mouse) or long-press (touch) a saved project for Open / Delete. Empty autosave entries are hidden. WFPro now exports removeNamed.
+
+## v0.80.0-fuse-relay-can
+- New Eaton RTMR-class fuse/relay boards (rtmr3 = 15305-3-2-4, rtmr5 = 15305-5-2-4; titles from Waytek listings) with a drawn realistic body. Internal terminal map and fuse ratings are planning values, verify on the Eaton drawing.
+- CAN hub 4/6-port now has realistic port art in Design view and in the library picker.
+- Test: tests/power-can-parts-browser.cjs
+- Pending: tidy ChatGPT LS bulkhead example layout; wire a fuse/relay board into the examples as the 12V source.

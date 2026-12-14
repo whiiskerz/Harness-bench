@@ -289,7 +289,7 @@ a{color:var(--accent)}
 <section id="t-save" hidden></section>
 </div>
 <div id="toast" class="toast" hidden></div>
-<footer class="app-footer"><span>Loomwright <b id="appVersion">v0.79.0-ls-star-ground-pdb</b></span><span>Built by <b>@whiiskerzbuilt</b></span><a href="CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></footer>
+<footer class="app-footer"><span>Loomwright <b id="appVersion">v0.80.0-fuse-relay-can</b></span><span>Built by <b>@whiiskerzbuilt</b></span><a href="CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></footer>
 
 <style id="wfBlackglassTheme">.connection-table{table-layout:auto;min-width:780px}.connection-table th{resize:horizontal;overflow:hidden;min-width:70px}.connection-table .table-sort{padding:4px 6px;border:0;background:transparent;color:inherit;font:inherit;font-weight:650;cursor:pointer;white-space:nowrap}.connection-table .table-sort:hover{color:var(--accent)}.connection-table td{white-space:nowrap}.parts-section{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.parts-section>h3{margin:0 0 10px;font-size:15px}.parts-section .catalog-tools{margin:10px 0}
 /* Visual-only refresh. Semantic good/warning/error colors stay distinct. */
@@ -389,10 +389,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <link rel="stylesheet" href="./wireforge-premium.css?v=038-circ">
 <link rel="stylesheet" href="./wireforge-dt-visual.css?v=038-circ">
 <link rel="stylesheet" href="./loomwright-theme.css?v=061-theme">
-<link rel="stylesheet" href="./loomwright-ui2.css?v=067-ui2i">
+<link rel="stylesheet" href="./loomwright-ui2.css?v=067-ui2k">
 <script src="./wireforge-ms3476.js?v=038-circ"></script>
 <script>
-const APP_VERSION='0.79.0-ls-star-ground-pdb';
+const APP_VERSION='0.80.0-fuse-relay-can';
 const CREATOR_HANDLE='@whiiskerzbuilt';
 document.getElementById('appVersion').textContent='v'+APP_VERSION;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -509,6 +509,8 @@ function maven(id,name,shell,ns){
 }
 group('Maven connectors · single',[[18,8],[18,20],[18,21],[24,16],[24,29],[24,35],[24,47]].map(([sh,n])=>maven('mv'+sh+'_'+n,'Maven '+n+'-way · shell '+sh,sh,[n])));
 group('Maven connectors · dual',[[29,29],[35,29],[47,29],[35,35],[35,47],[47,47],[16,16],[47,16],[35,16],[29,16]].map(([a,b])=>maven('mvd_'+a+'_'+b,'Maven dual '+a+' + '+b+' way',null,[a,b])));
+const rtmr=(n,pn)=>({...lab('rtmr'+n,'Fuse/relay board · '+n+' relays + 10 mini fuses (Eaton RTMR class)',[['FEED','Main 12V feed stud']].concat(Array.from({length:n},(_,i)=>[['R'+(i+1)+'-86','Relay '+(i+1)+' · coil +'],['R'+(i+1)+'-85','Relay '+(i+1)+' · coil −'],['R'+(i+1)+'-87','Relay '+(i+1)+' · switched 12V out']]).flat(),Array.from({length:10},(_,i)=>['F'+(i+1),'Fuse '+(i+1)+' · fused 12V out'])),'pwr','Eaton Bussmann '+pn+' RTMR panel (distributor listing). Planning model: feed joins every fuse input and relay common. Verify the real terminal map, fuse ratings and relay type on the Eaton drawing.'),pn});
+group('Power distribution · fuse and relay boards',[rtmr(3,'15305-3-2-4'),rtmr(5,'15305-5-2-4')]);
 group('Power & starting',[
  lab('starter','Starter motor · dual ring-terminal studs',[['STUD 1 · B+','Constant battery 12V · large ring terminal'],['STUD 2 · IGN','Ignition / starter-trigger feed · separate ring terminal']],'pwr','Two physically separate threaded ring-terminal studs. Stud 1 is constant battery positive; stud 2 is the ignition/trigger connection. Confirm starter terminal markings and required trigger circuit before energizing.'),
  lab('bmwbig','BMW big stud (unfused 12V)',[['B+','Unfused 12V (starter, alternator, main feed)']],'pwr','OEM BMW'),
@@ -1704,6 +1706,10 @@ function mockArt(p){
   if(id.startsWith('relay')||id.startsWith('rp')){const sock=id.startsWith('rp');return X(54,sock?40:54,sock?R(0,0,54,40,6,'#22262c')+grid(5,1,2,12,10,3.5):R(0,0,54,54,6,'#17191d')+R(8,10,38,20,3,'#2b2f36','none')+`<text x="27" y="24" text-anchor="middle" fill="#9aa1ab" font-size="10" font-family="monospace">RLY</text>`+R(10,48,6,6,1,'#c9a24a','none')+R(24,48,6,6,1,'#c9a24a','none')+R(38,48,6,6,1,'#c9a24a','none'))}
   if(id==='leash1'||id==='dual'){const two=id==='dual',w=two?150:100;return X(w,72,R(0,0,w,72,6,'#14171b','#5a626d')+R(10,8,44,34,5,'#0c0d10')+(two?R(64,8,44,34,5,'#0c0d10'):'')+R(10,50,w-20,14,2,'#2a9d4a','none')+`<text x="${w-8}" y="20" text-anchor="end" fill="#ff8a1f" font-size="9" font-family="monospace">LEASH</text>`)}
   if(id.startsWith('fuse')){const slots=id==='fuse6'?6:12,c=slots===6?3:6,r=slots/c,cols=['#c9a77a','#7a4a25','#d33a2c','#2f6fe0','#e8c21a','#8b9099'],gb=id==='fusegnd';let o='';for(let k=0;k<slots;k++)o+=R(8+(k%c)*18,8+Math.floor(k/c)*30,12,22,2,cols[k%6],'none');return X(c*18+16,r*30+16+(gb?18:0),R(0,0,c*18+16,r*30+16+(gb?18:0),6,'#1a1c20','#5a626d')+o+(gb?R(8,r*30+12,c*18,10,2,'#2a9d4a','none'):''))}
+  if(id.startsWith('rtmr')){const n=id==='rtmr5'?5:3,W=56+Math.max(n,5)*34,H=96;let o=R(0,0,W,H,7,'#1b1e22','#454b54')+C(16,H/2,9,'#c9a24a','#8a6c1e')+C(16,H/2,3.5,'#3a3f47');
+   for(let k=0;k<n;k++){const x=36+k*34;o+=R(x,8,30,34,4,'#2b2f35','#7d8590')+R(x+4,12,22,12,2,'#3a3f47','none')+C(x+9,35,2,'#c9a24a')+C(x+15,35,2,'#c9a24a')+C(x+21,35,2,'#c9a24a');}
+   for(let k=0;k<10;k++){const x=36+k*(W-48)/10;o+=R(x,56,12,30,2,'#262a30','#6a727d')+R(x+2.5,60,7,16,1,'#d8c07a','none')+R(x+4.5,78,3,6,1,'#9aa1ab','none');}
+   return X(W,H,o);}
   if(id==='pdb')return X(96,40,R(0,0,96,40,5,'#2a2d33')+[0,1,2,3,4,5].map(i=>C(12+i*15,20,6,'#c9a24a','#8a6c1e')).join(''));
   if(id==='ssr')return X(74,48,R(0,0,74,48,6,'#121316')+R(8,8,58,18,3,'#ff8a1f','none')+`<text x="37" y="21" text-anchor="middle" fill="#13151a" font-size="11" font-weight="700" font-family="monospace">RIFE</text>`+[0,1,2,3].map(i=>R(8+i*17,40,8,8,1,'#c9a24a','none')).join(''));
   if(id==='surge')return X(54,104,R(0,10,54,94,10,'#9aa3ad')+R(0,0,54,18,9,'#c3c9d0')+[0,1,2].map(i=>C(54,34+i*26,7,'#6a727d','#3a3f47')).join(''));
@@ -1885,6 +1891,7 @@ const KINDS={
  starter:['p12','p12'],bmwbig:['p12'],bmwsmall:['p12'],bat:['p12','gnd'],
  sens3:['p5','sgnd','ain'],sens2:['ain','sgnd'],load2:['ldp','ldm'],flex:['p12','din',null],heater:['ldp','ldm'],nsol:['ldp','ldm'],psol:['ldp','ldm'],
  surge:['ldp','ldm','ldp','ldm','ldp','ldm'],
+ rtmr3:['p12'].concat(Array.from({length:3},()=>['cp','cm','out']).flat(),rp(10,'p12')),rtmr5:['p12'].concat(Array.from({length:5},()=>['cp','cm','out']).flat(),rp(10,'p12')),
  canhub4:Array.from({length:4},()=>['can','can','p12','gnd']).flat(),canhub6:Array.from({length:6},()=>['can','can','p12','gnd']).flat(),cansplit:rp(8,'can')
 };
 if(T.gnd)T.gnd.kind='gnd';

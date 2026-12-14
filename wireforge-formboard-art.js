@@ -82,6 +82,17 @@ if(td&&td.circ&&typeof WF_MS3476!=='undefined'){
   const dots=pts.map(([x,y],i)=>{const px=cx+(rear?-x:x)*k,py=y*k,label=M.labels?.[i]||String(i+1);return '<g data-cav-i="'+i+'"><title>Cavity '+label+'</title><circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="3.1" fill="'+(td.circ==='male'?'#c8a34a':'#12181b')+'" stroke="#9aa6aa" stroke-width=".7"/><text x="'+(px+3.5).toFixed(1)+'" y="'+(py+1.1).toFixed(1)+'" font-size="3.4" font-family="monospace" font-weight="700" fill="#e8eff1" stroke="#172126" stroke-width=".65" paint-order="stroke" pointer-events="none">'+label+'</text></g>';}).join('');
   return '<path d="M0-7H14L26-14V14L14 7H0Z" fill="url(#fb-rubber)" stroke="#161b1d"/><circle cx="'+cx+'" cy="0" r="'+(M.shellDia/2*k+5).toFixed(1)+'" fill="url(#fb-shell)" stroke="#45555e" stroke-width="2"/><circle cx="'+cx+'" cy="0" r="'+(M.shellDia/2*k).toFixed(1)+'" fill="#20282c" stroke="#101619"/><rect x="'+(cx-4.3)+'" y="'+(M.keyY*k-3)+'" width="8.6" height="6.4" fill="#12181b" stroke="#6b7c84"/>'+dots+'<g data-face="'+(rear?'rear':'front')+'"></g>';
  }
+ if(/^canhub[46]$/.test(type)){
+  const n=type==='canhub6'?6:4,c=Math.ceil(n/2),W=34+c*34,H=78;let o='<rect x="0" y="'+(-H/2)+'" width="'+W+'" height="'+H+'" rx="9" fill="#23272d" stroke="#59616c" stroke-width="2"/><rect x="5" y="'+(-H/2+5)+'" width="'+(W-10)+'" height="6" rx="3" fill="#323840"/><rect x="'+(W/2-18)+'" y="-5" width="36" height="10" rx="3" fill="#15181c"/><text x="'+W/2+'" y="3" font-size="7" text-anchor="middle" fill="#8d95a5" font-family="Inter,sans-serif">CAN</text>';
+  for(let k=0;k<n;k++){const col=k%c,row=Math.floor(k/c),x=22+col*34,y=row?24:-24;o+='<circle cx="'+x+'" cy="'+y+'" r="11" fill="#14171a" stroke="#7d8590" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="6.5" fill="#0b0d0f"/>'+[[-3,-2],[3,-2],[-3,3],[3,3]].map(d=>'<circle cx="'+(x+d[0])+'" cy="'+(y+d[1])+'" r="1.4" fill="#c9a24a"/>').join('');}
+  return '<path d="M-14-6H0V6H-14Z" fill="url(#fb-rubber)" stroke="#161b1d"/>'+o;
+ }
+ if(/^rtmr[35]$/.test(type)){
+  const n=type==='rtmr5'?5:3,W=Math.max(150,52+Math.max(n,5)*28),H=64;let o='<path d="M0-6H14L22-12V12L14 6H0Z" fill="url(#fb-rubber)" stroke="#161b1d"/><rect x="22" y="'+(-H/2)+'" width="'+W+'" height="'+H+'" rx="7" fill="#1b1e22" stroke="#4a515b" stroke-width="2"/><circle cx="38" cy="0" r="8" fill="#c9a24a" stroke="#8a6c1e"/><circle cx="38" cy="0" r="3" fill="#3a3f47"/>';
+  for(let k=0;k<n;k++){const x=56+k*28;o+='<rect x="'+x+'" y="-28" width="24" height="26" rx="3" fill="#2b2f35" stroke="#8a929c"/><rect x="'+(x+3)+'" y="-25" width="18" height="9" rx="1.5" fill="#3a3f47"/>';}
+  for(let k=0;k<10;k++){const x=56+k*((W-50)/10);o+='<rect x="'+x.toFixed(1)+'" y="3" width="10" height="24" rx="2" fill="#262a30" stroke="#6a727d"/><rect x="'+(x+2).toFixed(1)+'" y="6" width="6" height="12" fill="#d8c07a"/><rect x="'+(x+3.6).toFixed(1)+'" y="20" width="2.8" height="5" fill="#9aa1ab"/>';}
+  return o;
+ }
  if(type==='mxrace32'||type==='mxrace48'||type==='mxpig32'||type==='mxpig48'){
   const pins=td?.pins||[],count=pins.length||(type.endsWith('48')?48:32);
   const cols=count>=48?8:8,rows=Math.ceil(count/cols),w=count>=48?104:92,h=Math.min(42,rows*5.4+9);
