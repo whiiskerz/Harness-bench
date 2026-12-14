@@ -1610,29 +1610,47 @@ function loadLSBulkheadDemo(){
  resetDesignSelection();view.demoFit=true;view.cam=null;view.look='loom';view.page='design';view.advanced=false;save();root.WFPro?.saveNamed({asNew:true,name});render();
 }
 function loadInjectorExample(){
- if((S.parts.length||S.wires.length)&&!confirm('Load the engine bay example as a new project? Your current project will be saved separately first.'))return;
+ if((S.parts.length||S.wires.length)&&!confirm('Load the engine-side harness example as a new project? Your current project will be saved separately first.'))return;
  if((S.parts.length||S.wires.length)&&!root.WFPro?.saveNamed({asNew:false,name:S.wfProjectName||S.projectName||'Previous harness'}))return;
- const name='Example · 8 injectors + 8 coils, two banks, 61-pin connector';
- const notice='EXAMPLE FOR LEARNING — NOT FOR FABRICATION. Pin letters follow the builder\'s own MaxxECU Gen2 Race LS sheet (serial 2634): coils on the inner pins, injector drivers, injector +12V odd/even, coil +12V odd/even and grounds as listed there. Coil low reference is not on that sheet; it is wired to sensor ground (k) as a placeholder, TBD. Lengths, gauges and the connector face view must be verified.';
+ const name='Example · LS engine-side harness · 8 injectors + 8 coils + 5 sensors · 61-way socket';
+ const notice='PROVISIONAL LEARNING EXAMPLE — NOT FOR FABRICATION. Engine-side mating half uses MS3476A24-61S with female socket contacts. The 61-way cavity map for the added sensors is deliberately provisional and centralized in PROVISIONAL_ENGINE_CAVITIES near the top of loadInjectorExample(); change that one map when the real ECU pinout arrives. Sensor connector pin labels use the catalogued example parts, but verify exact sensor generation, part numbers, connector face/orientation, ECU input/output assignments, shielding, wire gauge, fuse protection and grounds before fabrication. The single physical engine ground point is a separate high-current lead to the rear of the cylinder head and does NOT pass through a size-20 61-way contact. ECU sensor ground and trigger returns remain separate from engine ground.';
  const parts=[],wires=[],g=fresh();let next=100;
  const addP=(t,n,x,y,rot)=>{const p={id:parts.length+1,t,name:n,x,y,rotation:rot||0,pl:{}};parts.push(p);const nd=addNode(g,x,y,n,p.id);nd.rotation=rot||0;return p;};
  const nodeOf=p=>g.nodes.find(n=>n.partId===p.id);
  const seg=(a,b,len,label)=>{if(addSegment(g,a.id,b.id)){const q=g.segments[g.segments.length-1];q.length=len/25.4;q.wfDemoMm=len;q.label=label||'';q.sleeve='DR-25';}};
- const ecu=addP('ms3476_61s','ECU · MS3476 61-pin',0,0,180);
+ const ecu=addP('ms3476_61s','ENGINE HARNESS · MS3476A24-61S · 61 sockets',0,0,180);
  const L=root.WF_MS3476.labels,pin=l=>L.indexOf(l);
  const jt=addNode(g,300,0,'MAIN TRUNK'),jb1=addNode(g,620,-300,'BANK 1 · 1/3/5/7'),jb2=addNode(g,620,300,'BANK 2 · 2/4/6/8');
  const sInjO=addP('splice','Injector +12V odd splice',420,-470,0),sGnd1=addP('splice','Coil ground bank 1 splice',800,-470,0);
  const sInjE=addP('splice','Injector +12V even splice',420,470,0),sGnd2=addP('splice','Coil ground bank 2 splice',800,470,0);
- const sLow=addP('splice','Coil low ref splice',300,-200,0);
+ const sLow=addP('splice','Coil low-reference return · verify',300,-200,0);
  const inj={},coil={};
  [[1,3,5,7],[2,4,6,8]].forEach((bank,bi)=>bank.forEach((c,i)=>{
   const y=(bi?90:-560)+i*190;
   inj[c]=addP('inj2','INJ'+c+' · cylinder '+c,1060,y,0);coil[c]=addP('d510c','COIL'+c+' · cylinder '+c,1060,y+85,0);
  }));
  seg(nodeOf(ecu),jt,350,'Main trunk');seg(jt,jb1,360,'Bank 1');seg(jt,jb2,360,'Bank 2');
- seg(jt,nodeOf(sLow),200,'');seg(jb1,nodeOf(sInjO),190,'');seg(jb1,nodeOf(sGnd1),190,'');seg(jb2,nodeOf(sInjE),190,'');seg(jb2,nodeOf(sGnd2),190,'');
+ seg(jt,nodeOf(sLow),200,'Coil low-reference return');
+ seg(jb1,nodeOf(sInjO),190,'');seg(jb1,nodeOf(sGnd1),190,'');seg(jb2,nodeOf(sInjE),190,'');seg(jb2,nodeOf(sGnd2),190,'');
  [[1,3,5,7],[2,4,6,8]].forEach((bank,bi)=>bank.forEach(c=>{const jb=bi?jb2:jb1;seg(jb,nodeOf(inj[c]),230+c*8,'INJ'+c);seg(jb,nodeOf(coil[c]),250+c*8,'COIL'+c);}));
- const wire=(a,ai,b,bi,wid,sig,awg,color,lm)=>{wires.push(mkW({p:a.id,i:ai},{p:b.id,i:bi},{id:next++,wid,sig,awg,color,loom:lm,wfSuggested:true,auditStatus:'unverified',auditNotes:notice}));};
+
+ // Engine sensor branch: each device remains a separate editable part.
+ const sensorRoot=addNode(g,620,-980,'ENGINE SENSORS · TRIGGER / +5V');
+ const tempRoot=addNode(g,620,1020,'ENGINE SENSORS · PRESSURE / TEMPERATURE');
+ const s5=addP('splice','Shared +5V sensor supply · provisional',900,-1150,0);
+ const sSensG=addP('splice','ECU sensor low-reference splice · provisional',900,850,0);
+ const sTrigG=addP('splice','Crank/cam trigger return splice · provisional',900,-850,0);
+ const crank=addP('crank3g3','CRANK · Gen III 24x example (swap to Gen IV if needed)',1450,-1250,0);
+ const cam=addP('cam3g3','CAM · Gen III rear example (swap to Gen IV if needed)',1450,-950,0);
+ const oil=addP('oilp3','OIL PRESSURE · 3-wire example / AIN TBD',1450,-450,0);
+ const clt=addP('clt2','CLT · 2-wire thermistor',1450,850,0);
+ const iat=addP('iat2','IAT · 2-wire thermistor',1450,1150,0);
+ seg(jt,sensorRoot,420,'Sensor branch · trigger');seg(sensorRoot,nodeOf(s5),220,'+5V distribution');seg(sensorRoot,nodeOf(sTrigG),220,'Trigger return distribution');
+ seg(sensorRoot,nodeOf(crank),560,'Crank sensor leg');seg(sensorRoot,nodeOf(cam),520,'Cam sensor leg');
+ seg(jt,tempRoot,420,'Sensor branch · pressure / temperature');seg(tempRoot,nodeOf(sSensG),220,'Sensor low-reference distribution');
+ seg(tempRoot,nodeOf(oil),620,'Oil pressure leg');seg(tempRoot,nodeOf(clt),520,'CLT leg');seg(tempRoot,nodeOf(iat),620,'IAT leg');
+
+ const wire=(a,ai,b,bi,wid,sig,awg,color,lm,shield)=>{const w=mkW({p:a.id,i:ai},{p:b.id,i:bi},{id:next++,wid,sig,awg,color,loom:lm,wfSuggested:true,auditStatus:'unverified',auditNotes:notice});if(shield)w.wfShield={id:next++,part:shield,from:'ECU end',to:'Sensor end open'};wires.push(w);return w;};
  const injPin={1:'p',2:'w',3:'S',4:'d',5:'T',6:'c',7:'q',8:'e'},coilPin={1:'GG',2:'PP',3:'KK',4:'LL',5:'JJ',6:'MM',7:'HH',8:'NN'};
  const coil12={1:'V',3:'u',5:'s',7:'r',2:'b',4:'a',6:'Z',8:'Y'};
  for(let c=1;c<=8;c++){
@@ -1641,14 +1659,61 @@ function loadInjectorExample(){
   wire(odd?sInjO:sInjE,0,inj[c],0,'J'+id,'Injector '+c+' +12V',20,odd?'RED':'YEL',Lm);
   wire(ecu,pin(coilPin[c]),coil[c],2,'C'+id,'Coil '+c+' trigger',20,'WHT',Lm);
   wire(ecu,pin(coil12[c]),coil[c],3,'K'+id,'Coil '+c+' +12V',18,'ORG',Lm);
-  wire(odd?sGnd1:sGnd2,0,coil[c],0,'G'+id,'Coil '+c+' ground',18,'BLK',Lm);
-  wire(sLow,0,coil[c],1,'R'+id,'Coil '+c+' low reference (TBD)',20,'BRN',Lm);
+  wire(odd?sGnd1:sGnd2,0,coil[c],0,'G'+id,'Coil '+c+' ground return · verify',18,'BLK',Lm);
+  wire(sLow,0,coil[c],1,'R'+id,'Coil '+c+' low reference · TBD',20,'BRN',Lm);
  }
- wire(ecu,pin('i'),sInjO,0,'P01','Injector +12V odd feed',18,'RED',11);wire(ecu,pin('h'),sInjE,0,'P02','Injector +12V even feed',18,'YEL',12);
- wire(ecu,pin('FF'),sGnd1,0,'P03','Coil ground bank 1 (a)',18,'BLK',11);wire(ecu,pin('EE'),sGnd1,0,'P04','Coil ground bank 1 (b)',18,'BLK',11);
- wire(ecu,pin('DD'),sGnd2,0,'P05','Coil ground bank 2 (a)',18,'BLK',12);wire(ecu,pin('CC'),sGnd2,0,'P06','Coil ground bank 2 (b)',18,'BLK',12);
- wire(ecu,pin('k'),sLow,0,'P07','Sensor ground to coil low ref (TBD)',20,'BRN',11);
- const looms=[{id:11,name:'Bank 1 · cylinders 1/3/5/7',cover:'DR-25',color:'#384f5c'},{id:12,name:'Bank 2 · cylinders 2/4/6/8',cover:'DR-25',color:'#384f5c'}];
+ wire(ecu,pin('i'),sInjO,0,'P01','Injector +12V odd feed',18,'RED',11);
+ wire(ecu,pin('h'),sInjE,0,'P02','Injector +12V even feed',18,'YEL',12);
+ wire(ecu,pin('FF'),sGnd1,0,'P03','Coil ground bank 1 (a) · verify',18,'BLK',11);
+ wire(ecu,pin('EE'),sGnd1,0,'P04','Coil ground bank 1 (b) · verify',18,'BLK',11);
+ wire(ecu,pin('DD'),sGnd2,0,'P05','Coil ground bank 2 (a) · verify',18,'BLK',12);
+ wire(ecu,pin('CC'),sGnd2,0,'P06','Coil ground bank 2 (b) · verify',18,'BLK',12);
+ wire(ecu,pin('k'),sLow,0,'P07','Coil low-reference return · TBD',20,'BRN',11);
+
+ // EDIT THIS ONE OBJECT when the actual ECU cavity schedule is known.
+ // All selected cavity letters are valid MS3476 24-61 labels and are currently unused
+ // by the injector/coil example above; they are placeholders, not MaxxECU assignments.
+ const PROVISIONAL_ENGINE_CAVITIES={
+  crankTrigger:'x',camHome:'y',oilPressure:'z',cltSignal:'m',iatSignal:'n',
+  sensor5V:'f',sensorLowReference:'j',triggerReturn:'X'
+ };
+ const ec=PROVISIONAL_ENGINE_CAVITIES;
+ const provisional=(key)=>{const cavity=ec[key];if(!L.includes(cavity))throw new Error('Invalid provisional 61-way cavity for '+key+': '+cavity);return pin(cavity);};
+ const cavitySet=Object.values(ec);
+ if(new Set(cavitySet).size!==cavitySet.length)throw new Error('Duplicate provisional engine sensor cavity assignment.');
+ const sensorMapNote='PROVISIONAL cavity — edit PROVISIONAL_ENGINE_CAVITIES when the real ECU pinout is available.';
+ // Shared sensor power and low-reference / trigger-return branches.
+ wire(ecu,provisional('sensor5V'),s5,0,'S01','+5V sensor supply · '+ec.sensor5V+' · '+sensorMapNote,20,'RED',13);
+ wire(ecu,provisional('sensorLowReference'),sSensG,0,'S02','ECU sensor low reference · '+ec.sensorLowReference+' · '+sensorMapNote,20,'BLK',13);
+ wire(ecu,provisional('triggerReturn'),sTrigG,0,'S03','Crank/cam trigger return · '+ec.triggerReturn+' · '+sensorMapNote,20,'BRN',13);
+ // Crank and cam: Gen III connector labels shown as an editable example only.
+ wire(ecu,provisional('crankTrigger'),crank,0,'S04','Crank TRIGGER · '+ec.crankTrigger+' · '+sensorMapNote,20,'WHT',13,'shield2');
+ wire(sTrigG,0,crank,1,'S05','Crank trigger return',20,'BLK',13,'shield2');
+ wire(s5,0,crank,2,'S06','Crank +5V supply',20,'RED',13);
+ wire(ecu,provisional('camHome'),cam,0,'S07','Cam HOME · '+ec.camHome+' · '+sensorMapNote,20,'YEL',13,'shield2');
+ wire(sTrigG,0,cam,1,'S08','Cam trigger return',20,'BLK',13,'shield2');
+ wire(s5,0,cam,2,'S09','Cam +5V supply',20,'RED',13);
+ // Oil pressure: logical A=low ref, B=+5V, C=signal. Confirm the actual sender.
+ wire(sSensG,0,oil,0,'S10','Oil pressure sensor low reference',20,'BLK',14);
+ wire(s5,0,oil,1,'S11','Oil pressure +5V supply',20,'RED',14);
+ wire(ecu,provisional('oilPressure'),oil,2,'S12','Oil pressure analog signal / AIN TBD · '+ec.oilPressure+' · '+sensorMapNote,20,'PUR',14);
+ // Thermistors are 2-wire; neither gets a +5V feed at the connector.
+ wire(ecu,provisional('cltSignal'),clt,0,'S13','CLT temperature signal · '+ec.cltSignal+' · '+sensorMapNote,20,'GRN',15);
+ wire(sSensG,0,clt,1,'S14','CLT sensor low reference',20,'BLK',15);
+ wire(ecu,provisional('iatSignal'),iat,0,'S15','IAT temperature signal · '+ec.iatSignal+' · '+sensorMapNote,20,'BLU',15);
+ wire(sSensG,0,iat,1,'S16','IAT sensor low reference',20,'BLK',15);
+
+ // One physical engine/power ground point only. This is a separate cable/ring terminal
+ // to the rear cylinder head; it does not use any 61-way size-20 contact or ECU sensor ground.
+ const headGnd=addP('gnd','SINGLE ENGINE GROUND POINT · rear of cylinder head',1450,1500,0);
+ seg(jt,nodeOf(headGnd),760,'Single engine ground lead to rear cylinder head · cable / ring lug TBD');
+ const looms=[
+  {id:11,name:'Bank 1 · cylinders 1/3/5/7',cover:'DR-25',color:'#384f5c'},
+  {id:12,name:'Bank 2 · cylinders 2/4/6/8',cover:'DR-25',color:'#384f5c'},
+  {id:13,name:'Engine sensors · crank / cam / shared references',cover:'DR-25',color:'#3c665c'},
+  {id:14,name:'Engine sensors · oil pressure',cover:'DR-25',color:'#3c665c'},
+  {id:15,name:'Engine sensors · CLT / IAT',cover:'DR-25',color:'#3c665c'}
+ ];
  UNDO.length=0;REDO.length=0;syncUndo();
  Object.assign(S,{parts,wires,looms,nid:next,zones:[],circuitBook:[],wfBranches:[],examples:false,pro:null,wfFormboard:g,wfVaultId:null,wfProjectName:name,wfDemoNotice:notice,tab:'formboard'});
  resetDesignSelection();view.demoFit=true;view.cam=null;view.look='loom';view.page='design';view.advanced=false;view.home=false;save();root.WFPro?.saveNamed({asNew:true,name});render();
