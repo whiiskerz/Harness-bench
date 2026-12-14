@@ -2045,6 +2045,8 @@ function studioRender(el,g,report){
 
 function pickerPic(t){
  if(t.circ||/HD30|MS3476|circular|^bulk/i.test((t.name||'')+(t.sub||'')+t.id))return '<svg viewBox="-4 -35 122 70">'+art.hardware(t.fam,t.id)+'</svg>';
+ if(/^canhub/.test(t.id)){const n=t.id==='canhub6'?6:4,c=Math.ceil(n/2);let o='<rect x="6" y="-28" width="'+(24+c*28)+'" height="56" rx="8" fill="#23272d" stroke="#59616c" stroke-width="2"/>';for(let k=0;k<n;k++){const x=24+(k%c)*28,y=Math.floor(k/c)?14:-14;o+='<circle cx="'+x+'" cy="'+y+'" r="9" fill="#14171a" stroke="#7d8590" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="5" fill="#0b0d0f"/>';}return '<svg viewBox="-4 -35 122 70">'+o+'</svg>';}
+ if(/^rtmr/.test(t.id)){const n=t.id==='rtmr5'?5:3;let o='<rect x="2" y="-30" width="114" height="60" rx="5" fill="#1b1e22" stroke="#454b54"/><circle cx="12" cy="0" r="6" fill="#c9a24a"/>';for(let k=0;k<n;k++)o+='<rect x="'+(24+k*18)+'" y="-25" width="15" height="20" rx="2" fill="#2b2f35" stroke="#7d8590"/>';for(let k=0;k<10;k++)o+='<rect x="'+(24+k*9)+'" y="2" width="7" height="22" rx="1" fill="#262a30" stroke="#6a727d"/><rect x="'+(25.5+k*9)+'" y="5" width="4" height="10" fill="#d8c07a"/>';return '<svg viewBox="-4 -35 122 70">'+o+'</svg>';}
  const n=Math.max(1,(t.pins||[]).length),txt=((t.name||'')+' '+(t.sub||'')+' '+(t.id||'')).toLowerCase();
  let kind='gen';
  if(/\bdtm?p?\d|deutsch dt|dt0|dtm0|dtp0|\bdt\b/.test(txt))kind='dt';
