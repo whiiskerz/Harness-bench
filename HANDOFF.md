@@ -153,3 +153,7 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - 61-way LS example: PDB replaced by two Eaton 15305-3-2-4 boards (main relay board + switched fuse board), power trunk and ECU/cabin breakouts.
 - One sensor ground from MaxxECU C1 H1 -> ECU-side parallel splice -> 61-way and shifter; engine-side splice feeds all sensors.
 - New part `dtm4_shift` (DTM 4-way: DIN1, DIN2, sensor GND, spare). DIN1/DIN2 = C1 K3/K4 from the MaxxECU sheet. Pin order and DTM part number are proposed; verify.
+
+## v0.83-single-example
+- Only one example is shown to users: "8 injectors + 8 coils" (61-way LS example). The HD30 / dual-HD30 / generic starter demos are hidden from the picker and Design actions menu (loader code and `#dsDemoSelect` values kept for tests).
+- The 5V and sensor-ground splices have no ring terminal. The only ring terminal in the example is the single engine-ground star -> rear-head stud.
