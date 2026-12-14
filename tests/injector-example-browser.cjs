@@ -6,8 +6,8 @@ module.exports=async function testInj(browser,url){
  try{
   await page.goto(url.split('#')[0]+'#studio',{waitUntil:'domcontentloaded'});await page.waitForSelector('#dsDemoSelect');
   await page.selectOption('#dsDemoSelect','inj8');await page.waitForSelector('[data-node]');await page.waitForTimeout(500);
-  const r=await page.evaluate(()=>({inj:S.parts.filter(p=>p.t==='inj2').length,dt:S.parts.filter(p=>p.t==='ms3476_61s').length,coil:S.parts.filter(p=>p.t==='d510c').length,w:S.wires.length,j:S.wfFormboard.nodes.filter(n=>n.partId==null).length}));
-  assert.equal(r.inj,8);assert.equal(r.dt,1);assert.equal(r.coil,8);assert.equal(r.w,8*6+7);assert.ok(r.j>=3);
+  const r=await page.evaluate(()=>({inj:S.parts.filter(p=>p.t==='inj2').length,dt:S.parts.filter(p=>p.t==='ms3476_61s').length,coil:S.parts.filter(p=>p.t==='d510c').length,w:S.wires.length,fb:S.parts.filter(p=>p.t==='rtmr3').length,sh:S.wires.filter(w=>(w.sig||'').includes('shifter')).length,j:S.wfFormboard.nodes.filter(n=>n.partId==null).length}));
+  assert.equal(r.inj,8);assert.equal(r.dt,1);assert.equal(r.coil,8);assert.equal(r.fb,2);assert.equal(r.sh,3);assert.ok(r.w>100);assert.ok(r.j>=3);
   assert.deepEqual(errs,[]);
   console.log('PASS injector example: 8 injectors, 1 connector, '+r.w+' wires, '+r.j+' branch points');
  }finally{await ctx.close();}

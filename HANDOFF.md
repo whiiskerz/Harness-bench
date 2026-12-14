@@ -148,3 +148,8 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.81.0-canhub-row
 - CAN hub is now a 1xN row of DTM 4-way ports, each with the standard pinout CAN-H top-left, CAN-L bottom-left, VDD top-right, GND bottom-right (from builder pinout sheet). Pin ids renamed P#-H/L/VDD/GND (order unchanged).
+
+## v0.82-ls-tidy
+- 61-way LS example: PDB replaced by two Eaton 15305-3-2-4 boards (main relay board + switched fuse board), power trunk and ECU/cabin breakouts.
+- One sensor ground from MaxxECU C1 H1 -> ECU-side parallel splice -> 61-way and shifter; engine-side splice feeds all sensors.
+- New part `dtm4_shift` (DTM 4-way: DIN1, DIN2, sensor GND, spare). DIN1/DIN2 = C1 K3/K4 from the MaxxECU sheet. Pin order and DTM part number are proposed; verify.
