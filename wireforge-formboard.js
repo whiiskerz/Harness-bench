@@ -1126,6 +1126,17 @@ function myLibrary(){
  const a=root.WF_LIB.loadPersonal();if(!a.length)return '';
  return '<div class="ds-mylib"><h3>My library</h3>'+a.map(u=>'<div class="ds-mylib-row"><span>'+h(u.name)+' <small>'+u.pins.length+' cavities · '+h(root.WF_LIB.catName(u.cat))+'</small></span>'+'<button type="button" data-fb="libDel" data-id="'+h(u.id)+'">Remove</button></div>').join('')+'</div>';
 }
+function projectsScreen(){
+ const q=(view.projQ||'').toLowerCase(),rows=(root.WFPro?.snapshotList?.()||[]).filter(r=>!q||String(r.name).toLowerCase().includes(q));
+ const when=t=>{try{return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});}catch(e){return '';}};
+ const card=(act,title,sub,cls,extra='')=>'<button type="button" class="lw-pcard '+cls+'" data-fbx="'+act+'"'+extra+'><span class="lw-pthumb">'+(cls==='new'?'<b>+</b>':cls==='ex'?'<svg viewBox="0 0 120 70" aria-hidden="true"><g fill="none" stroke="#1d2226" stroke-width="3" stroke-linecap="round"><path d="M8 35H44"/><path d="M44 35C58 35 60 18 74 18H92"/><path d="M44 35C58 35 60 52 74 52H92"/><path d="M74 18C84 18 86 10 96 10H108M74 18C84 18 86 26 96 26H108"/><path d="M74 52C84 52 86 44 96 44H108M74 52C84 52 86 60 96 60H108"/></g><rect x="2" y="27" width="10" height="16" rx="2" fill="#59636b"/></svg>':'<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M10 35H110" stroke="#2a3338" stroke-width="5" stroke-linecap="round"/></svg>')+'</span><b>'+h(title)+'</b><small>'+h(sub)+'</small></button>';
+ return '<div class="lw-proj"><aside class="lw-rail"><div class="lw-brand">Loomwright</div>'+
+  '<button type="button" class="on" data-fbx="projHome"><i>▦</i>Projects</button><button type="button" data-fbx="dashBlank"><i>＋</i>New</button><button type="button" data-fbx="dashImport"><i>⇪</i>Import</button><button type="button" data-fbx="parts"><i>◈</i>Library</button></aside>'+
+  '<main><div class="lw-ptop"><input id="lwProjQ" type="search" placeholder="Search projects..." value="'+h(view.projQ||'')+'" autocomplete="off">'+(S.parts.length?'<button type="button" class="lw-back" data-fbx="projBack">Back to current project</button>':'')+'</div>'+
+  '<h2>Projects</h2><div class="lw-pgrid" id="lwPGrid">'+card('dashBlank','New project','Start with a blank Design canvas','new')+
+  card('loadInjEx','Example · 8 injectors → one connector','Two banks, two branches each, one DT 12-way','ex')+
+  rows.map(r=>card('openSaved',r.name,(r.parts||0)+' parts · '+(r.wires||0)+' wires · '+when(r.updatedAt),'sv',' data-id="'+h(r.id)+'"')).join('')+'</div></main></div>';
+}
 function firstCard(){
  const back=view.home&&S.parts.length?btn('home','Back to project'):'';
  const tiles='<div class="ds-dash">'+tile('dashBlank','Blank project','Start empty')+tile('dashOpen','Open project','Your saved projects')+tile('dashImport','Import project','Open a project file')+tile('dashCsv','Import CSV','Wire list from a spreadsheet')+'</div>';
@@ -1992,7 +2003,7 @@ function studioRender(el,g,report){
  const tools='<div class="ds-rail">'+studioTool('parts','Parts',view.panel==='parts')+studioTool('select','Select',view.mode==='select')+studioTool('connect','Route',view.mode==='connect')+studioTool('pan','Pan',view.mode==='pan')+studioTool('flying','Wires')+btn('tapWire','Tap wire',view.tap?'active':'')+btn('quickWire','Quick wire',view.quick?'active':'')+'</div>';
  const wsel=view.wsel&&S.wires.find(w=>w.id===view.wsel);
  const inspector=view.secPanel&&page==='design'?secPanel(g):view.tap&&page==='design'?tapWirePanel(g):view.quick&&page==='design'?quickWirePanel(g):view.multiMode&&page==='design'?'<aside class="ds-panel ds-wirepanel"><h3>Select wires</h3>'+btn('deleteSelected','Delete selected wires')+'<div class="ds-wirelist">'+S.wires.map(w=>'<button type="button" data-fb="multiWire" data-wire="'+w.id+'" aria-pressed="'+!!view.multi?.includes(w.id)+'">'+(view.multi?.includes(w.id)?'✓ ':'')+h(wireName(w))+'<small>'+h(endWho(w.a))+' → '+h(endWho(w.b))+'</small></button>').join('')+'</div></aside>':wsel&&page==='design'?wireEditor(g,wsel):view.pick&&page==='design'?pickPanel(g):view.landing?landingPanel(g):page==='design'&&n?.partId!=null&&part(n.partId)&&!T[part(n.partId).t]?.node?wirePanel(g,n):page==='design'&&selected?'<aside class="ds-panel ds-inspector"><div class="ds-panelhead"><h3>'+h(n?captionForNode(n):seg.s.label||'Cable run')+'</h3>'+btn('dismiss','Close')+'</div>'+(n?.partId&&['mxrace32','mxrace48'].includes(part(n.partId)?.t)?btn('landStart','Land a wire','fb-primary'):'')+(n?nodeInspector(n):branchInspector(seg))+'</aside>':'';
- const preview=(empty||view.home)&&page==='design'&&!view.placing&&view.mode==='select'?'<div class="ds-start ds-start-first">'+firstCard()+'</div>':'';
+ const preview=view.home&&page==='design'?projectsScreen():(empty&&page==='design'&&!view.placing&&view.mode==='select'&&!view.dlg?'<div class="lw-emptyhint"><b>Blank design</b><span>Tap <u>Connector</u> in Actions to add your first part.</span></div>':'');
  const controls='<div class="ds-look" role="group" aria-label="Harness view">'+btn('lookLoom','Loom',view.look!=='wires'?'active':'')+btn('lookWires','Individual wires',view.look==='wires'?'active':'')+'</div><div class="ds-zoom">'+btn('zoomOut','−')+btn('fit','Fit')+btn('zoomIn','+')+'</div>'+(page==='design'?viewBar():'');
  el.innerHTML='<div class="ds-shell fb-workspace'+(view.split&&page==='design'?' ds-split':'')+(view.full?' ds-full':'')+(view.hidePanels?' ds-nopanels':'')+(view.fold?' ds-fold':'')+'"><div class="ds-head"><strong>Loomwright</strong>'+btn('home','Home')+btn('sections','Sections',view.secPanel?'active':'')+btn('nmode',view.nmode?'Done selecting':'Multi-select',view.nmode?'active':'')+(view.nmode?btn('groupSelected','Group selected')+btn('ungroupSelected','Ungroup'):'')+'<span class="ds-project">'+name+'</span><div><select id="dsDemoSelect" aria-label="Load demo harness"><option value="">Demo harnesses</option><option value="inj8">Example: 8 injectors</option><option value="hd30">MaxxECU / HD30</option><option value="ls">E90 LS / dual HD30</option><option value="lsstarter">Generic LS V8 starter</option></select>'+btn('studioShop','Export for manufacturer','fb-primary')+(page==='design'?'<details class="ds-demomenu"><summary>Design actions</summary><div>'+btn('loadHD30Demo','Load Demo Harness → MaxxECU Race / HD30')+btn('loadLSBulkheadDemo','Load E90 LS / dual HD30')+btn('loadLSStarter','Load Generic LS V8 Starting Harness')+btn('importWireCSV','Import CSV')+btn('multiMode',view.multiMode?'Exit multi-select':'Multi-select')+btn('deleteSelected','Delete selected'+(view.multi?.length?' ('+view.multi.length+')':''))+btn('designUndo','Undo')+btn('designRedo','Redo')+btn('clearDesign','Clear Design')+'</div></details>':'')+btn('advanced','Project tools')+'<button type="button" data-tab="project">Overview</button></div></div>'+
  '<div class="ds-desk">'+toolbar+(S.wires.some(w=>w.auditNotes?.includes('UNVERIFIED EXAMPLE'))?'<p role="note" class="ds-demo-warning">UNVERIFIED EXAMPLE — NOT FOR FABRICATION</p>':'')+(page==='design'&&!empty?stepsBar(g,report):'')+(page==='design'&&view.split&&!empty?'<div class="ds-splitpane" aria-label="Schematic">'+wiringSheet(g)+'</div>':'')+(page==='studioShop'?shopPanel(g,report):stage?canvas()+preview+(page==='design'?tools:'')+(caption?'<div class="ds-prompt">'+h(caption)+' '+btn('dismiss','Cancel')+'</div>':'')+
@@ -2043,7 +2054,7 @@ function dlgMarkup(){
  return out;
 }
 function actionsPanel(){
- if(view.home||(S.parts.length===0))return '';
+ if(view.home)return '';
  if(view.actionsOpen===false||view.chosen||view.panel||view.wsel)return '<button type="button" class="ds-actions-tab" data-fb="actionsToggle" aria-label="Open actions">Actions ‹</button>';
  const row=(a,label,on)=>btn(a,label,'ds-act'+(on?' active':''));
  const tog=(a,label,on)=>'<button type="button" class="ds-tog" data-fb="'+a+'" aria-pressed="'+!!on+'"><span>'+label+'</span><i></i></button>';
@@ -2466,6 +2477,7 @@ document.addEventListener('input',e=>{if(e.target.dataset.quickQuery){const side
  if(e.target.dataset?.secName){const s=secList().find(x=>x.id===e.target.dataset.secName);if(s){s.name=e.target.value;save();}return;}
  if(e.target.dataset?.twQuery){view.tw['q'+e.target.dataset.twQuery]=e.target.value;const pos=e.target.selectionStart;render();const i=document.querySelector('[data-tw-query="'+e.target.dataset.twQuery+'"]');if(i){i.focus();i.setSelectionRange(pos,pos);}return;}
  if(e.target.id==='dsPartQ'){view.partQ=e.target.value;const r=$('dsPartRes');if(r)r.innerHTML=view.partQ||view.partCat?resultsHtml(view.partQ,view.partCat):palette.map(([id,label,tag])=>'<button class="ds-part" type="button" data-fb="startPlace" data-type="'+id+'"><svg viewBox="-4 -35 122 70" aria-hidden="true">'+art.hardware(T[id].fam,id)+'</svg><span>'+h(label)+'<small>'+h(tag)+'</small></span></button>').join('');}
+ if(e.target.id==='lwProjQ'){view.projQ=e.target.value;const pos=e.target.selectionStart;render();const i=$('lwProjQ');if(i){i.focus();try{i.setSelectionRange(pos,pos);}catch(x){}}return;}
  if(e.target.id==='lwName'&&view.dlg){view.dlg.name=e.target.value;return;}
  if(e.target.id==='lwDesc'&&view.dlg){view.dlg.desc=e.target.value;return;}
  if(e.target.id==='lwQ'){(view.lib=view.lib||{}).q=e.target.value;const gr=$('lwGrid');if(gr)gr.innerHTML=libTiles();return;}
@@ -2581,6 +2593,9 @@ document.addEventListener('click',e=>{
  if(action==='landStart'){const src=graph().nodes.find(n=>n.id===view.chosen?.id);if(src){view.landing={src:src.id,i:T[part(src.partId).t].pins.findIndex((_,i)=>!usedOn(src.partId,i).length)};view.panel=null;render();}return;}
  if(action==='land')return finishLanding(graph());
  if(action==='advanced'||action==='studio'){view.advanced=action==='advanced';view.page='design';view.panel=null;view.placing=null;render();return;}
+ if(action==='projHome'){view.home=true;render();return;}
+ if(action==='projBack'){view.home=false;render();return;}
+ if(action==='openSaved'){const id=button.dataset.id;if(root.WFPro?.loadNamed(id)){view.home=false;view.cam=null;view.chosen=null;S.tab='formboard';render();}return;}
  if(action==='loadInjEx'){loadInjectorExample();return;}
  if(action==='parts'){view.panel=null;view.placing=null;view.dlg={name:'',desc:'',type:null};view.libOpen=false;render();setTimeout(()=>$('lwName')?.focus(),30);return;}
  if(action==='dlgCancel'){view.dlg=null;view.libOpen=false;render();return;}
@@ -2611,7 +2626,11 @@ document.addEventListener('click',e=>{
  if(action==='firstCat'){view.firstCat=button.dataset.cat||'';render();return;}
  if(action==='partCat'){view.partCat=button.dataset.cat||'';render();return;}
  if(action==='home'){view.home=!view.home;view.placing=null;view.panel=null;render();return;}
- if(action==='dashBlank'){if(S.parts.length||S.wires.length){root.WFStartBlank?.();}view.home=false;render();setTimeout(()=>$('dsFirstQ')?.focus(),0);return;}
+ if(action==='dashBlank'){
+  if(S.parts.length||S.wires.length){if(!root.WFPro?.saveNamed({asNew:false,name:S.wfProjectName||S.projectName||'Previous harness'}))return;}
+  UNDO.length=0;REDO.length=0;syncUndo();
+  Object.assign(S,{parts:[],wires:[],zones:[],looms:[],circuitBook:[],wfBranches:[],examples:false,pro:null,wfFormboard:fresh(),wfVaultId:null,wfProjectName:'Untitled Harness',wfDemoNotice:null,tab:'formboard',nid:1000});
+  resetDesignSelection();view.home=false;view.cam=null;view.page='design';view.mode='select';save();render();toast('Blank design. Tap Connector to add your first part.');return;}
  if(action==='dashOpen'){showTab('vault');return;}
  if(action==='dashImport'){$('wfOpenImport')?.click();return;}
  if(action==='dashCsv')return importWireCSV();
@@ -2818,7 +2837,7 @@ const studioEntry=document.createElement('a');
 studioEntry.href='#studio';studioEntry.className='btn';studioEntry.textContent='Open harness canvas';
 studioEntry.onclick=e=>{e.preventDefault();if(location.hash!=='#studio')location.hash='studio';else{view.advanced=false;showTab('formboard');}};
 document.querySelector('.wf-top-actions')?.prepend(studioEntry);
-root.WFFormboard={...api,render,loadHD30Demo,loadLSStarterHarness,report:()=>analyze(graph(),S.wires,S.parts)};
+root.WFFormboard={...api,openHome:()=>{view.home=true;view.page='design';render();},render,loadHD30Demo,loadLSStarterHarness,report:()=>analyze(graph(),S.wires,S.parts)};
 document.addEventListener('keydown',e=>{
  if(S.tab!=='formboard'||document.querySelector('dialog[open]'))return;
  if(view.page==='design'&&!view.advanced&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='Delete'||e.key==='Backspace')&&!e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')){e.preventDefault();deleteDesignSelection();return;}

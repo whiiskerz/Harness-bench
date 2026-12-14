@@ -122,3 +122,9 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - Home now shows one example project: 8 injectors, two banks, two branches each, one DT 12-way (loadInjectorExample). Also in the Demo dropdown.
 - Other demos still reachable from Design actions and the dropdown.
 - Test: tests/injector-example-browser.cjs
+
+## v0.72.0-projects
+- App opens on a Projects screen (search, New, Example 8 injectors, saved projects). The old Overview page is removed (showTab project redirects to Projects).
+- New project saves the current one, then opens a blank Design canvas with a hint.
+- Legacy .ds-first start card still exists in code (firstCard) but is no longer shown.
+- Test: tests/projects-home-browser.cjs
