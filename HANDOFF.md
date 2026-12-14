@@ -132,3 +132,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 ## v0.73.0-photo-3d
 - In the 3D view a connector with a photo gets an estimated solid: darkened copies of the photo stacked behind along the view depth (partImageMarkup orb arg). Estimate only, not a scan; a real image-to-3D model would need a paid AI server.
 - Test: tests/photo-3d-browser.cjs
+
+## v0.74.0-example-coils
+- Example harness is now 8 injectors + 8 coils, Bank 1 (1/3/5/7) and Bank 2 (2/4/6/8) branches, one HD30 47-position connector, shared 12V/ground/low-ref splices. Bank sub-branches removed.
