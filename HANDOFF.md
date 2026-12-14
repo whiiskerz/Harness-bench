@@ -128,3 +128,7 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - New project saves the current one, then opens a blank Design canvas with a hint.
 - Legacy .ds-first start card still exists in code (firstCard) but is no longer shown.
 - Test: tests/projects-home-browser.cjs
+
+## v0.73.0-photo-3d
+- In the 3D view a connector with a photo gets an estimated solid: darkened copies of the photo stacked behind along the view depth (partImageMarkup orb arg). Estimate only, not a scan; a real image-to-3D model would need a paid AI server.
+- Test: tests/photo-3d-browser.cjs

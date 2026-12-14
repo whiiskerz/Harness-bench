@@ -314,13 +314,22 @@ async function setPartImage(pid,src,cors){
  catch(e){toast((e&&e.message||'Image could not be loaded')+'. If this is a web page link, right-click the product photo and copy the image address, or drop the image file.');}
 }
 let img3dSeq=0;
-function partImageMarkup(img,len,bodyAngle){
+function partImageMarkup(img,len,bodyAngle,orb){
  const rot=((Number(img.rot)||0)%360+360)%360,sw=rot%180?img.h:img.w,sh=rot%180?img.w:img.h;
  const W=Math.max(46,len*1.1),sc=Math.min(W/sw,64/sh),w=img.w*sc,hh=img.h*sc,ew=sw*sc,eh=sh*sc,cx=len/2,id='lw3d'+(++img3dSeq);
  const ba=Number(bodyAngle)||0;
  /* Light, bevel and soft shadow are computed in screen space so every photo is lit from the top-left, whatever the cable angle. */
  const filt=`<filter id="${id}" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="b"/><feSpecularLighting in="b" surfaceScale="3.2" specularConstant=".6" specularExponent="22" lighting-color="#fff" result="sp"><fePointLight x="${cx-ew*.7}" y="${-eh*.9}" z="46"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/><feComposite in="SourceGraphic" in2="sp2" operator="arithmetic" k1="0" k2="1" k3=".5" k4="0" result="lit"/><feDropShadow in="lit" dx="1.8" dy="3.6" stdDeviation="2.4" flood-color="#0b1216" flood-opacity=".42"/></filter>`;
- return `<g transform="rotate(${-ba} ${cx} 0)" pointer-events="none"><defs>${filt}</defs><g filter="url(#${id})"><g transform="rotate(${ba} ${cx} 0)"><g transform="translate(${cx} 0) rotate(${rot}) scale(${img.flip?-1:1} 1)"><image href="${h(img.href)}" x="${-w/2}" y="${-hh/2}" width="${w}" height="${hh}" preserveAspectRatio="xMidYMid meet"/></g></g></g></g>`;
+ const inner=`<g transform="rotate(${ba} ${cx} 0)"><g transform="translate(${cx} 0) rotate(${rot}) scale(${img.flip?-1:1} 1)"><image href="${h(img.href)}" x="${-w/2}" y="${-hh/2}" width="${w}" height="${hh}" preserveAspectRatio="xMidYMid meet"/></g></g>`;
+ let solid='';
+ if(orb){
+  const T=Math.max(8,Math.min(22,len*.28)),N=9,dx=Math.sin(orb.yaw),dy=-Math.cos(orb.yaw)*Math.sin(orb.pitch);
+  const dk=id+'d';
+  solid=`<filter id="${dk}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".36 0 0 0 0  0 .38 0 0 0  0 0 .42 0 0  0 0 0 1 0"/></filter>`;
+  let layers='';for(let k=N;k>=1;k--){const o=-T*k/N;layers+=`<g transform="translate(${(dx*o).toFixed(2)} ${(dy*o).toFixed(2)})" filter="url(#${dk})">${inner}</g>`;}
+  solid=`<defs>${solid}</defs>${layers}`;
+ }
+ return `<g transform="rotate(${-ba} ${cx} 0)" pointer-events="none"><defs>${filt}</defs>${solid}<g filter="url(#${id})">${inner}</g></g>`;
 }
 function nodeMarkup(n,p,neighbors,project,orbit){
  const type=p&&T[p.t],connector=n.partId!=null,chosen=view.chosen?.id===n.id||view.origin===n.id||view.drag?.target===n.id;
@@ -374,7 +383,7 @@ function nodeMarkup(n,p,neighbors,project,orbit){
  const text=view.details?`<text x="${tx}" y="${centerY}" text-anchor="middle" fill="#111b21" stroke="#f3f5f8" stroke-width="4" paint-order="stroke" font-size="12" font-weight="800">${h(label.length>35?label.slice(0,33)+'…':label)}</text>${sub.map((t,i)=>`<text x="${tx}" y="${centerY+11.5*(i+1)}" text-anchor="middle" fill="${i?'#8b929c':'#5d6671'}" stroke="#f3f5f8" stroke-width="3" paint-order="stroke" font-size="${i?8.5:9.5}" font-weight="${i?500:600}" pointer-events="none">${h(t)}</text>`).join('')}`:'';
  return `<g data-node="${h(n.id)}"><title>${h(label)}</title>
  <g transform="translate(${xy(target)}) rotate(${bodyAngle})">
- ${connector?`<path class="fb-node-mark" d="M-28-28H${shellLength+4}V29H-28Z" fill="transparent" stroke="${chosen?'#2f6bff':'transparent'}" stroke-width="1.2" rx="4"/>${handles}${tails}${boot}${p?.wfImg?partImageMarkup(p.wfImg,shellLength,bodyAngle):art.hardware(family,p?.t,{rear:!!n.rear})}`:
+ ${connector?`<path class="fb-node-mark" d="M-28-28H${shellLength+4}V29H-28Z" fill="transparent" stroke="${chosen?'#2f6bff':'transparent'}" stroke-width="1.2" rx="4"/>${handles}${tails}${boot}${p?.wfImg?partImageMarkup(p.wfImg,shellLength,bodyAngle,orbit?{yaw:view.yaw,pitch:view.pitch}:null):art.hardware(family,p?.t,{rear:!!n.rear})}`:
  `<circle r="20" fill="#4fd1c5" fill-opacity="${chosen?.18:.07}"/><circle class="fb-node-mark" r="12" fill="#273d43" stroke="${chosen?'#008d82':'#738a90'}" stroke-width="2"/>`}${port}</g>${text}</g>`;
 }
 function scene(g,report){
@@ -575,7 +584,7 @@ function sidebar(g,report){
  const choices=S.parts.filter(p=>!placed.has(key(p.id)));
  const traced=report.rows.find(r=>key(r.w.id)===view.trace);
  const wires=report.rows.map(r=>option(r.w.id,wireName(r.w)+' · #'+r.w.id,view.trace)).join('');
- if(view.page==='orbit')return '<h3>3D routing preview</h3><p class="muted">Drag to orbit the physical branches. Preview depth is entered per component in Design and is used only for visualization.</p>'+btn('resetOrbit','Reset orientation')+'<details><summary>Pin-level hardware</summary><p class="muted">Open the existing schematic-based 3D Hardware Studio for individual cavity exits and housings.</p>'+btn('hardware3d','Open Hardware Studio')+'</details>';
+ if(view.page==='orbit')return '<h3>3D routing preview</h3><p class="muted">Drag to orbit the physical branches. Connectors with a photo show an estimated solid built from that photo (not a scan). Preview depth is entered per component in Design and is used only for visualization.</p>'+btn('resetOrbit','Reset orientation')+'<details><summary>Pin-level hardware</summary><p class="muted">Open the existing schematic-based 3D Hardware Studio for individual cavity exits and housings.</p>'+btn('hardware3d','Open Hardware Studio')+'</details>';
  return '<h3>Inspector</h3>'+(n?nodeInspector(n):seg?branchInspector(seg):'<p class="muted">Select a connector or cable to inspect it. Drag a port to another port to route a cable.</p>')+
  '<details '+(!n&&!seg?'open':'')+'><summary>Place component</summary>'+select('Unplaced schematic component','fbPart',option('','Choose component')+choices.map(p=>option(p.id,p.name)).join(''))+btn('place','Place at view center')+select('Power hardware','fbHardware',powerHardware.map(t=>option(t,T[t].name)).join(''))+btn('addHardware','Add hardware')+'</details>'+
  '<details '+(traced?'open':'')+'><summary>Trace a circuit</summary>'+select('Schematic wire','fbTrace',option('','No highlight')+wires)+(traced?'<p class="muted">'+h(endName(traced.w.a))+' → '+h(endName(traced.w.b))+'</p><p>'+h(displayCut(traced).status)+'</p>'+field('Measured wire OD (mm)','fbOD',g.od[view.trace],'Approximate from gauge')+'<div class="fb-actions">'+btn('od','Save OD')+btn('schematicWire','Edit wiring')+'</div>'+bulkheadSelection(traced.w):'')+'</details>'+
