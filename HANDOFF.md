@@ -135,3 +135,7 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.74.0-example-coils
 - Example harness is now 8 injectors + 8 coils, Bank 1 (1/3/5/7) and Bank 2 (2/4/6/8) branches, one HD30 47-position connector, shared 12V/ground/low-ref splices. Bank sub-branches removed.
+
+## v0.75.0-61pin-delete
+- Example harness now uses the MS3476 61-pin connector with pin letters from the builder's own MaxxECU Gen2 Race sheet (serial 2634). Coil low ref is a TBD placeholder (sensor ground k).
+- Projects screen: right-click (mouse) or long-press (touch) a saved project for Open / Delete. Empty autosave entries are hidden. WFPro now exports removeNamed.

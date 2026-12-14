@@ -1136,21 +1136,21 @@ function myLibrary(){
  return '<div class="ds-mylib"><h3>My library</h3>'+a.map(u=>'<div class="ds-mylib-row"><span>'+h(u.name)+' <small>'+u.pins.length+' cavities · '+h(root.WF_LIB.catName(u.cat))+'</small></span>'+'<button type="button" data-fb="libDel" data-id="'+h(u.id)+'">Remove</button></div>').join('')+'</div>';
 }
 function projectsScreen(){
- const q=(view.projQ||'').toLowerCase(),rows=(root.WFPro?.snapshotList?.()||[]).filter(r=>!q||String(r.name).toLowerCase().includes(q));
+ const q=(view.projQ||'').toLowerCase(),rows=(root.WFPro?.snapshotList?.()||[]).filter(r=>(r.parts||r.wires)&&(!q||String(r.name).toLowerCase().includes(q)));
  const when=t=>{try{return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});}catch(e){return '';}};
  const card=(act,title,sub,cls,extra='')=>'<button type="button" class="lw-pcard '+cls+'" data-fbx="'+act+'"'+extra+'><span class="lw-pthumb">'+(cls==='new'?'<b>+</b>':cls==='ex'?'<svg viewBox="0 0 120 70" aria-hidden="true"><g fill="none" stroke="#1d2226" stroke-width="3" stroke-linecap="round"><path d="M8 35H44"/><path d="M44 35C58 35 60 18 74 18H92"/><path d="M44 35C58 35 60 52 74 52H92"/><path d="M74 18C84 18 86 10 96 10H108M74 18C84 18 86 26 96 26H108"/><path d="M74 52C84 52 86 44 96 44H108M74 52C84 52 86 60 96 60H108"/></g><rect x="2" y="27" width="10" height="16" rx="2" fill="#59636b"/></svg>':'<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M10 35H110" stroke="#2a3338" stroke-width="5" stroke-linecap="round"/></svg>')+'</span><b>'+h(title)+'</b><small>'+h(sub)+'</small></button>';
  return '<div class="lw-proj"><aside class="lw-rail"><div class="lw-brand">Loomwright</div>'+
   '<button type="button" class="on" data-fbx="projHome"><i>▦</i>Projects</button><button type="button" data-fbx="dashBlank"><i>＋</i>New</button><button type="button" data-fbx="dashImport"><i>⇪</i>Import</button><button type="button" data-fbx="parts"><i>◈</i>Library</button></aside>'+
   '<main><div class="lw-ptop"><input id="lwProjQ" type="search" placeholder="Search projects..." value="'+h(view.projQ||'')+'" autocomplete="off">'+(S.parts.length?'<button type="button" class="lw-back" data-fbx="projBack">Back to current project</button>':'')+'</div>'+
   '<h2>Projects</h2><div class="lw-pgrid" id="lwPGrid">'+card('dashBlank','New project','Start with a blank Design canvas','new')+
-  card('loadInjEx','Example · 8 injectors + 8 coils → one connector','Bank 1 and Bank 2 branches, one HD30 connector','ex')+
+  card('loadInjEx','Example · 8 injectors + 8 coils → 61-pin connector','Bank 1 and Bank 2 branches, one MS3476 61-pin connector','ex')+
   rows.map(r=>card('openSaved',r.name,(r.parts||0)+' parts · '+(r.wires||0)+' wires · '+when(r.updatedAt),'sv',' data-id="'+h(r.id)+'"')).join('')+'</div></main></div>';
 }
 function firstCard(){
  const back=view.home&&S.parts.length?btn('home','Back to project'):'';
  const tiles='<div class="ds-dash">'+tile('dashBlank','Blank project','Start empty')+tile('dashOpen','Open project','Your saved projects')+tile('dashImport','Import project','Open a project file')+tile('dashCsv','Import CSV','Wire list from a spreadsheet')+'</div>';
  const tpl='<div class="ds-dash-sec"><h3>Templates</h3><div class="ds-dash">'+root.WF_LIB.TEMPLATES.map(t=>'<button type="button" class="ds-tile" data-fb="tpl" data-id="'+t.id+'"><b>'+h(t.name)+'</b><small>'+h(t.desc)+'</small></button>').join('')+'</div></div>';
- const demos='<div class="ds-dash-sec"><h3>Example project</h3><div class="ds-first-or"><button type="button" class="ds-tile" data-fb="loadInjEx"><b>8 injectors → one connector</b><small>Bank 1 and Bank 2 branches, one HD30 connector. Open it, drag things around, change lengths.</small></button></div></div>';
+ const demos='<div class="ds-dash-sec"><h3>Example project</h3><div class="ds-first-or"><button type="button" class="ds-tile" data-fb="loadInjEx"><b>8 injectors → one connector</b><small>Bank 1 and Bank 2 branches, one MS3476 61-pin connector. Open it, drag things around, change lengths.</small></button></div></div>';
  return '<div class="ds-first"><h2>'+(view.home&&S.parts.length?'Home':'Start a harness')+'</h2>'+back+tiles+
   '<h3>Add a part</h3><p>Search or pick a category, then tap a result and tap the canvas to place it.</p>'+
   '<input id="dsFirstQ" type="search" placeholder="Search parts, connectors, sensors, relays" value="'+h(view.firstQ||'')+'" autocomplete="off">'+catChips('firstCat',view.firstCat)+
@@ -1610,38 +1610,44 @@ function loadLSBulkheadDemo(){
  resetDesignSelection();view.demoFit=true;view.cam=null;view.look='loom';view.page='design';view.advanced=false;save();root.WFPro?.saveNamed({asNew:true,name});render();
 }
 function loadInjectorExample(){
- if((S.parts.length||S.wires.length)&&!confirm('Load the injector and coil example as a new project? Your current project will be saved separately first.'))return;
+ if((S.parts.length||S.wires.length)&&!confirm('Load the engine bay example as a new project? Your current project will be saved separately first.'))return;
  if((S.parts.length||S.wires.length)&&!root.WFPro?.saveNamed({asNew:false,name:S.wfProjectName||S.projectName||'Previous harness'}))return;
- const name='Example · 8 injectors + 8 coils, two banks, one connector';
- const notice='EXAMPLE FOR LEARNING — NOT FOR FABRICATION. Lengths, wire gauge and colors are placeholders. Cavity use is an example layout on a 47-position connector: 1-8 injector drivers, 9-16 coil triggers, 17 injector +12V, 18 coil +12V, 19 coil ground, 20 coil low reference. Verify injector and coil connector types, firing order and cavity functions for your own engine.';
+ const name='Example · 8 injectors + 8 coils, two banks, 61-pin connector';
+ const notice='EXAMPLE FOR LEARNING — NOT FOR FABRICATION. Pin letters follow the builder\'s own MaxxECU Gen2 Race LS sheet (serial 2634): coils on the inner pins, injector drivers, injector +12V odd/even, coil +12V odd/even and grounds as listed there. Coil low reference is not on that sheet; it is wired to sensor ground (k) as a placeholder, TBD. Lengths, gauges and the connector face view must be verified.';
  const parts=[],wires=[],g=fresh();let next=100;
  const addP=(t,n,x,y,rot)=>{const p={id:parts.length+1,t,name:n,x,y,rotation:rot||0,pl:{}};parts.push(p);const nd=addNode(g,x,y,n,p.id);nd.rotation=rot||0;return p;};
  const nodeOf=p=>g.nodes.find(n=>n.partId===p.id);
  const seg=(a,b,len,label)=>{if(addSegment(g,a.id,b.id)){const q=g.segments[g.segments.length-1];q.length=len/25.4;q.wfDemoMm=len;q.label=label||'';q.sleeve='DR-25';}};
- const ecu=addP('hd30_47','ECU · HD30 47-pos',0,0,180);
+ const ecu=addP('ms3476_61s','ECU · MS3476 61-pin',0,0,180);
+ const L=root.WF_MS3476.labels,pin=l=>L.indexOf(l);
  const jt=addNode(g,300,0,'MAIN TRUNK'),jb1=addNode(g,620,-300,'BANK 1 · 1/3/5/7'),jb2=addNode(g,620,300,'BANK 2 · 2/4/6/8');
- const spl=[['Injector +12V',-520],['Coil +12V',-440],['Coil ground',-360],['Coil low ref',-280]].map(([n,y],i)=>{const q=addP('splice',n+' splice',120+i*70,y,0);return q;});
+ const sInjO=addP('splice','Injector +12V odd splice',420,-470,0),sGnd1=addP('splice','Coil ground bank 1 splice',800,-470,0);
+ const sInjE=addP('splice','Injector +12V even splice',420,470,0),sGnd2=addP('splice','Coil ground bank 2 splice',800,470,0);
+ const sLow=addP('splice','Coil low ref splice',300,-200,0);
  const inj={},coil={};
  [[1,3,5,7],[2,4,6,8]].forEach((bank,bi)=>bank.forEach((c,i)=>{
   const y=(bi?90:-560)+i*190;
   inj[c]=addP('inj2','INJ'+c+' · cylinder '+c,1060,y,0);coil[c]=addP('d510c','COIL'+c+' · cylinder '+c,1060,y+85,0);
  }));
  seg(nodeOf(ecu),jt,350,'Main trunk');seg(jt,jb1,360,'Bank 1');seg(jt,jb2,360,'Bank 2');
- spl.forEach((q,i)=>seg(jt,nodeOf(q),260+i*30,''));
+ seg(jt,nodeOf(sLow),200,'');seg(jb1,nodeOf(sInjO),190,'');seg(jb1,nodeOf(sGnd1),190,'');seg(jb2,nodeOf(sInjE),190,'');seg(jb2,nodeOf(sGnd2),190,'');
  [[1,3,5,7],[2,4,6,8]].forEach((bank,bi)=>bank.forEach(c=>{const jb=bi?jb2:jb1;seg(jb,nodeOf(inj[c]),230+c*8,'INJ'+c);seg(jb,nodeOf(coil[c]),250+c*8,'COIL'+c);}));
  const wire=(a,ai,b,bi,wid,sig,awg,color,lm)=>{wires.push(mkW({p:a.id,i:ai},{p:b.id,i:bi},{id:next++,wid,sig,awg,color,loom:lm,wfSuggested:true,auditStatus:'unverified',auditNotes:notice}));};
- const lmOf=c=>c%2?11:12;
+ const injPin={1:'p',2:'w',3:'S',4:'d',5:'T',6:'c',7:'q',8:'e'},coilPin={1:'GG',2:'PP',3:'KK',4:'LL',5:'JJ',6:'MM',7:'HH',8:'NN'};
+ const coil12={1:'V',3:'u',5:'s',7:'r',2:'b',4:'a',6:'Z',8:'Y'};
  for(let c=1;c<=8;c++){
-  const L=lmOf(c),id=String(c).padStart(2,'0');
-  wire(ecu,c-1,inj[c],1,'I'+id,'Injector '+c+' driver',20,'GRN',L);
-  wire(spl[0],0,inj[c],0,'J'+id,'Injector '+c+' +12V',20,'RED',L);
-  wire(ecu,8+c-1,coil[c],2,'C'+id,'Coil '+c+' trigger',20,'WHT',L);
-  wire(spl[1],0,coil[c],3,'K'+id,'Coil '+c+' +12V',18,'RED',L);
-  wire(spl[2],0,coil[c],0,'G'+id,'Coil '+c+' ground',18,'BLK',L);
-  wire(spl[3],0,coil[c],1,'R'+id,'Coil '+c+' low reference',20,'BRN',L);
+  const Lm=c%2?11:12,id=String(c).padStart(2,'0'),odd=c%2===1;
+  wire(ecu,pin(injPin[c]),inj[c],1,'I'+id,'Injector '+c+' driver',20,'WHT',Lm);
+  wire(odd?sInjO:sInjE,0,inj[c],0,'J'+id,'Injector '+c+' +12V',20,odd?'RED':'YEL',Lm);
+  wire(ecu,pin(coilPin[c]),coil[c],2,'C'+id,'Coil '+c+' trigger',20,'WHT',Lm);
+  wire(ecu,pin(coil12[c]),coil[c],3,'K'+id,'Coil '+c+' +12V',18,'ORG',Lm);
+  wire(odd?sGnd1:sGnd2,0,coil[c],0,'G'+id,'Coil '+c+' ground',18,'BLK',Lm);
+  wire(sLow,0,coil[c],1,'R'+id,'Coil '+c+' low reference (TBD)',20,'BRN',Lm);
  }
- wire(ecu,16,spl[0],0,'P01','Injector +12V feed',16,'RED',11);wire(ecu,17,spl[1],0,'P02','Coil +12V feed',16,'RED',11);
- wire(ecu,18,spl[2],0,'P03','Coil ground return',16,'BLK',11);wire(ecu,19,spl[3],0,'P04','Coil low reference',20,'BRN',11);
+ wire(ecu,pin('i'),sInjO,0,'P01','Injector +12V odd feed',18,'RED',11);wire(ecu,pin('h'),sInjE,0,'P02','Injector +12V even feed',18,'YEL',12);
+ wire(ecu,pin('FF'),sGnd1,0,'P03','Coil ground bank 1 (a)',18,'BLK',11);wire(ecu,pin('EE'),sGnd1,0,'P04','Coil ground bank 1 (b)',18,'BLK',11);
+ wire(ecu,pin('DD'),sGnd2,0,'P05','Coil ground bank 2 (a)',18,'BLK',12);wire(ecu,pin('CC'),sGnd2,0,'P06','Coil ground bank 2 (b)',18,'BLK',12);
+ wire(ecu,pin('k'),sLow,0,'P07','Sensor ground to coil low ref (TBD)',20,'BRN',11);
  const looms=[{id:11,name:'Bank 1 · cylinders 1/3/5/7',cover:'DR-25',color:'#384f5c'},{id:12,name:'Bank 2 · cylinders 2/4/6/8',cover:'DR-25',color:'#384f5c'}];
  UNDO.length=0;REDO.length=0;syncUndo();
  Object.assign(S,{parts,wires,looms,nid:next,zones:[],circuitBook:[],wfBranches:[],examples:false,pro:null,wfFormboard:g,wfVaultId:null,wfProjectName:name,wfDemoNotice:notice,tab:'formboard'});
@@ -2850,6 +2856,22 @@ const studioEntry=document.createElement('a');
 studioEntry.href='#studio';studioEntry.className='btn';studioEntry.textContent='Open harness canvas';
 studioEntry.onclick=e=>{e.preventDefault();if(location.hash!=='#studio')location.hash='studio';else{view.advanced=false;showTab('formboard');}};
 document.querySelector('.wf-top-actions')?.prepend(studioEntry);
+
+(function(){
+ let timer=null,fired=false;
+ const close=()=>document.querySelector('.lw-ctx')?.remove();
+ const open=(x,y,id,name)=>{close();const m=document.createElement('div');m.className='lw-ctx';m.style.cssText='left:'+Math.min(x,innerWidth-190)+'px;top:'+Math.min(y,innerHeight-110)+'px';
+  m.innerHTML='<button type="button" data-a="open">Open</button><button type="button" data-a="del" class="danger">Delete project</button>';
+  m.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;close();
+   if(a==='open'){document.querySelector('.lw-pcard.sv[data-id="'+CSS.escape(id)+'"]')?.click();}
+   if(a==='del'){const active=S.wfVaultId===id;if(active){Object.assign(S,{parts:[],wires:[],zones:[],looms:[],circuitBook:[],wfBranches:[],examples:false,pro:null,wfFormboard:fresh(),wfProjectName:'Untitled Harness',wfDemoNotice:null,nid:1000});resetDesignSelection();view.home=true;}root.WFPro?.removeNamed?.(id);render();}});
+  document.body.appendChild(m);};
+ document.addEventListener('contextmenu',e=>{const c=e.target.closest?.('.lw-pcard.sv');if(!c)return;e.preventDefault();open(e.clientX,e.clientY,c.dataset.id);});
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('.lw-ctx'))close();const c=e.target.closest?.('.lw-pcard.sv');if(!c||e.pointerType==='mouse')return;fired=false;const x=e.clientX,y=e.clientY;timer=setTimeout(()=>{fired=true;open(x,y,c.dataset.id);},550);},true);
+ const cancel=()=>{clearTimeout(timer);};
+ document.addEventListener('pointerup',cancel,true);document.addEventListener('pointercancel',cancel,true);document.addEventListener('pointermove',e=>{if(timer&&e.pointerType!=='mouse'&&Math.abs(e.movementX)+Math.abs(e.movementY)>6)cancel();},true);
+ document.addEventListener('click',e=>{if(fired&&e.target.closest?.('.lw-pcard.sv')){e.stopPropagation();e.preventDefault();fired=false;}},true);
+})();
 root.WFFormboard={...api,openHome:()=>{view.home=true;view.page='design';render();},render,loadHD30Demo,loadLSStarterHarness,report:()=>analyze(graph(),S.wires,S.parts)};
 document.addEventListener('keydown',e=>{
  if(S.tab!=='formboard'||document.querySelector('dialog[open]'))return;

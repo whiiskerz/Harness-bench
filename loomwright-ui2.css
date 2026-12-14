@@ -140,3 +140,7 @@ path.fb-node-mark[stroke="#2f6bff"]{stroke:#2f6bff!important;stroke-dasharray:no
 .lw-emptyhint{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;color:#6b7280;pointer-events:none;display:flex;flex-direction:column;gap:6px;font-family:Inter,system-ui,sans-serif}
 .lw-emptyhint b{font-size:20px;color:#4b5563}
 @media (max-width:700px){.lw-rail{width:64px}.lw-rail button{min-height:60px;font-size:10px}.lw-proj main{padding:12px}}
+.lw-ctx{position:fixed;z-index:6000;width:180px;background:#1c1e24;border:1px solid #30343d;border-radius:10px;padding:6px;box-shadow:0 14px 36px rgba(0,0,0,.5);font-family:Inter,system-ui,sans-serif}
+.lw-ctx button{display:block;width:100%;min-height:44px;text-align:left;padding:0 12px;background:none;border:0;border-radius:7px;color:#e8eaf0;font:14px Inter,system-ui,sans-serif;cursor:pointer}
+.lw-ctx button:hover{background:#252a3d}.lw-ctx .danger{color:#ff7a7a}
+.lw-pcard{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}

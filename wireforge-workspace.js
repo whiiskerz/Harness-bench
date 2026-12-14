@@ -385,7 +385,7 @@ function init(){
  if(!projectId()||!currentMeta())saveNamed({name:metaName()});
  saveStatus();
 }
-window.WFPro={renderVault,renderLab,saveNamed,loadNamed,labReport,traceCavities,onAutosave,readSnapshot,snapshotList,importFile,exportCurrent,migrateLegacy,flushAutosave,persistActiveSnapshot};
+window.WFPro={removeNamed,renderVault,renderLab,saveNamed,loadNamed,labReport,traceCavities,onAutosave,readSnapshot,snapshotList,importFile,exportCurrent,migrateLegacy,flushAutosave,persistActiveSnapshot};
 window.addEventListener('pagehide',flushAutosave);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAutosave()});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
