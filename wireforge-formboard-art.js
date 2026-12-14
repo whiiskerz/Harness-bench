@@ -83,8 +83,8 @@ if(td&&td.circ&&typeof WF_MS3476!=='undefined'){
   return '<path d="M0-7H14L26-14V14L14 7H0Z" fill="url(#fb-rubber)" stroke="#161b1d"/><circle cx="'+cx+'" cy="0" r="'+(M.shellDia/2*k+5).toFixed(1)+'" fill="url(#fb-shell)" stroke="#45555e" stroke-width="2"/><circle cx="'+cx+'" cy="0" r="'+(M.shellDia/2*k).toFixed(1)+'" fill="#20282c" stroke="#101619"/><rect x="'+(cx-4.3)+'" y="'+(M.keyY*k-3)+'" width="8.6" height="6.4" fill="#12181b" stroke="#6b7c84"/>'+dots+'<g data-face="'+(rear?'rear':'front')+'"></g>';
  }
  if(/^canhub[46]$/.test(type)){
-  const n=type==='canhub6'?6:4,c=Math.ceil(n/2),W=34+c*34,H=78;let o='<rect x="0" y="'+(-H/2)+'" width="'+W+'" height="'+H+'" rx="9" fill="#23272d" stroke="#59616c" stroke-width="2"/><rect x="5" y="'+(-H/2+5)+'" width="'+(W-10)+'" height="6" rx="3" fill="#323840"/><rect x="'+(W/2-18)+'" y="-5" width="36" height="10" rx="3" fill="#15181c"/><text x="'+W/2+'" y="3" font-size="7" text-anchor="middle" fill="#8d95a5" font-family="Inter,sans-serif">CAN</text>';
-  for(let k=0;k<n;k++){const col=k%c,row=Math.floor(k/c),x=22+col*34,y=row?24:-24;o+='<circle cx="'+x+'" cy="'+y+'" r="11" fill="#14171a" stroke="#7d8590" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="6.5" fill="#0b0d0f"/>'+[[-3,-2],[3,-2],[-3,3],[3,3]].map(d=>'<circle cx="'+(x+d[0])+'" cy="'+(y+d[1])+'" r="1.4" fill="#c9a24a"/>').join('');}
+  const n=type==='canhub6'?6:4,W=26+n*36,H=50;let o='<rect x="0" y="'+(-H/2)+'" width="'+W+'" height="'+H+'" rx="8" fill="#23272d" stroke="#59616c" stroke-width="2"/>';
+  for(let k=0;k<n;k++){const x=8+k*36;o+='<path d="M'+x+' -17h28a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H'+x+'a5 5 0 0 1-5-5v-24a5 5 0 0 1 5-5z" fill="#7a7466" stroke="#4a463c" stroke-width="1.5"/><rect x="'+(x+3)+'" y="-13" width="22" height="26" rx="4" fill="#9a9482" stroke="#4a463c"/>'+[[7,-6],[19,-6],[7,6],[19,6]].map(d=>'<circle cx="'+(x+d[0]+0)+'" cy="'+d[1]+'" r="3.2" fill="#14171a" stroke="#c9a24a" stroke-width="1"/>').join('')+'<rect x="'+(x+7)+'" y="-21" width="14" height="5" rx="1.5" fill="#6a655a"/>';}
   return '<path d="M-14-6H0V6H-14Z" fill="url(#fb-rubber)" stroke="#161b1d"/>'+o;
  }
  if(/^rtmr[35]$/.test(type)){

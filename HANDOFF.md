@@ -145,3 +145,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - CAN hub 4/6-port now has realistic port art in Design view and in the library picker.
 - Test: tests/power-can-parts-browser.cjs
 - Pending: tidy ChatGPT LS bulkhead example layout; wire a fuse/relay board into the examples as the 12V source.
+
+## v0.81.0-canhub-row
+- CAN hub is now a 1xN row of DTM 4-way ports, each with the standard pinout CAN-H top-left, CAN-L bottom-left, VDD top-right, GND bottom-right (from builder pinout sheet). Pin ids renamed P#-H/L/VDD/GND (order unchanged).
