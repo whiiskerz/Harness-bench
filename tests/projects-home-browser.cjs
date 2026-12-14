@@ -10,6 +10,10 @@ module.exports=async function testHome(browser,url){
   assert.equal(await page.evaluate(()=>S.parts.filter(p=>p.t==='inj2').length),8);
   await page.locator('.ds-head [data-fb="home"]').first().click();await page.waitForSelector('.lw-proj');
   assert.ok(await page.locator('.lw-pcard.sv').count()>=1,'saved project card');
+  const before=await page.locator('.lw-pcard.sv').count();
+  await page.locator('.lw-pcard.sv').first().click({button:'right'});await page.waitForSelector('.lw-ctx');
+  await page.locator('.lw-ctx [data-a="del"]').click();await page.waitForTimeout(400);
+  assert.equal(await page.locator('.lw-pcard.sv').count(),before-1,'right-click delete');
   await page.locator('.lw-pcard.new').click();await page.waitForSelector('.lw-emptyhint');
   assert.equal(await page.evaluate(()=>S.parts.length),0);
   assert.deepEqual(errs,[]);
