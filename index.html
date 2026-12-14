@@ -389,10 +389,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <link rel="stylesheet" href="./wireforge-premium.css?v=038-circ">
 <link rel="stylesheet" href="./wireforge-dt-visual.css?v=038-circ">
 <link rel="stylesheet" href="./loomwright-theme.css?v=061-theme">
-<link rel="stylesheet" href="./loomwright-ui2.css?v=067-ui2g">
+<link rel="stylesheet" href="./loomwright-ui2.css?v=067-ui2h">
 <script src="./wireforge-ms3476.js?v=038-circ"></script>
 <script>
-const APP_VERSION='0.71.0-example';
+const APP_VERSION='0.72.0-projects';
 const CREATOR_HANDLE='@whiiskerzbuilt';
 document.getElementById('appVersion').textContent='v'+APP_VERSION;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2380,7 +2380,7 @@ function proAttach(){
  document.getElementById('proPrint')?.addEventListener('click',()=>{showTab('pro');document.body.classList.add('wf-pro-print');window.print();setTimeout(()=>document.body.classList.remove('wf-pro-print'),1000)});
 }
 
-const TABS=[['draw','Schematic'],['formboard','Layout'],['parts','Parts'],['connections','Connections'],['project','Overview'],['blueprint','E90 Blueprint'],['dt','Deutsch Assemblies'],['formboard','Physical Formboard'],['draw','Harness Designer'],['lab','Validation Lab'],['vault','Project Vault'],['pro','Production Studio'],['mock','Loom Studio'],['studio','Connector Studio'],['wires','Wire list'],['cut','Cut list'],['pins','Pinouts'],['book','Harness Book'],['bom','Parts & BOM'],['checks','Circuit Checks'],['electrical','Electrical Checker'],['power','Power Budget'],['ecu','MaxxECU Pinout'],['sim','Test Sim'],['build','Build tracker'],['notes','Notes'],['save','Project Backup']];
+const TABS=[['draw','Schematic'],['formboard','Layout'],['parts','Parts'],['connections','Connections'],['blueprint','E90 Blueprint'],['dt','Deutsch Assemblies'],['formboard','Physical Formboard'],['draw','Harness Designer'],['lab','Validation Lab'],['vault','Project Vault'],['pro','Production Studio'],['mock','Loom Studio'],['studio','Connector Studio'],['wires','Wire list'],['cut','Cut list'],['pins','Pinouts'],['book','Harness Book'],['bom','Parts & BOM'],['checks','Circuit Checks'],['electrical','Electrical Checker'],['power','Power Budget'],['ecu','MaxxECU Pinout'],['sim','Test Sim'],['build','Build tracker'],['notes','Notes'],['save','Project Backup']];
 const RENDER={parts:()=>renderCatalogTab('parts'),connections:rWires,formboard:()=>window.WFFormboard?.render?.(),dt:()=>window.WFDT?.render?.(),blueprint:()=>window.WFBlueprint?.render?.(),lab:()=>window.WFPro?.renderLab?.(),vault:()=>window.WFPro?.renderVault?.(),pro:rPro,project:rProject,studio:rStudio,mock:rMock,wires:rWires,cut:rCut,pins:rPins,book:rBook,bom:rBom,checks:rChecks,electrical:rElectrical,power:rPower,ecu:rEcu,sim:rSim,build:rBuild,notes:rNotes,save:rSave};
 const tabsEl=document.getElementById('tabs');
 const TAB_GROUP={formboard:'Design',connections:'Design',dt:'Connectors',blueprint:'Workspace',lab:'Validation',vault:'Project',pro:'Build',project:'Workspace',draw:'Design',mock:'Design',studio:'Connectors',wires:'Documentation',cut:'Documentation',pins:'Documentation',book:'Documentation',bom:'Documentation',checks:'Validation',electrical:'Validation',power:'Validation',ecu:'Connectors',sim:'Validation',build:'Build',notes:'Project',save:'Project'};
@@ -2395,6 +2395,7 @@ const navAdvanced=TABS.filter(([k])=>!NAV_CORE.has(k)).map(([k,l])=>{
 tabsEl.innerHTML=navCore;
 
 function showTab(k){
+  if(k==='project'){k='formboard';setTimeout(()=>window.WFFormboard?.openHome?.(),0);}
   // Imported backups can contain runtime-generated connector types. Rebuild
   // any missing catalog entries before any tab renderer touches the drawing.
   (S.parts||[]).forEach(p=>{if(p&&typeof p.t==='string'&&!T[p.t])makeCustom(p.t)});
@@ -2962,7 +2963,7 @@ ensureBook();
 save();
 renderLib();
 syncUndo();
-showTab(NAV_CORE.has(S.tab)?S.tab:'draw');
+showTab('formboard');setTimeout(()=>window.WFFormboard?.openHome?.(),50);
 proAttach();
 if(S.tab==='draw'&&!S.view)requestAnimationFrame(fit);
 </script>
