@@ -169,3 +169,8 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 ## v0.86-connector-look
 - Library tiles and picker pictures use a dark background. DT/DTM pictures: dark housing, orange wedgelock, cavity numbers, gloss and shadow. Weather-Pack/Metri-Pack style get a green seal.
 - Still to do: per-shell HD30 pictures, terminal/wire-end finishes art.
+
+## v0.87-part-icons
+- Library window lists wire/cable/protection materials (reference only, picked in wire/branch panels) with pictures. New pictures: TXL/GXL/SXL/M22759, shielded 2/3/4 + generic, twisted pair, battery cable, coverings, injector (inj2), ignition coils (coil*/d510c), crank/cam sensors.
+- Added generic DTM 2/3/4/6/8/12 and DTP 2/4 families (housing P/N verify). DTM art still the same as DT.
+- Still no pictures for: relays, fuse boxes, ECUs, other sensors, Molex/Maven/HD30 variants.

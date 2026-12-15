@@ -2068,7 +2068,49 @@ function studioRender(el,g,report){
 }
 
 
+/* Part and material pictures for the library window. Drawn icons, not photos or CAD. */
+const PIC_DEFS='<defs><linearGradient id="pgM" x2="0" y2="1"><stop offset="0" stop-color="#e8edf0"/><stop offset=".5" stop-color="#9aa6ad"/><stop offset="1" stop-color="#4c565c"/></linearGradient><linearGradient id="pgD" x2="0" y2="1"><stop offset="0" stop-color="#5a6168"/><stop offset="1" stop-color="#17191c"/></linearGradient><linearGradient id="pgCu" x2="0" y2="1"><stop offset="0" stop-color="#f1c27a"/><stop offset="1" stop-color="#a8622a"/></linearGradient></defs>';
+const picSvg=b=>'<svg viewBox="-4 -35 122 70">'+PIC_DEFS+b+'</svg>';
+function matPic(m){
+ const id=m.id,wire={txl:['#d9453a',3,'#fff'],gxl:['#3f7fd6',4.6,'#fff'],sxl:['#d9b53a',6.2,'#fff'],m22759:['#e9e4d2',3.4,'#a5a08e']}[id];
+ if(wire){
+  const [col,th,ed]=wire,r=22,ri=r-th*1.6;let dots='';
+  for(let k=0;k<19;k++){const a=k*2.4,rr=k?Math.sqrt(k)*ri/4.4:0;dots+='<circle cx="'+(88+Math.cos(a)*rr).toFixed(1)+'" cy="'+(Math.sin(a)*rr).toFixed(1)+'" r="'+(ri/6).toFixed(1)+'" fill="url(#pgCu)" stroke="#7a4616" stroke-width=".4"/>';}
+  return picSvg('<path d="M0-3H14M0 0H14M0 3H14" stroke="#d99a55" stroke-width="1.4"/><rect x="12" y="-8" width="46" height="16" rx="3" fill="'+col+'" stroke="#000" stroke-opacity=".4"/><rect x="14" y="-6.5" width="42" height="4" rx="2" fill="#fff" opacity=".25"/><circle cx="88" cy="0" r="'+r+'" fill="'+col+'" stroke="#000" stroke-opacity=".4"/><circle cx="88" cy="0" r="'+ri.toFixed(1)+'" fill="#7a4616"/>'+dots+'<text x="88" y="32" text-anchor="middle" font-size="7" font-weight="700" fill="#c5ccd6">'+h(m.name.split(' ')[0])+'</text>');
+ }
+ const sh=/^shield(2|3|4|ed)?$/.exec(id);
+ if(sh){
+  const n=sh[1]==='ed'||!sh[1]?3:Number(sh[1]),cols=['#d9453a','#2d2f33','#2fa24a','#e9e4d2'];
+  let w='';for(let k=0;k<n;k++){const y=(k-(n-1)/2)*7;w+='<path d="M60 '+y*.4+'Q84 '+y+' 112 '+y+'" fill="none" stroke="'+cols[k]+'" stroke-width="4.5" stroke-linecap="round"/>';}
+  return picSvg('<rect x="0" y="-16" width="50" height="32" rx="14" fill="#33373d" stroke="#0c0d0f"/><rect x="4" y="-12" width="40" height="7" rx="3" fill="#fff" opacity=".12"/><path d="M44-15L66-11V11L44 15Z" fill="url(#pgM)" stroke="#4a545a"/><path d="M48-12L64-9M48-6L64-3M48 0L64 3M48 6L64 9" stroke="#38424a" stroke-width=".8"/>'+w+'<path d="M60 12Q80 20 112 17" fill="none" stroke="#c9d0d4" stroke-width="1.6"/><text x="30" y="30" text-anchor="middle" font-size="7" font-weight="700" fill="#c5ccd6">'+n+' cond. + shield</text>');
+ }
+ if(id==='twisted'){let a='',b='';for(let x=0;x<=110;x+=2){a+=(x?'L':'M')+x+' '+(Math.sin(x/6)*8).toFixed(1);b+=(x?'L':'M')+x+' '+(Math.sin(x/6+Math.PI)*8).toFixed(1);}
+  return picSvg('<path d="'+a+'" fill="none" stroke="#e9e4d2" stroke-width="5.5" stroke-linecap="round"/><path d="'+b+'" fill="none" stroke="#2fa24a" stroke-width="5.5" stroke-linecap="round"/>');}
+ if(id==='battery')return picSvg('<rect x="0" y="-11" width="78" height="22" rx="6" fill="#c8302b" stroke="#5a1210"/><rect x="4" y="-8" width="70" height="5" rx="2.5" fill="#fff" opacity=".25"/><path d="M78-7H92L100-14A14 14 0 1 1 100 14L92 7H78Z" fill="url(#pgM)" stroke="#4a545a"/><circle cx="104" cy="0" r="5.5" fill="#14171c"/>');
+ if(m.cat==='cable')return picSvg('<rect x="6" y="-8" width="100" height="16" rx="8" fill="#5a6168" stroke="#111"/><rect x="10" y="-6" width="92" height="4" rx="2" fill="#fff" opacity=".2"/>');
+ const hs='<rect x="4" y="-14" width="90" height="28" rx="6" fill="#1d2024" stroke="#0a0b0d"/><rect x="8" y="-12" width="82" height="7" rx="3" fill="#fff" opacity=".12"/>';
+ if(/^dr25/.test(id)||id==='hs')return picSvg(hs+'<ellipse cx="94" cy="0" rx="6" ry="14" fill="#0c0d0f" stroke="#444"/><path d="M0-4H12M0 4H12" stroke="#c0653a" stroke-width="3"/>');
+ if(id==='split'||id==='corrug'){let r='';for(let x=10;x<92;x+=7)r+='<path d="M'+x+'-14Q'+(x+3)+' 0 '+x+' 14" fill="none" stroke="#505860" stroke-width="2.4"/>';return picSvg('<rect x="4" y="-14" width="90" height="28" rx="6" fill="#23272c" stroke="#0a0b0d"/>'+r+(id==='split'?'<path d="M6 -2H92" stroke="#000" stroke-width="3"/>':'')+'<ellipse cx="94" cy="0" rx="6" ry="14" fill="#0c0d0f" stroke="#444"/>');}
+ if(id==='braid'){let r='';for(let x=-10;x<100;x+=6)r+='<path d="M'+x+' -14l12 28M'+(x+12)+' -14l-12 28" stroke="#6a7279" stroke-width="1.2"/>';return picSvg('<clipPath id="pgC"><rect x="4" y="-14" width="90" height="28" rx="6"/></clipPath><rect x="4" y="-14" width="90" height="28" rx="6" fill="#2b2f34" stroke="#0a0b0d"/><g clip-path="url(#pgC)">'+r+'</g>');}
+ if(id==='tape')return picSvg('<circle cx="46" cy="0" r="26" fill="#25282c" stroke="#0a0b0d"/><circle cx="46" cy="0" r="10" fill="#14171c" stroke="#555"/><path d="M60 22L112 22" stroke="#25282c" stroke-width="6"/><circle cx="46" cy="0" r="18" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="3"/>');
+ if(id==='boot')return picSvg('<path d="M0-8H30L50-20H90V20H50L30 8H0Z" fill="url(#pgD)" stroke="#0a0b0d"/><path d="M34-6L48-16M34 6L48 16" stroke="#fff" stroke-opacity=".15"/>');
+ if(id==='grommet')return picSvg('<circle cx="58" cy="0" r="26" fill="#1d2024" stroke="#0a0b0d"/><circle cx="58" cy="0" r="14" fill="#0c0d0f" stroke="#555"/><circle cx="58" cy="0" r="19.5" fill="none" stroke="#fff" stroke-opacity=".15" stroke-width="3"/>');
+ if(id==='ties')return picSvg('<path d="M20 20V-8A12 12 0 0 1 44-8V20" fill="none" stroke="#d8d8d0" stroke-width="5"/><rect x="38" y="-8" width="14" height="14" rx="2" fill="#e8e8e0" stroke="#777"/><path d="M60 20V-8A12 12 0 0 1 84-8V20" fill="none" stroke="#d8d8d0" stroke-width="5" opacity=".7"/>');
+ if(id==='labels')return picSvg('<rect x="14" y="-14" width="90" height="28" rx="3" fill="#f2efe4" stroke="#999"/><text x="59" y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#222">W01</text>');
+ return picSvg('<rect x="6" y="-12" width="100" height="24" rx="6" fill="#3a4046" stroke="#0a0b0d"/>');
+}
+function partPic(t){
+ const id=t.id;
+ if(id==='inj2')return picSvg('<rect x="2" y="-14" width="30" height="28" rx="4" fill="url(#pgD)" stroke="#000"/><circle cx="12" cy="-4" r="3" fill="#0c0d0f" stroke="#c9a24a"/><circle cx="12" cy="6" r="3" fill="#0c0d0f" stroke="#c9a24a"/><rect x="32" y="-6" width="12" height="12" fill="#3b4147" stroke="#111"/><rect x="42" y="-12" width="50" height="24" rx="4" fill="url(#pgM)" stroke="#3d464b"/><path d="M60-12V12M66-12V12" stroke="#4c565c"/><rect x="78" y="-13" width="6" height="26" fill="#1f8f84" stroke="#0b4f48"/><path d="M92-8L108-4V4L92 8Z" fill="url(#pgM)" stroke="#3d464b"/><path d="M110-8L116-12M110 0H117M110 8L116 12" stroke="#7fd0ff" stroke-width="1.4" stroke-linecap="round"/>');
+ if(/^coil|^d510c/.test(id)){let sp='';for(let x=76;x<110;x+=4)sp+='<path d="M'+x+' -7l3 14" stroke="#9aa6ad" stroke-width="1.6"/>';
+  return picSvg('<rect x="6" y="-18" width="64" height="36" rx="6" fill="url(#pgD)" stroke="#000"/><path d="M14-18V18M22-18V18M30-18V18" stroke="#000" stroke-opacity=".5"/><rect x="40" y="-24" width="26" height="12" rx="3" fill="#2a2e33" stroke="#000"/><circle cx="48" cy="-18" r="2" fill="#c9a24a"/><circle cx="58" cy="-18" r="2" fill="#c9a24a"/><rect x="70" y="-8" width="14" height="16" fill="#3b4147" stroke="#000"/><path d="M84-8H110V8H84Z" fill="#8c2a22" stroke="#3a0f0c"/>'+sp+'<path d="M26-12h32" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>');}
+ const cr=/^crank/.test(id),cm=/^cam/.test(id);
+ if(cr||cm){const tag=cr?(id.endsWith('g4')?'58X':'24X'):(id.endsWith('g4')?'GEN IV':'GEN III');
+  return picSvg('<path d="M0 -6H22M0 0H22M0 6H22" stroke="#444" stroke-width="3"/><rect x="0" y="-12" width="14" height="24" rx="3" fill="url(#pgD)" stroke="#000"/><rect x="24" y="-9" width="56" height="18" rx="5" fill="url(#pgD)" stroke="#000"/><rect x="44" y="-20" width="20" height="40" rx="5" fill="url(#pgM)" stroke="#3d464b"/><circle cx="54" cy="-13" r="3" fill="#14171c"/><rect x="80" y="-6" width="26" height="12" rx="3" fill="url(#pgM)" stroke="#3d464b"/><rect x="104" y="-4" width="6" height="8" fill="'+(cr?'#c8302b':'#2f9a45')+'"/><text x="40" y="32" text-anchor="middle" font-size="7" font-weight="700" fill="#c5ccd6">'+(cr?'CRANK ':'CAM ')+tag+'</text>');}
+ return '';
+}
 function pickerPic(t){
+ const sp=partPic(t);if(sp)return sp;
  if(t.circ||/HD30|MS3476|circular|^bulk/i.test((t.name||'')+(t.sub||'')+t.id))return '<svg viewBox="-4 -35 122 70">'+art.hardware(t.fam,t.id)+'</svg>';
  if(t.id==='dtm4_shift'){let o='<rect x="2" y="-20" width="34" height="40" rx="6" fill="#23272d" stroke="#59616c" stroke-width="2"/><rect x="6" y="-14" width="26" height="28" rx="3" fill="#8f8a78" stroke="#4a463c"/>'+[[12,-5],[26,-5],[12,5],[26,5]].map(d=>'<circle cx="'+d[0]+'" cy="'+d[1]+'" r="2.4" fill="#14171a" stroke="#c9a24a"/>').join('');return '<svg viewBox="-4 -35 46 70">'+o+'</svg>';}
  if(/^canhub/.test(t.id)){const n=t.id==='canhub6'?6:4,w=n===6?18:26;let o='<rect x="2" y="-20" width="'+(n*w+8)+'" height="40" rx="6" fill="#23272d" stroke="#59616c" stroke-width="2"/>';for(let k=0;k<n;k++){const x=6+k*w;o+='<rect x="'+x+'" y="-14" width="'+(w-4)+'" height="28" rx="3" fill="#8f8a78" stroke="#4a463c"/>'+[[.28,-5],[.72,-5],[.28,5],[.72,5]].map(d=>'<circle cx="'+(x+d[0]*(w-4)).toFixed(1)+'" cy="'+d[1]+'" r="2.4" fill="#14171a" stroke="#c9a24a"/>').join('');}return '<svg viewBox="-4 -35 122 70">'+o+'</svg>';}
@@ -2091,7 +2133,10 @@ function pickerPic(t){
 function libTiles(){
  const L=root.WF_LIB,lib=view.lib||{},all=allParts();
  const r=L.search(all,lib.q||'',lib.cat||'');
- return r.map(t=>'<button type="button" class="lw-tile'+(view.dlg&&view.dlg.type===t.id?' sel':'')+'" data-fbx="libPick" data-type="'+h(t.id)+'"><span class="lw-pic">'+pickerPic(t)+'</span><b>'+h(t.pn||t.name)+'</b><small>'+h(t.pn?t.name:(t.sub||''))+'</small><em>'+(t.pins||[]).length+' cavities'+(t.sub&&t.pn?' · '+h(t.sub):'')+'</em></button>').join('')||'<p class="lw-none">No match. Try another word.</p>';
+ const mats=L.searchMats(lib.q||'',lib.cat||'');
+ const matTiles=mats.map(m=>'<button type="button" class="lw-tile" data-fbx="libMat" data-id="'+h(m.id)+'"><span class="lw-pic">'+matPic(m)+'</span><b>'+h(m.name)+'</b><small>'+h(L.catName(m.cat))+'</small><em>'+h(m.desc)+'</em></button>').join('');
+ const partTiles=r.map(t=>'<button type="button" class="lw-tile'+(view.dlg&&view.dlg.type===t.id?' sel':'')+'" data-fbx="libPick" data-type="'+h(t.id)+'"><span class="lw-pic">'+pickerPic(t)+'</span><b>'+h(t.pn||t.name)+'</b><small>'+h(t.pn?t.name:(t.sub||''))+'</small><em>'+(t.pins||[]).length+' cavities'+(t.sub&&t.pn?' · '+h(t.sub):'')+'</em></button>').join('');
+ return partTiles+matTiles||'<p class="lw-none">No match. Try another word.</p>';
 }
 function dlgMarkup(){
  if(!view.dlg||view.page!=='design')return '';
@@ -2102,7 +2147,7 @@ function dlgMarkup(){
   '<div class="lw-lbl">MAIN PART</div><button type="button" class="lw-main'+(t?' has':'')+'" data-fbx="libOpen">'+(t?'<span class="lw-pic">'+pickerPic(t)+'</span><span><b>'+h(t.pn||t.name)+'</b><small>'+h(t.name)+'</small></span>':'<span>Select Main Part</span>')+'</button>'+
   '<div class="lw-foot"><button type="button" data-fbx="dlgCancel">Cancel</button><button type="button" class="pri" data-fbx="dlgAdd"'+(t?'':' disabled')+'>+ Add Part</button></div></div></div>';
  if(view.libOpen){
-  const lib=view.lib||(view.lib={q:'',cat:''}),all=allParts(),cnt=c=>all.filter(t=>!c||root.WF_LIB.catOf(t)===c).length;
+  const lib=view.lib||(view.lib={q:'',cat:''}),all=allParts(),cnt=c=>all.filter(t=>!c||root.WF_LIB.catOf(t)===c).length+(c==='cable'||c==='protect'?root.WF_LIB.searchMats('',c).length:0);
   out+='<div class="lw-modal lw-modal2" data-lw-modal><div class="lw-lib" role="dialog" aria-label="Select part to use"><div class="lw-lh"><div><h3>Select Part to Use</h3><small>Loomwright library</small></div><input id="lwQ" type="search" placeholder="Part number, manufacturer, series, gauge..." value="'+h(lib.q||'')+'" autocomplete="off"><button type="button" class="lw-x" data-fbx="libClose" aria-label="Close">×</button></div><div class="lw-lbody"><nav>'+
    ['',...root.WF_LIB.CATS.map(c=>c[0])].map(c=>'<button type="button" class="'+((lib.cat||'')===c?'on':'')+'" data-fbx="libCat" data-cat="'+c+'">'+h(c?root.WF_LIB.catName(c):'All')+'<i>'+cnt(c)+'</i></button>').join('')+'</nav><div class="lw-grid" id="lwGrid">'+libTiles()+'</div></div></div></div>';
  }
@@ -2658,6 +2703,7 @@ document.addEventListener('click',e=>{
  if(action==='libOpen'){view.libOpen=true;view.lib=view.lib||{q:'',cat:''};render();setTimeout(()=>$('lwQ')?.focus(),30);return;}
  if(action==='libClose'){view.libOpen=false;render();return;}
  if(action==='libCat'){view.lib=view.lib||{q:''};view.lib.cat=button.dataset.cat||'';render();return;}
+ if(action==='libMat'){toast('Wire, cable and coverings are chosen in the wire and branch panels. This page is a picture reference.');return;}
  if(action==='libPick'){if(view.dlg)view.dlg.type=button.dataset.type;view.libOpen=false;render();return;}
  if(action==='dlgAdd'){const d=view.dlg;if(!d||!d.type)return;view.placing=d.type;view.placeName=(d.name||'').trim();view.placeDesc=(d.desc||'').trim();view.home=false;view.dlg=null;view.libOpen=false;view.chosen=null;view.mode='select';render();toast('Tap the canvas to place it.');return;}
  if(action==='dismiss'){view.run=null;view.cav=null;view.wsel=null;view.wdraft=null;view.panel=null;view.chosen=null;view.placing=null;view.origin=null;view.mode='select';render();return;}
