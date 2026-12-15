@@ -165,3 +165,7 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - Wire editor: Load (A) and Fuse (A). Export for manufacturer page (and BOM page): "Power budget and wire checks" table, total load through fuse/relay boards, 25% headroom, suggested main fuse from standard sizes.
 - Ratings: SAE J1128 PVC primary wire 80C max-amps from US Plastic spec sheet NP3740 (18/16/14/12/10 AWG only = 13/15/17/25/30 A). Other gauges say "No source". Default derate 20% (engine bay, per Nassau National Cable guidance), editable (graph.derate).
 - Load/fuse values are NOT filled in the example (no sourced currents).
+
+## v0.86-connector-look
+- Library tiles and picker pictures use a dark background. DT/DTM pictures: dark housing, orange wedgelock, cavity numbers, gloss and shadow. Weather-Pack/Metri-Pack style get a green seal.
+- Still to do: per-shell HD30 pictures, terminal/wire-end finishes art.
