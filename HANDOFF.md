@@ -174,3 +174,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 - Library window lists wire/cable/protection materials (reference only, picked in wire/branch panels) with pictures. New pictures: TXL/GXL/SXL/M22759, shielded 2/3/4 + generic, twisted pair, battery cable, coverings, injector (inj2), ignition coils (coil*/d510c), crank/cam sensors.
 - Added generic DTM 2/3/4/6/8/12 and DTP 2/4 families (housing P/N verify). DTM art still the same as DT.
 - Still no pictures for: relays, fuse boxes, ECUs, other sensors, Molex/Maven/HD30 variants.
+
+## v0.88-vault-fix
+- Project Vault limit 16 -> 40; when full, autosave drops the oldest empty/"Untitled" save instead of failing. Named projects are never dropped.
