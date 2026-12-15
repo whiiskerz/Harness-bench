@@ -160,3 +160,8 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.84-splice-art
 - Splice parts now draw as a crimp barrel, not a ring terminal. Ring terminals remain only on studs/ring parts.
+
+## v0.85-power-checks
+- Wire editor: Load (A) and Fuse (A). Export for manufacturer page (and BOM page): "Power budget and wire checks" table, total load through fuse/relay boards, 25% headroom, suggested main fuse from standard sizes.
+- Ratings: SAE J1128 PVC primary wire 80C max-amps from US Plastic spec sheet NP3740 (18/16/14/12/10 AWG only = 13/15/17/25/30 A). Other gauges say "No source". Default derate 20% (engine bay, per Nassau National Cable guidance), editable (graph.derate).
+- Load/fuse values are NOT filled in the example (no sourced currents).

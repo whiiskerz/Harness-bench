@@ -508,6 +508,29 @@ const bomHeaders=['Category','Item','Part / size','Quantity','Unit','With waste'
 function table(headers,rows){
  return '<div class="tw"><table><thead><tr>'+headers.map(v=>'<th>'+h(v)+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
 }
+/* Wire ratings: SAE J1128 PVC primary wire, 80 C, "Max. amps" column of the US Plastic spec sheet NP3740
+   https://www.usplastic.com/catalog/files/specsheets/PrimaryWireSpecSheet_NP3740.pdf . Other sizes are not sourced, so they are not checked. */
+const AMPACITY={18:13,16:15,14:17,12:25,10:30},FUSE_SIZES=[3,5,7.5,10,15,20,25,30,40,50,60,70,80,100,125,150,200];
+function powerChecks(g){
+ const d=Number(g.derate??20),k=1-d/100,rows=[];let total=0;
+ for(const w of S.wires){if(!(w.amps>0||w.fuse>0))continue;
+  const base=AMPACITY[w.awg],cap=base?base*k:null,msgs=[];
+  if(!w.awg)msgs.push('Set a gauge');else if(!base)msgs.push('No sourced rating for '+w.awg+' AWG');
+  if(cap&&w.amps>cap)msgs.push('Load is above the derated wire rating');
+  if(cap&&w.fuse>cap)msgs.push('Fuse is larger than the derated wire rating');
+  if(w.amps>0&&w.fuse>0&&w.fuse<w.amps*1.25)msgs.push('Fuse is under load x 1.25');
+  if(w.amps>0&&!w.fuse)msgs.push('No fuse size set');
+  const loadIn=[w.a,w.b].some(e=>/^(rtmr|fuse|pdb|relay)/.test(part(e.p)?.t||''));if(w.amps>0&&loadIn)total+=Number(w.amps);
+  rows.push({w,base,cap,msgs});}
+ const need=total*1.25,main=FUSE_SIZES.find(x=>x>=need)||null;
+ return {rows,total,need,main,d};
+}
+function powerSection(g,forPrint){
+ const c=powerChecks(g);
+ const tr=c.rows.map(r=>'<tr><td>'+h(wireName(r.w))+'<small>'+h(endName(r.w.a))+' → '+h(endName(r.w.b))+'</small></td><td>'+h(r.w.awg||'TBD')+'</td><td>'+(r.cap?num(r.base)+' / '+num(Math.round(r.cap*10)/10):'No source')+'</td><td>'+h(r.w.amps||'TBD')+'</td><td>'+h(r.w.fuse||'TBD')+'</td><td>'+(r.msgs.length?r.msgs.map(m=>'<span class="fb-warn">'+h(m)+'</span>').join('<br>'):'OK')+'</td></tr>');
+ return '<section class="fb-output"><h3>Power budget and wire checks</h3><p class="fb-subtitle">Enter Load (A) and Fuse (A) in each wire. Ratings are SAE J1128 PVC primary wire at 80 °C from a published spec sheet (18 to 10 AWG only), reduced by a '+h(c.d)+'% derate.</p>'+(forPrint?'':'<div class="fb-unit">'+field('Wire-rating derate (%)','fbDerate2',c.d)+btn('derateSave','Save derate')+'</div>')+'<p class="fb-subtitle"> Guide only: confirm against your wire maker and your fuse and relay data.</p>'+
+ (c.rows.length?table(['Wire','AWG','Rating / derated (A)','Load (A)','Fuse (A)','Check'],tr)+'<p><b>Total load through fuse/relay boards:</b> '+num(c.total)+' A'+(c.total?' · with 25% headroom '+num(Math.round(c.need*10)/10)+' A · suggested main fuse '+(c.main?c.main+' A':'above 200 A')+' (check the feed wire rating)':'')+'</p>':'<p class="muted">No loads entered yet. Open a wire and fill in Load (A) and Fuse (A).</p>')+'</section>';
+}
 function output(g,report,forPrint=false){
  const list=report.rows.map(displayCut).filter(r=>forPrint||!view.query||[wireName(r.w),r.w.id,endName(r.w.a),endName(r.w.b)].join(' ').toLowerCase().includes(view.query));
  const wires=list.map(r=>'<tr><td>'+(forPrint?h(wireName(r.w)):'<button type="button" data-fb="trace" data-wire="'+h(r.w.id)+'">'+h(wireName(r.w))+'</button>')+'<small>'+h(endName(r.w.a))+' → '+h(endName(r.w.b))+'</small></td><td>'+h(r.w.awg)+' / '+h(r.w.color)+'</td><td>'+h(r.route?.map(s=>s.id).join(' → ')||'—')+'</td><td>'+num(r.run)+'</td><td>'+num(r.cut)+'</td><td>'+h(r.status)+'</td></tr>');
@@ -516,7 +539,7 @@ function output(g,report,forPrint=false){
  return '<section class="fb-output"><h3>Branch schedule</h3>'+table(['ID','Label','Length (in)','Covering','Sleeve ID (mm)','Wires','Bundle OD (mm)'],branches)+'</section>'+
  '<section class="fb-output"><h3>Wire cut list</h3><p class="fb-subtitle">Complete measured routes use the branch sum plus both end allowances and the service loop. An entered wire length takes precedence.</p>'+
  (forPrint?'':input('Find circuit','fbQuery',view.query,'Signal, endpoint or wire ID'))+table(['Circuit','AWG / color','Branch route','Run (in)','Cut (in)','Status'],wires)+'</section>'+
- '<section class="fb-output"><h3>Material schedule</h3><p class="fb-subtitle">Measured material totals include '+h(g.waste)+'% waste. Pending rows count wires or branches without adding any length.</p>'+table(bomHeaders,bom)+'</section>';
+ powerSection(g,forPrint)+'<section class="fb-output"><h3>Material schedule</h3><p class="fb-subtitle">Measured material totals include '+h(g.waste)+'% waste. Pending rows count wires or branches without adding any length.</p>'+table(bomHeaders,bom)+'</section>';
 }
 function pins(n){
  const p=part(n.partId),t=p&&T[p.t];
@@ -588,7 +611,7 @@ function sidebar(g,report){
  return '<h3>Inspector</h3>'+(n?nodeInspector(n):seg?branchInspector(seg):'<p class="muted">Select a connector or cable to inspect it. Drag a port to another port to route a cable.</p>')+
  '<details '+(!n&&!seg?'open':'')+'><summary>Place component</summary>'+select('Unplaced schematic component','fbPart',option('','Choose component')+choices.map(p=>option(p.id,p.name)).join(''))+btn('place','Place at view center')+select('Power hardware','fbHardware',powerHardware.map(t=>option(t,T[t].name)).join(''))+btn('addHardware','Add hardware')+'</details>'+
  '<details '+(traced?'open':'')+'><summary>Trace a circuit</summary>'+select('Schematic wire','fbTrace',option('','No highlight')+wires)+(traced?'<p class="muted">'+h(endName(traced.w.a))+' → '+h(endName(traced.w.b))+'</p><p>'+h(displayCut(traced).status)+'</p>'+field('Measured wire OD (mm)','fbOD',g.od[view.trace],'Approximate from gauge')+'<div class="fb-actions">'+btn('od','Save OD')+btn('schematicWire','Edit wiring')+'</div>'+bulkheadSelection(traced.w):'')+'</details>'+
- '<details><summary>Cut allowances</summary>'+field('Allowance per end (in)','fbAllowance',g.allowance)+field('Service loop per wire (in)','fbSlack',g.slack)+field('Material waste (%)','fbWaste',g.waste)+btn('settings','Save allowances')+'<p class="muted">The bundle model uses 65% packing by default. Verify insulation OD, sleeve fit and boot fit on the bench.</p></details>';
+ '<details><summary>Cut allowances</summary>'+field('Allowance per end (in)','fbAllowance',g.allowance)+field('Service loop per wire (in)','fbSlack',g.slack)+field('Material waste (%)','fbWaste',g.waste)+field('Wire-rating derate (%)','fbDerate',g.derate??20)+btn('settings','Save allowances')+'<p class="muted">The bundle model uses 65% packing by default. Verify insulation OD, sleeve fit and boot fit on the bench.</p></details>';
 }
 const powerHardware=['relay4','relay','rp4','rp5','dual','e90leash1','fuse6'];
 function placeHardware(g,t,name,x,y,sx,sy){
@@ -1216,7 +1239,7 @@ function shopPanel(g,report){
   '<p>One drawing PDF and one wire CSV. Each connector shows its housing part number and each cable run shows the length you entered. Anything not entered or not verified prints as TBD.</p>'+
   '<div class="fb-actions"><button type="button" class="fb-primary" data-fb="shopPdf">Download drawing PDF</button><button type="button" class="fb-primary" data-fb="shopCsv">Download wire CSV</button>'+btn('bom','Download BOM CSV')+'</div>'+
   '<h4>'+m.parts.length+' connectors · '+m.segments.length+' cable runs · '+m.rows.length+' wires</h4>'+
-  '<h4>Carried into the quote as TBD</h4>'+(m.notes.length?'<ul>'+m.notes.map(t=>'<li>'+h(t)+'</li>').join('')+'</ul>':'<p>Nothing open.</p>')+'</div>';
+  '<h4>Carried into the quote as TBD</h4>'+(m.notes.length?'<ul>'+m.notes.map(t=>'<li>'+h(t)+'</li>').join('')+'</ul>':'<p>Nothing open.</p>')+powerSection(g,false)+'</div>';
 }
 function bundleLoom(g){
  let n=0;
@@ -1407,7 +1430,7 @@ function wireEditor(g,w){
   '<div class="ds-ends"><div><small>From</small><b>'+h(endWho(w.a))+'</b></div><span aria-hidden="true">→</span><div><small>To</small><b>'+h(endWho(w.b))+'</b></div></div>'+'<div class="fb-actions">'+(contTarget(w)?btn('contMate','Continue from mate','fb-primary'):'')+(graph().segments.some(x=>x.id===view.chosen?.id)?btn('editRun','Cable run: length + breakout'):'')+'</div>'+(mate?'<p>Mate continuation: '+h(mate.p.name)+' · '+h(T[mate.p.t].pins[mate.i]?.p)+' (assumed)</p>':'')+(w.wfSuggested||w.auditStatus==='unverified'?'<p class="ds-assume"><b>Suggested, not verified.</b> Gauge, color and destination are planning values. Unknown details stay TBD.</p>':'')+(mateNote(w)?'<p class="ds-assume"><b>Mate assumption.</b> '+h(mateNote(w))+'</p>':'')+
   '<div class="fb-unit">'+input('Wire ID','weId',w.wid||'','W01')+input('Circuit','weSig',w.sig||'','Circuit name')+'</div>'+
   '<div class="fb-unit">'+'<label>Color<input id="weColor" list="weColors" value="'+h(baseOf(w.color))+'" placeholder="TBD"></label><datalist id="weColors">'+Object.keys(typeof COLORS!=='undefined'?COLORS:{}).filter(k=>k.length===3).map(k=>'<option value="'+k+'">').join('')+'</datalist>'+input('Stripe','weStripe',stripeOf(w.color),'None')+'</div>'+
-  '<div class="fb-unit">'+field('Gauge (AWG)','weAwg',w.awg||'','TBD','1')+field('Measured length (in)','weLen',w.len||'','TBD')+'</div>'+
+  '<div class="fb-unit">'+field('Gauge (AWG)','weAwg',w.awg||'','TBD','1')+field('Measured length (in)','weLen',w.len||'','TBD')+'</div>'+'<div class="fb-unit">'+field('Load current (A)','weAmps',w.amps||'','TBD')+field('Fuse size (A)','weFuse',w.fuse||'','TBD')+'</div>'+
   '<div>'+select('Loom','weLoom',option('','None',w.loom)+(S.looms||[]).map(l=>option(l.id,(l.ref?l.ref+' · ':'')+l.name,w.loom)).join(''))+'</div>'+(w.tw?'<p>Twisted pair · '+h(w.tw)+'</p>':'')+(w.wfShield?'<p>'+h(w.wfShield.part)+'</p>':'')+(w.auditNotes?'<p class="ds-assume">'+h(w.auditNotes)+'</p>':'')+'<details class="ds-endpoints"><summary>Edit endpoints</summary>'+endSel('a',d.a)+endSel('b',d.b)+'</details>'+
   '<div class="fb-actions">'+btn('wireSave','Save wire','fb-primary')+btn('loomEdit','Loom')+btn('wireTrace','Trace')+btn('wireSwap','Swap ends')+btn('wireDelete','Delete')+'</div><p role="status" id="weStatus"></p>'+trace+'</aside>';
 }
@@ -1416,6 +1439,7 @@ function saveWire(g,w){
  const awgRaw=get('weAwg'),awg=Number(awgRaw||0);
  if(awgRaw&&(!Number.isInteger(awg)||awg<1||awg>40)){$('weStatus').textContent='Gauge must be 1 to 40 AWG, or blank.';return false;}
  const lenRaw=get('weLen');if(lenRaw&&!(Number(lenRaw)>0)){$('weStatus').textContent='Length must be above 0, or blank.';return false;}
+ const ampsRaw=get('weAmps'),fuseRaw=get('weFuse');if((ampsRaw&&!(Number(ampsRaw)>0))||(fuseRaw&&!(Number(fuseRaw)>0))){$('weStatus').textContent='Load and fuse must be above 0, or blank.';return false;}
  const ends={a:{p:Number(get('weAP')),i:Number(get('weAI')),s:$('weAS')?get('weAS'):undefined},b:{p:Number(get('weBP')),i:Number(get('weBI')),s:$('weBS')?get('weBS'):undefined}};
  for(const k of ['a','b']){const e=ends[k],p=part(e.p);if(!p||!T[p.t].pins[e.i]){$('weStatus').textContent='Choose a cavity for each end.';return false;}
   if(!T[p.t].bulk)delete e.s;
@@ -1425,7 +1449,7 @@ function saveWire(g,w){
  if(id&&S.wires.some(x=>x!==w&&x.wid===id)){$('weStatus').textContent='Wire ID '+id+' is already used.';return false;}
  const color=(get('weColor').trim().toUpperCase()+(get('weStripe').trim()?'/'+get('weStripe').trim().toUpperCase():'')).replace(/^\//,'');
  mutate(g=>{
-  Object.assign(w,{loom:Number(get('weLoom'))||null,wid:id,sig:get('weSig').trim(),color,awg:awgRaw?awg:0,len:lenRaw?Number(lenRaw):0,a:ends.a,b:ends.b});
+  Object.assign(w,{loom:Number(get('weLoom'))||null,wid:id,sig:get('weSig').trim(),color,awg:awgRaw?awg:0,len:lenRaw?Number(lenRaw):0,amps:ampsRaw?Number(ampsRaw):0,fuse:fuseRaw?Number(fuseRaw):0,a:ends.a,b:ends.b});
   const an=g.nodes.find(n=>n.partId===w.a.p),bn=g.nodes.find(n=>n.partId===w.b.p);
   if(an&&bn&&path(g,an.id,bn.id)===null)addSegment(g,an.id,bn.id);
  });
@@ -2147,7 +2171,7 @@ function connectionsView(g,report){
 }
 function studioReport(page,r,g){
  const rows=page==='studioBom'?materials(g,r).map(v=>[v.kind,v.name,v.variant,num(v.qty),v.unit,v.status]):r.rows.map(displayCut).map(v=>[wireName(v.w),endName(v.w.a),endName(v.w.b),(v.w.awg?v.w.awg+' AWG':'AWG TBD')+' · '+(v.w.color||'color TBD'),v.run==null?'TBD':num(v.run),v.cut==null?'TBD':num(v.cut),v.status]);
- return table(page==='studioBom'?['Category','Part','Specification','Qty','Unit','Status']:['Wire','From','To','Wire','Measured (in)','Cut (in)','Status'],rows.map(cols=>'<tr>'+cols.map(c=>'<td>'+h(c)+'</td>').join('')+'</tr>'));
+ return (page==='studioCuts'?'':powerSection(g,false))+table(page==='studioBom'?['Category','Part','Specification','Qty','Unit','Status']:['Wire','From','To','Wire','Measured (in)','Cut (in)','Status'],rows.map(cols=>'<tr>'+cols.map(c=>'<td>'+h(c)+'</td>').join('')+'</tr>'));
 }
 
 function render(){
@@ -2628,6 +2652,7 @@ document.addEventListener('click',e=>{
  if(action==='projBack'){view.home=false;render();return;}
  if(action==='openSaved'){const id=button.dataset.id;if(root.WFPro?.loadNamed(id)){view.home=false;view.cam=null;view.chosen=null;S.tab='formboard';render();}return;}
  if(action==='loadInjEx'){loadInjectorExample();return;}
+ if(action==='derateSave'){const v=val('fbDerate2');if(v===''||!(Number(v)>=0&&Number(v)<=90))return toast('Derate must be 0 to 90 %.');return mutate(g=>{g.derate=Number(v);});}
  if(action==='parts'){view.panel=null;view.placing=null;view.dlg={name:'',desc:'',type:null};view.libOpen=false;render();setTimeout(()=>$('lwName')?.focus(),30);return;}
  if(action==='dlgCancel'){view.dlg=null;view.libOpen=false;render();return;}
  if(action==='libOpen'){view.libOpen=true;view.lib=view.lib||{q:'',cat:''};render();setTimeout(()=>$('lwQ')?.focus(),30);return;}
@@ -2804,7 +2829,7 @@ if(action==='connPick'){const w=S.wires.find(x=>String(x.id)===button.dataset.id
  if(action==='settings'){
   const allowance=numeric('fbAllowance',true),slack=numeric('fbSlack',true),waste=numeric('fbWaste',true);
   if([allowance,slack,waste].includes(null))return toast('Enter nonnegative allowances and waste.');
-  return mutate(g=>Object.assign(g,{allowance,slack,waste}));
+  const derate=$('fbDerate')?numeric('fbDerate',true):20;if(derate===null||derate>90)return toast('Derate must be 0 to 90 %.');return mutate(g=>Object.assign(g,{allowance,slack,waste,derate}));
  }
  if(action==='od'&&view.trace){
   const od=numeric('fbOD');
