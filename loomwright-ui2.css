@@ -92,7 +92,7 @@ path.fb-node-mark[stroke="#2f6bff"]{stroke:#2f6bff!important;stroke-dasharray:no
 .lw-main{display:flex;align-items:center;gap:12px;justify-content:center;width:100%;min-height:84px;margin-top:6px;background:#111318;color:#9aa3b2;border:1.5px dashed #3a3f4b;border-radius:10px;cursor:pointer;font:14px Inter,system-ui,sans-serif}
 .lw-main.has{justify-content:flex-start;padding:8px 12px;border-style:solid;color:#e8eaf0;text-align:left}
 .lw-main small{display:block;color:#8d95a5}
-.lw-pic{display:block;background:#fff;border-radius:8px}
+.lw-pic{display:block;background:radial-gradient(ellipse at 50% 35%,#2c323c,#14171c 75%);border-radius:8px}
 .lw-main .lw-pic{width:96px;height:62px;flex:none}
 .lw-pic svg{width:100%;height:100%;display:block}
 .lw-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
