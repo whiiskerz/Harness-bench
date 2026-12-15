@@ -6,7 +6,7 @@
 (()=>{
 'use strict';
 const PREFIX='wireforge-vault-v1:', INDEX='wireforge-vault-index-v1';
-const MAX_SAVES=16, MAX_IMPORT=8*1024*1024;
+const MAX_SAVES=40, MAX_IMPORT=8*1024*1024;
 const $=id=>document.getElementById(id);
 const escText=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','"':'&quot;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -60,6 +60,11 @@ function saveNamed({asNew=false,name}={}){
   const current=projectId(),rows=snapshotList();
   const present=rows.find(x=>x.id===current);
   const id=(!asNew&&present)?current:newId();
+  if(!present&&rows.length>=MAX_SAVES){
+   // Make room by dropping the oldest empty or "Untitled" autosave. Named projects are never dropped.
+   const junk=rows.filter(x=>x.id!==current&&(!(x.parts||x.wires)||/^untitled/i.test(x.name))).sort((a,b)=>String(a.updatedAt||'').localeCompare(String(b.updatedAt||'')))[0];
+   if(junk){setList(rows.filter(x=>x.id!==junk.id));try{localStorage.removeItem(PREFIX+junk.id)}catch{}rows.splice(rows.findIndex(x=>x.id===junk.id),1)}
+  }
   if(!present&&rows.length>=MAX_SAVES)throw new Error('Project Vault is full ('+MAX_SAVES+' saves). Export/delete an old project first.');
   const label=nameClean(name||(asNew?'':present?.name)||metaName());
   if(!label)throw new Error('Enter a project name');
