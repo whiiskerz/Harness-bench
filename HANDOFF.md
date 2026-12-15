@@ -157,3 +157,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 ## v0.83-single-example
 - Only one example is shown to users: "8 injectors + 8 coils" (61-way LS example). The HD30 / dual-HD30 / generic starter demos are hidden from the picker and Design actions menu (loader code and `#dsDemoSelect` values kept for tests).
 - The 5V and sensor-ground splices have no ring terminal. The only ring terminal in the example is the single engine-ground star -> rear-head stud.
+
+## v0.84-splice-art
+- Splice parts now draw as a crimp barrel, not a ring terminal. Ring terminals remain only on studs/ring parts.
