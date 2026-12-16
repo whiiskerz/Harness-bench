@@ -166,12 +166,13 @@ if(td&&td.circ&&typeof WF_MS3476!=='undefined'){
  }
  if(family==='pwr')return '<rect x="0" y="-17" width="62" height="34" rx="4" fill="url(#fb-module)" stroke="#25333a"/><path d="M14-5H50M14 0H50M14 5H50" stroke="#b59a68" stroke-width="2"/><rect x="53" y="-13" width="9" height="26" rx="2" fill="#7f3734"/>';
  if(family==='dt'||family==='dtm'||family==='dtp'){
-  const sc=family==='dtm'?.82:family==='dtp'?1.12:1;
+  const sc=family==='dtm'?.82:family==='dtp'?1.12:1,sy=family==='dtp'?1.3:1;
   const g='<defs><linearGradient id="dtG" x2="0" y2="1"><stop offset="0" stop-color="#b9c0c4"/><stop offset=".45" stop-color="#8e979d"/><stop offset="1" stop-color="#5d666c"/></linearGradient><linearGradient id="dtB" x2="0" y2="1"><stop offset="0" stop-color="#3b3f44"/><stop offset=".5" stop-color="#16181b"/><stop offset="1" stop-color="#050607"/></linearGradient></defs>';
-  return '<g transform="scale('+sc+')">'+g+
+  const latch=family==='dtm'?'<path d="M30-15V-19H52V-15" fill="#9aa3a8" stroke="#3a4247" stroke-width="1.2"/><rect x="36" y="-22" width="10" height="4" rx="1" fill="#d2d8db" stroke="#3a4247" stroke-width=".6"/>':family==='dtp'?'<path d="M28-15V-20L33-24H54L58-20V-12M28 15V20L33 24H54L58 20V12" fill="none" stroke="#7d878d" stroke-width="3.2" stroke-linejoin="round"/>':'<path d="M28-15V-20L33-24H54L58-20V-12" fill="none" stroke="#7d878d" stroke-width="3.2" stroke-linejoin="round"/><path d="M33-24H54" stroke="#d2d8db" stroke-width="1.2"/>';
+  return '<g transform="scale('+sc+' '+sc*sy+')">'+g+
   '<path d="M0-7H10C16-7 20-12 26-12V12C20 12 16 7 10 7H0Z" fill="url(#dtB)" stroke="#000"/><path d="M3-5H12C16-5 20-9 24-9.5" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.6" stroke-linecap="round"/>'+
   '<path d="M24-15H46L50-12H64V12H50L46 15H24Z" fill="url(#dtG)" stroke="#3a4247"/><path d="M26-13H45M26 13H45" stroke="#fff" stroke-opacity=".45"/><rect x="50" y="-9" width="14" height="18" rx="2" fill="#a3acb1" stroke="#3a4247" stroke-opacity=".7"/>'+
-  '<path d="M28-15V-20L33-24H54L58-20V-12" fill="none" stroke="#7d878d" stroke-width="3.2" stroke-linejoin="round"/><path d="M33-24H54" stroke="#d2d8db" stroke-width="1.2"/>'+
+  latch+
   '<rect x="52" y="-5" width="3" height="10" fill="#d9532a" stroke="#6b230f" stroke-width=".6"/>'+
   '<path d="M64-6V6" stroke="#2a2f33" stroke-width="2"/></g>';
  }

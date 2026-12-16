@@ -189,3 +189,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.92 – label spacing
 - Part name / part number lines under connectors spaced 14px and moved down 4-5px to stop overlap.
+
+## v0.93 – DTM / DTP art
+- DTM: small flat latch tab. DTP: taller body with top and bottom latch bars. DT unchanged.
