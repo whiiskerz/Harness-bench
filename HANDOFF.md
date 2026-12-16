@@ -186,3 +186,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.91 – cavity wire colours
 - DT/DTM/DTP connector faces now show a dot per cavity, filled with the colour of the wire in it (empty = dark). `cavDots()` in `wireforge-formboard.js`.
+
+## v0.92 – label spacing
+- Part name / part number lines under connectors spaced 14px and moved down 4-5px to stop overlap.
