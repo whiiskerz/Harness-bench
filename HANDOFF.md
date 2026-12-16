@@ -192,3 +192,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.93 – DTM / DTP art
 - DTM: small flat latch tab. DTP: taller body with top and bottom latch bars. DT unchanged.
+
+## v0.94 – elbow boots
+- Boot field containing "90", "elbow", "right angle" or "angled" draws a 90-degree boot. Other names draw the straight boot.
