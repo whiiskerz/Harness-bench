@@ -177,3 +177,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.88-vault-fix
 - Project Vault limit 16 -> 40; when full, autosave drops the oldest empty/"Untitled" save instead of failing. Named projects are never dropped.
+
+## v0.89-dt-side
+- Canvas art for DT/DTM/DTP is now a side view: tapered black boot, grey shaded housing with latch arm and orange wedge tab. DTM drawn at 82%, DTP at 112%.
