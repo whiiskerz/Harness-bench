@@ -165,7 +165,16 @@ if(td&&td.circ&&typeof WF_MS3476!=='undefined'){
   return '<path d="M0-8H12L19-16H27V16H19L12 8H0Z" fill="url(#fb-rubber)" stroke="#151c20"/><rect x="20" y="'+(-h/2-5)+'" width="'+(w+12)+'" height="'+(h+10)+'" rx="5" fill="url(#fb-module)" stroke="#1c272b" stroke-width="1.7"/><rect x="29" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="3" fill="#182126" stroke="#98a5a8"/>'+cav+'<path d="M23 '+(-h/2-7)+'h12v-4h24v4h12" fill="none" stroke="#b4a16d" stroke-width="2"/><path d="M24 '+(h/2+7)+'H'+(w+25)+'" stroke="#7b898d" stroke-width="2"/>';
  }
  if(family==='pwr')return '<rect x="0" y="-17" width="62" height="34" rx="4" fill="url(#fb-module)" stroke="#25333a"/><path d="M14-5H50M14 0H50M14 5H50" stroke="#b59a68" stroke-width="2"/><rect x="53" y="-13" width="9" height="26" rx="2" fill="#7f3734"/>';
- if(family==='dt'||family==='dtm'||family==='dtp')return '<path d="M0-10H14L20-16H48V16H20L14 10H0Z" fill="url(#fb-shell)" stroke="#45555e"/><path d="M46-15H58L64-10V10L58 15H46Z" fill="url(#fb-shell)" stroke="#47545c"/><path d="M17-14V-23H30L35-18H49V-14" fill="none" stroke="#65767c" stroke-width="3"/><path d="M23-11H45M23 11H45M8-8V8M54-12V12" fill="none" stroke="#e5eff0" stroke-opacity=".6"/><path d="M61-10V10" stroke="#bf764a" stroke-width="2"/>';
+ if(family==='dt'||family==='dtm'||family==='dtp'){
+  const sc=family==='dtm'?.82:family==='dtp'?1.12:1;
+  const g='<defs><linearGradient id="dtG" x2="0" y2="1"><stop offset="0" stop-color="#b9c0c4"/><stop offset=".45" stop-color="#8e979d"/><stop offset="1" stop-color="#5d666c"/></linearGradient><linearGradient id="dtB" x2="0" y2="1"><stop offset="0" stop-color="#3b3f44"/><stop offset=".5" stop-color="#16181b"/><stop offset="1" stop-color="#050607"/></linearGradient></defs>';
+  return '<g transform="scale('+sc+')">'+g+
+  '<path d="M0-7H10C16-7 20-12 26-12V12C20 12 16 7 10 7H0Z" fill="url(#dtB)" stroke="#000"/><path d="M3-5H12C16-5 20-9 24-9.5" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.6" stroke-linecap="round"/>'+
+  '<path d="M24-15H46L50-12H64V12H50L46 15H24Z" fill="url(#dtG)" stroke="#3a4247"/><path d="M26-13H45M26 13H45" stroke="#fff" stroke-opacity=".45"/><rect x="50" y="-9" width="14" height="18" rx="2" fill="#a3acb1" stroke="#3a4247" stroke-opacity=".7"/>'+
+  '<path d="M28-15V-20L33-24H54L58-20V-12" fill="none" stroke="#7d878d" stroke-width="3.2" stroke-linejoin="round"/><path d="M33-24H54" stroke="#d2d8db" stroke-width="1.2"/>'+
+  '<rect x="52" y="-5" width="3" height="10" fill="#d9532a" stroke="#6b230f" stroke-width=".6"/>'+
+  '<path d="M64-6V6" stroke="#2a2f33" stroke-width="2"/></g>';
+ }
  return '<path d="M0-8H10L15-13H42L51-8V8L42 13H15L10 8H0Z" fill="url(#fb-shell)" stroke="#45555e"/><path d="M17-11V11M40-12V12M22-5H36M22 5H36" stroke="#637881"/><path d="M51-6V6" stroke="#34454c" stroke-width="3"/>';
 }
 function projectFor(yaw,pitch,center){
