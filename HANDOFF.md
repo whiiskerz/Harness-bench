@@ -180,3 +180,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.89-dt-side
 - Canvas art for DT/DTM/DTP is now a side view: tapered black boot, grey shaded housing with latch arm and orange wedge tab. DTM drawn at 82%, DTP at 112%.
+
+## v0.90-ring-terminal
+- Ring terminal art (studs, ring parts): red insulated barrel, shaded silver ring, dark hole. Splices still draw as crimp barrels.
