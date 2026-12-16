@@ -183,3 +183,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.90-ring-terminal
 - Ring terminal art (studs, ring parts): red insulated barrel, shaded silver ring, dark hole. Splices still draw as crimp barrels.
+
+## v0.91 – cavity wire colours
+- DT/DTM/DTP connector faces now show a dot per cavity, filled with the colour of the wire in it (empty = dark). `cavDots()` in `wireforge-formboard.js`.
