@@ -207,3 +207,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.98 – example boots
 - LS example: ECU, MS3476 and HD30 connectors get a generic "90° overmolded elbow boot (type TBD)" so they draw as elbows.
+
+## v0.99 – glossier loom
+- Sleeved branches thicker (+6), stronger gloss; length label 13px bold with halo.
