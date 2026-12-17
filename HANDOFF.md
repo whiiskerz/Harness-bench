@@ -198,3 +198,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.95 – MaxxECU library pictures
 - mxrace/mxpig/mxsho parts show an ECU case with a generic 4-row cavity grid. It is NOT the verified face layout (key/large cavities unsourced).
+
+## v0.96 – engine connector art
+- inj2/jpt2 (EV1-style plug with bail clip), d510c/coil4 (4-way coil plug), map3/oilp3/crank/cam/tps3/sens3 (3-way sealed plug). Hand-drawn from memory of the real shapes, NOT traced from photos or drawings. Cavity layout is illustrative.
