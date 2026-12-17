@@ -141,6 +141,29 @@ if(td&&td.circ&&typeof WF_MS3476!=='undefined'){
  if(family==='term')return '<defs><linearGradient id="rtM" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f7"/><stop offset=".5" stop-color="#aab4ba"/><stop offset="1" stop-color="#5f6b72"/></linearGradient><linearGradient id="rtR" x2="0" y2="1"><stop offset="0" stop-color="#ff6a5f"/><stop offset=".55" stop-color="#c8302b"/><stop offset="1" stop-color="#6e1411"/></linearGradient></defs><path d="M0-5H4V5H0Z" fill="#d99a55"/><path d="M3-6.5H17Q19-6.5 19-4.5V4.5Q19 6.5 17 6.5H3Z" fill="url(#rtR)" stroke="#4a0f0d"/><path d="M5-5H17" stroke="#fff" stroke-opacity=".4" stroke-width="1.2"/><path d="M19-3.5H25L29-12A13 13 0 1 1 29 12L25 3.5H19Z" fill="url(#rtM)" stroke="#4a565c"/><circle cx="36" cy="0" r="5.6" fill="#14171c" stroke="#3b454a"/><path d="M26-3V3" stroke="#fff" stroke-opacity=".5"/>';
  if(family==='bulk'||family==='maven')return '<path d="M0-12H13V-19H21L27-23H52L60-17H71V17H60L52 23H27L21 19H13V12H0Z" fill="url(#fb-rubber)" stroke="#101719"/><path d="M21-25V25M49-22V22M54-20V20M60-16V16M65-16V16" stroke="#607078" stroke-width="2"/><path d="M68-17V17" stroke="#b85749" stroke-width="2"/>';
  if(family==='mx')return '<path d="M0-10H15L23-19H37V19H23L15 10H0Z" fill="url(#fb-shell)" stroke="#34414a"/><rect x="37" y="-28" width="73" height="56" rx="5" fill="url(#fb-module)" stroke="#1a252a" stroke-width="2"/><path d="M42-25V25M102-24V24M48-19H96M48-12H96M48-5H96M48 2H96M48 9H96M48 16H96" stroke="#87989c" stroke-opacity=".56" stroke-width="2"/>';
+ if(type==='inj2'||type==='jpt2'){
+  /* Bosch EV1 plug: black body, two blade cavities, steel bail clip over the top. Illustrative. */
+  return '<path d="M0-6H9L14-10H22V10H14L9 6H0Z" fill="url(#fb-rubber)" stroke="#151c20"/>'+
+   '<rect x="22" y="-14" width="34" height="28" rx="5" fill="#1b1d20" stroke="#050607" stroke-width="1.4"/><rect x="25" y="-12" width="28" height="5" rx="2.5" fill="#fff" opacity=".13"/>'+
+   '<path d="M26-14V-21Q26-26 31-26H50Q55-26 55-21V-14" fill="none" stroke="#b9c1c6" stroke-width="2.6"/><path d="M31-26H50" stroke="#fff" stroke-opacity=".6" stroke-width="1"/>'+
+   '<rect x="54" y="-11" width="8" height="22" rx="2" fill="#2a2d31" stroke="#050607"/><rect x="56" y="-7.5" width="5" height="4" fill="#0b0c0d" stroke="#c9a24a" stroke-width=".8"/><rect x="56" y="3.5" width="5" height="4" fill="#0b0c0d" stroke="#c9a24a" stroke-width=".8"/>';
+ }
+ if(type==='d510c'||type==='coil4'){
+  /* GM-style smart coil plug: squared 4-way body with a centre lock tab. Illustrative. */
+  return '<path d="M0-7H10L15-11H22V11H15L10 7H0Z" fill="url(#fb-rubber)" stroke="#151c20"/>'+
+   '<rect x="22" y="-17" width="40" height="34" rx="4" fill="#202326" stroke="#050607" stroke-width="1.4"/><rect x="25" y="-15" width="34" height="5" rx="2" fill="#fff" opacity=".12"/>'+
+   '<path d="M32-17V-24H52V-17" fill="#2c3035" stroke="#050607" stroke-width="1.2"/><path d="M36-24V-28H48V-24" fill="#3a3f45" stroke="#050607" stroke-width="1"/>'+
+   [[0,0],[1,0],[0,1],[1,1]].map(d=>'<rect x="'+(33+d[0]*14)+'" y="'+(-9+d[1]*12)+'" width="8" height="8" rx="1.5" fill="#0b0c0d" stroke="#c9a24a" stroke-width=".9"/>').join('')+
+   '<path d="M62-12V12" stroke="#050607" stroke-width="2"/>';
+ }
+ if(/^(map3|oilp3|crank3|cam3|tps3|sens3)/.test(type||'')){
+  /* Metri-Pack style 3-way sealed plug: rounded body, three cavities in a row, TPA tab. Illustrative. */
+  return '<path d="M0-6H9L14-10H22V10H14L9 6H0Z" fill="url(#fb-rubber)" stroke="#151c20"/>'+
+   '<path d="M22-13H52Q58-13 58-8V8Q58 13 52 13H22Z" fill="#23272b" stroke="#050607" stroke-width="1.4"/><rect x="25" y="-11" width="28" height="4" rx="2" fill="#fff" opacity=".13"/>'+
+   '<path d="M28-13V-19H44L46-13" fill="#2f3439" stroke="#050607" stroke-width="1.1"/><rect x="48" y="-17" width="7" height="4" rx="1" fill="#c36b49" stroke="#5d3025" stroke-width=".7"/>'+
+   [0,1,2].map(k=>'<rect x="'+(31+k*8)+'" y="-3" width="5.5" height="8" rx="1.5" fill="#0b0c0d" stroke="#c9a24a" stroke-width=".8"/>').join('')+
+   '<path d="M58-8V8" stroke="#050607" stroke-width="2"/>';
+ }
  if(family==='sens'){
   const pins=td?.pins||[],n=Math.max(1,pins.length),cols=n<=2?n:n<=4?2:3,rows=Math.ceil(n/cols),pitch=11;
   const faceX=53,faceY=-rows*pitch/2-5,faceW=cols*pitch+10,faceH=rows*pitch+10;
