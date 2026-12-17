@@ -195,3 +195,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.94 – elbow boots
 - Boot field containing "90", "elbow", "right angle" or "angled" draws a 90-degree boot. Other names draw the straight boot.
+
+## v0.95 – MaxxECU library pictures
+- mxrace/mxpig/mxsho parts show an ECU case with a generic 4-row cavity grid. It is NOT the verified face layout (key/large cavities unsourced).
