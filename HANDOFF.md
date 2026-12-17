@@ -201,3 +201,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.96 – engine connector art
 - inj2/jpt2 (EV1-style plug with bail clip), d510c/coil4 (4-way coil plug), map3/oilp3/crank/cam/tps3/sens3 (3-way sealed plug). Hand-drawn from memory of the real shapes, NOT traced from photos or drawings. Cavity layout is illustrative.
+
+## v0.97 – EV1 facts
+- inj2 description now records sourced EV1/Jetronic facts (TE Junior Power Timer 2.8 mm, 20-16 AWG, seals, wire-lock clip). Source = retailer pages, not TE drawing; housing P/N still unverified.
