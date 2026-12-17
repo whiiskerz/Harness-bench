@@ -204,3 +204,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.97 – EV1 facts
 - inj2 description now records sourced EV1/Jetronic facts (TE Junior Power Timer 2.8 mm, 20-16 AWG, seals, wire-lock clip). Source = retailer pages, not TE drawing; housing P/N still unverified.
+
+## v0.98 – example boots
+- LS example: ECU, MS3476 and HD30 connectors get a generic "90° overmolded elbow boot (type TBD)" so they draw as elbows.
