@@ -539,6 +539,18 @@ function powerChecks(g){
  const need=total*1.25,main=FUSE_SIZES.find(x=>x>=need)||null;
  return {rows,total,need,main,d};
 }
+function pinoutSection(g,forPrint){
+ const byPart=new Map();
+ for(const w of S.wires)for(const [mine,other] of [[w.a,w.b],[w.b,w.a]]){if(!mine||mine.p==null)continue;(byPart.get(mine.p)||byPart.set(mine.p,[]).get(mine.p)).push({w,i:mine.i,other});}
+ const blocks=[];
+ for(const p of S.parts){const rows=byPart.get(p.id);if(!rows||!rows.length)continue;const pins=(T[p.t]&&T[p.t].pins)||[];
+  rows.sort((x,y)=>(x.i||0)-(y.i||0));
+  const tr=rows.map(r=>{const pn=pins[r.i]||{};const col=String(r.w.color||'').split(/[ /]/)[0].toUpperCase();const hex=(typeof COLORS!=='undefined'&&COLORS[col])||'#888';
+   return '<tr><td><b>'+h(pn.p!=null?pn.p:(r.i+1))+'</b></td><td>'+h(pn.l||'')+'</td><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+h(hex)+';border:1px solid #0006;margin-right:5px"></span>'+h(r.w.color||'TBD')+'</td><td>'+h(r.w.awg||'TBD')+'</td><td>'+h(wireName(r.w))+'</td><td>'+h(endName(r.other))+'</td></tr>';});
+  blocks.push('<h4>'+h(p.name||p.t)+' <small>'+h((T[p.t]&&T[p.t].n)||p.t)+' · '+rows.length+' of '+pins.length+' cavities used</small></h4>'+table(['Cavity','Function','Colour','AWG','Wire','Goes to'],tr));}
+ if(!blocks.length)return '';
+ return '<section class="fb-output"><h3>Connector pinouts</h3><p class="fb-subtitle">Every wired cavity, by connector. Function text comes from the part data; TBD means not entered. Verify against the manufacturer drawing before you crimp.</p>'+blocks.join('')+'</section>';
+}
 function powerSection(g,forPrint){
  const c=powerChecks(g);
  const tr=c.rows.map(r=>'<tr><td>'+h(wireName(r.w))+'<small>'+h(endName(r.w.a))+' → '+h(endName(r.w.b))+'</small></td><td>'+h(r.w.awg||'TBD')+'</td><td>'+(r.cap?num(r.base)+' / '+num(Math.round(r.cap*10)/10):'No source')+'</td><td>'+h(r.w.amps||'TBD')+'</td><td>'+h(r.w.fuse||'TBD')+'</td><td>'+(r.msgs.length?r.msgs.map(m=>'<span class="fb-warn">'+h(m)+'</span>').join('<br>'):'OK')+'</td></tr>');
@@ -553,7 +565,7 @@ function output(g,report,forPrint=false){
  return '<section class="fb-output"><h3>Branch schedule</h3>'+table(['ID','Label','Length (in)','Covering','Sleeve ID (mm)','Wires','Bundle OD (mm)'],branches)+'</section>'+
  '<section class="fb-output"><h3>Wire cut list</h3><p class="fb-subtitle">Complete measured routes use the branch sum plus both end allowances and the service loop. An entered wire length takes precedence.</p>'+
  (forPrint?'':input('Find circuit','fbQuery',view.query,'Signal, endpoint or wire ID'))+table(['Circuit','AWG / color','Branch route','Run (in)','Cut (in)','Status'],wires)+'</section>'+
- powerSection(g,forPrint)+'<section class="fb-output"><h3>Material schedule</h3><p class="fb-subtitle">Measured material totals include '+h(g.waste)+'% waste. Pending rows count wires or branches without adding any length.</p>'+table(bomHeaders,bom)+'</section>';
+ powerSection(g,forPrint)+pinoutSection(g,forPrint)+'<section class="fb-output"><h3>Material schedule</h3><p class="fb-subtitle">Measured material totals include '+h(g.waste)+'% waste. Pending rows count wires or branches without adding any length.</p>'+table(bomHeaders,bom)+'</section>';
 }
 function pins(n){
  const p=part(n.partId),t=p&&T[p.t];
@@ -1253,7 +1265,7 @@ function shopPanel(g,report){
   '<p>One drawing PDF and one wire CSV. Each connector shows its housing part number and each cable run shows the length you entered. Anything not entered or not verified prints as TBD.</p>'+
   '<div class="fb-actions"><button type="button" class="fb-primary" data-fb="shopPdf">Download drawing PDF</button><button type="button" class="fb-primary" data-fb="shopCsv">Download wire CSV</button>'+btn('bom','Download BOM CSV')+'</div>'+
   '<h4>'+m.parts.length+' connectors · '+m.segments.length+' cable runs · '+m.rows.length+' wires</h4>'+
-  '<h4>Carried into the quote as TBD</h4>'+(m.notes.length?'<ul>'+m.notes.map(t=>'<li>'+h(t)+'</li>').join('')+'</ul>':'<p>Nothing open.</p>')+powerSection(g,false)+'</div>';
+  '<h4>Carried into the quote as TBD</h4>'+(m.notes.length?'<ul>'+m.notes.map(t=>'<li>'+h(t)+'</li>').join('')+'</ul>':'<p>Nothing open.</p>')+powerSection(g,false)+pinoutSection(g,false)+'</div>';
 }
 function bundleLoom(g){
  let n=0;
@@ -2233,7 +2245,7 @@ function connectionsView(g,report){
 }
 function studioReport(page,r,g){
  const rows=page==='studioBom'?materials(g,r).map(v=>[v.kind,v.name,v.variant,num(v.qty),v.unit,v.status]):r.rows.map(displayCut).map(v=>[wireName(v.w),endName(v.w.a),endName(v.w.b),(v.w.awg?v.w.awg+' AWG':'AWG TBD')+' · '+(v.w.color||'color TBD'),v.run==null?'TBD':num(v.run),v.cut==null?'TBD':num(v.cut),v.status]);
- return (page==='studioCuts'?'':powerSection(g,false))+table(page==='studioBom'?['Category','Part','Specification','Qty','Unit','Status']:['Wire','From','To','Wire','Measured (in)','Cut (in)','Status'],rows.map(cols=>'<tr>'+cols.map(c=>'<td>'+h(c)+'</td>').join('')+'</tr>'));
+ return (page==='studioCuts'?'':powerSection(g,false)+(page==='studioBom'?pinoutSection(g,false):''))+table(page==='studioBom'?['Category','Part','Specification','Qty','Unit','Status']:['Wire','From','To','Wire','Measured (in)','Cut (in)','Status'],rows.map(cols=>'<tr>'+cols.map(c=>'<td>'+h(c)+'</td>').join('')+'</tr>'));
 }
 
 function render(){

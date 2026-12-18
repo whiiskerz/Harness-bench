@@ -10,6 +10,8 @@ module.exports=async function testPowerChecks(browser,url){
   await page.locator('.ds-modes [data-fb="studioShop"]').click();await page.waitForSelector('.ds-shop');
   const t=await page.locator('.ds-report',{hasText:'Power budget and wire checks'}).innerText();
   assert.match(t,/Fuse is under load/);assert.match(t,/Fuse is larger than the derated wire rating/);assert.match(t,/No sourced rating for 20 AWG/);
+  const pt=await page.locator('.ds-report',{hasText:'Connector pinouts'}).innerText();
+  assert.match(pt,/cavities used/);assert.match(pt,/goes to/i);
   assert.deepEqual(errs,[]);
   console.log('PASS power checks: undersized fuse, oversized fuse and unsourced gauge flagged');
  }finally{await ctx.close();}
