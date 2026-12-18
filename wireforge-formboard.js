@@ -398,7 +398,7 @@ function nodeMarkup(n,p,neighbors,project,orbit){
  return `<g data-node="${h(n.id)}"><title>${h(label)}</title>
  <g transform="translate(${xy(target)}) rotate(${bodyAngle})">
  ${connector?`<path class="fb-node-mark" d="M-28-28H${shellLength+4}V29H-28Z" fill="transparent" stroke="${chosen?'#2f6bff':'transparent'}" stroke-width="1.2" rx="4"/>${handles}${tails}${boot}${p?.wfImg?partImageMarkup(p.wfImg,shellLength,bodyAngle,orbit?{yaw:view.yaw,pitch:view.pitch}:null):'<g class="fb-conn-art" style="filter:drop-shadow(0 2.5px 2.5px rgba(0,0,0,.38))">'+art.hardware(family,p?.t,{rear:!!n.rear})+cavDots(family,p,type)+'</g>'}`:
- `<circle r="20" fill="#4fd1c5" fill-opacity="${chosen?.18:.07}"/><circle class="fb-node-mark" r="12" fill="#273d43" stroke="${chosen?'#008d82':'#738a90'}" stroke-width="2"/>`}${port}</g>${text}</g>`;
+ `<circle r="22" fill="#2f6bff" fill-opacity="${chosen?.16:0}"/><g style="filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))"><circle class="fb-node-mark" r="11" fill="#14181a" stroke="${chosen?'#2f6bff':'#05080a'}" stroke-width="${chosen?2:1.2}"/><path d="M-7-6A9 9 0 0 1 4-8" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2.4" stroke-linecap="round" pointer-events="none"/><circle r="4.5" fill="none" stroke="#2a3236" stroke-width="1" pointer-events="none"/></g>`}${port}</g>${text}</g>`;
 }
 function scene(g,report){
  const wpLive=view.drag?.type==='wp'&&view.drag.to;
