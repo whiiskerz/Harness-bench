@@ -219,3 +219,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.102 – shielded cable cross-section
 - Wire editor shows an SVG cross-section (jacket, shield, conductors in wire colours) for wires with wfShield. Mated-half follow and covering BOM already existed. tests/shield-section-browser.cjs added to smoke chain.
+
+## v0.103 – full packet PDF
+- Export PDF now also has Connector pinouts and Bill of materials tables (model.pins, model.bom). Button renamed "Download full packet PDF". tests/packet-pdf-browser.cjs added to smoke chain.

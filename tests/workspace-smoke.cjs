@@ -182,6 +182,7 @@ const testFormboard=require('./formboard-browser.cjs');
   await require("./injector-example-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./power-checks-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./shield-section-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
+  await require("./packet-pdf-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./projects-home-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./photo-3d-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
   await require("./power-can-parts-browser.cjs")(browser,"http://127.0.0.1:8765/index.html");
