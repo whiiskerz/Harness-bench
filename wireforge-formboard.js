@@ -397,7 +397,7 @@ function nodeMarkup(n,p,neighbors,project,orbit){
  const text=view.details?`<text x="${tx}" y="${centerY}" text-anchor="middle" fill="#111b21" stroke="#f3f5f8" stroke-width="4" paint-order="stroke" font-size="12" font-weight="800">${h(label.length>35?label.slice(0,33)+'…':label)}</text>${sub.map((t,i)=>`<text x="${tx}" y="${centerY+14*(i+1)}" text-anchor="middle" fill="${i?'#8b929c':'#5d6671'}" stroke="#f3f5f8" stroke-width="3" paint-order="stroke" font-size="${i?8.5:9.5}" font-weight="${i?500:600}" pointer-events="none">${h(t)}</text>`).join('')}`:'';
  return `<g data-node="${h(n.id)}"><title>${h(label)}</title>
  <g transform="translate(${xy(target)}) rotate(${bodyAngle})">
- ${connector?`<path class="fb-node-mark" d="M-28-28H${shellLength+4}V29H-28Z" fill="transparent" stroke="${chosen?'#2f6bff':'transparent'}" stroke-width="1.2" rx="4"/>${handles}${tails}${boot}${p?.wfImg?partImageMarkup(p.wfImg,shellLength,bodyAngle,orbit?{yaw:view.yaw,pitch:view.pitch}:null):art.hardware(family,p?.t,{rear:!!n.rear})+cavDots(family,p,type)}`:
+ ${connector?`<path class="fb-node-mark" d="M-28-28H${shellLength+4}V29H-28Z" fill="transparent" stroke="${chosen?'#2f6bff':'transparent'}" stroke-width="1.2" rx="4"/>${handles}${tails}${boot}${p?.wfImg?partImageMarkup(p.wfImg,shellLength,bodyAngle,orbit?{yaw:view.yaw,pitch:view.pitch}:null):'<g class="fb-conn-art" style="filter:drop-shadow(0 2.5px 2.5px rgba(0,0,0,.38))">'+art.hardware(family,p?.t,{rear:!!n.rear})+cavDots(family,p,type)+'</g>'}`:
  `<circle r="20" fill="#4fd1c5" fill-opacity="${chosen?.18:.07}"/><circle class="fb-node-mark" r="12" fill="#273d43" stroke="${chosen?'#008d82':'#738a90'}" stroke-width="2"/>`}${port}</g>${text}</g>`;
 }
 function scene(g,report){
