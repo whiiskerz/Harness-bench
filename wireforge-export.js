@@ -71,6 +71,10 @@
   table(pages,m,'Cable runs and breakout lengths',['Run','From','To','User-entered length (in)','Service loop (in)','Wires','Covering'],m.segments.map(s=>[s.id,s.fromLabel,s.toLabel,s.length!=null?String(s.length):'TBD',s.loop?String(s.loop):'-',String(s.wires),s.sleeve||'TBD']),[44,150,150,110,90,44,110]);
   table(pages,m,'Wire schedule',['Wire','AWG','Color','From conn','From P/N','Cav','To conn','To P/N','Cav','Len (in)'],m.rows.map(r=>[r.id,r.awg,r.color,r.aConn,r.aPn,r.aCav,r.bConn,r.bPn,r.bCav,r.len]),[40,40,70,90,100,40,90,100,40,60]);
   if(m.pins&&m.pins.length)table(pages,m,'Connector pinouts (every wired cavity)',['Connector','Cavity','Function','Colour','AWG','Wire','Goes to'],m.pins,[120,44,110,60,40,150,200]);
+  if(m.vdrop&&m.vdrop.length)table(pages,m,'Voltage drop (wire only, copper at 20 C)',['Wire','AWG','Load A','Length in','Drop','% of 12 V','Result'],m.vdrop,[150,40,50,60,70,70,200]);
+  if(m.looms&&m.looms.length)table(pages,m,'Sub-harnesses (looms)',['Loom','Covering','Wires','Length by gauge','Total in'],m.looms,[160,90,40,250,60]);
+  if(m.labels&&m.labels.length)table(pages,m,'Wire label sheet',['Wire','End A','End B','Colour','AWG'],m.labels,[150,200,200,70,40]);
+  if(m.tests&&m.tests.length)table(pages,m,'Continuity test sheet',['Done','Wire','Route','Check 1','Check 2','Check 3'],m.tests,[34,130,220,80,100,120]);
   if(m.bom&&m.bom.length)table(pages,m,'Bill of materials',['Category','Item','Part / size','Qty','Unit','With waste','Status'],m.bom,[70,200,150,40,40,60,170]);
   const pn=Page();pages.push(pn);header(pn,m,'Open items for quote (TBD)',pages.length,'{N}');
   (m.notes.length?m.notes:['No open items recorded.']).slice(0,40).forEach((t,i)=>pn.text(36,80+i*13,'- '+trunc(t,170),8.5));

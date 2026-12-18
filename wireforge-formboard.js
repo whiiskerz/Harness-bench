@@ -539,6 +539,31 @@ function powerChecks(g){
  const need=total*1.25,main=FUSE_SIZES.find(x=>x>=need)||null;
  return {rows,total,need,main,d};
 }
+const CU_OHM_KFT={8:.6282,10:.9989,12:1.588,14:2.525,16:4.016,18:6.385,20:10.15,22:16.14,24:25.67};/* hyperphysics.gsu.edu/hbase/Tables/wirega.html, copper @20C */
+const VD_LIMIT=3,VD_VOLTS=12;
+function vdropRows(){
+ const rows=[];
+ for(const w of S.wires){if(!(w.amps>0))continue;const r=CU_OHM_KFT[w.awg],L=Number(w.len);
+  let drop=null,pct=null,note='';
+  if(!w.awg)note='Set a gauge';else if(!r)note='No sourced resistance for '+w.awg+' AWG';else if(!(L>0))note='Enter measured length';
+  else{drop=w.amps*r*(L/12)/1000;pct=drop/VD_VOLTS*100;note=pct>VD_LIMIT?'Above '+VD_LIMIT+'% planning limit':'OK';}
+  rows.push([wireName(w),String(w.awg||'TBD'),String(w.amps),L>0?String(L):'TBD',drop==null?'TBD':drop.toFixed(3)+' V',pct==null?'TBD':pct.toFixed(1)+'%',note]);}
+ return rows;
+}
+function loomRows(){
+ return (S.looms||[]).map(l=>{const ws=S.wires.filter(w=>w.loom===l.id);const by={};let len=0;
+  ws.forEach(w=>{const k=String(w.awg||'TBD');by[k]=(by[k]||0)+(Number(w.len)>0?Number(w.len):0);len+=Number(w.len)>0?Number(w.len):0;});
+  return [String((l.ref?l.ref+' · ':'')+l.name),String(l.cover||'TBD'),String(ws.length),Object.keys(by).map(k=>k+' AWG: '+(by[k]>0?(Math.round(by[k]*10)/10)+' in':'length TBD')).join(' · ')||'-',len>0?String(Math.round(len*10)/10):'TBD'];});
+}
+function labelRows(){return S.wires.map(w=>[wireName(w),endName(w.a),endName(w.b),String(w.color||'TBD'),String(w.awg||'TBD')]);}
+function testRows(){return S.wires.map(w=>['[  ]',wireName(w),endName(w.a)+' -> '+endName(w.b),'[  ] continuity','[  ] no short to GND','[  ] no short to neighbours']);}
+function extraSections(){
+ const sec=(t,sub,head,rows)=>rows.length?'<section class="fb-output"><h3>'+t+'</h3><p class="fb-subtitle">'+sub+'</p>'+table(head,rows.map(r=>'<tr>'+r.map(c=>'<td>'+h(c)+'</td>').join('')+'</tr>'))+'</section>':'';
+ return sec('Voltage drop','Wire drop only: load x copper resistance x length, as % of '+VD_VOLTS+' V. Resistance is copper at 20 C (source: hyperphysics.gsu.edu wire gauge table). The '+VD_LIMIT+'% limit is a Loomwright planning figure, not a standard. Ground return is not included.',['Wire','AWG','Load (A)','Length (in)','Drop','Of '+VD_VOLTS+' V','Result'],vdropRows())
+ +sec('Sub-harnesses (looms)','One line per loom: covering, wire count and measured wire length by gauge.',['Loom','Covering','Wires','Length by gauge','Total (in)'],loomRows())
+ +sec('Wire label sheet','Print and cut: one label per wire, both ends.',['Wire','End A','End B','Colour','AWG'],labelRows())
+ +sec('Continuity test sheet','Tick each wire after build.',['Done','Wire','Route','Check 1','Check 2','Check 3'],testRows());
+}
 function pinRows(){
  const by=new Map();
  for(const w of S.wires)for(const [m,o] of [[w.a,w.b],[w.b,w.a]]){if(!m||m.p==null)continue;(by.get(m.p)||by.set(m.p,[]).get(m.p)).push({w,i:m.i,o});}
@@ -573,7 +598,7 @@ function output(g,report,forPrint=false){
  return '<section class="fb-output"><h3>Branch schedule</h3>'+table(['ID','Label','Length (in)','Covering','Sleeve ID (mm)','Wires','Bundle OD (mm)'],branches)+'</section>'+
  '<section class="fb-output"><h3>Wire cut list</h3><p class="fb-subtitle">Complete measured routes use the branch sum plus both end allowances and the service loop. An entered wire length takes precedence.</p>'+
  (forPrint?'':input('Find circuit','fbQuery',view.query,'Signal, endpoint or wire ID'))+table(['Circuit','AWG / color','Branch route','Run (in)','Cut (in)','Status'],wires)+'</section>'+
- powerSection(g,forPrint)+pinoutSection(g,forPrint)+'<section class="fb-output"><h3>Material schedule</h3><p class="fb-subtitle">Measured material totals include '+h(g.waste)+'% waste. Pending rows count wires or branches without adding any length.</p>'+table(bomHeaders,bom)+'</section>';
+ powerSection(g,forPrint)+pinoutSection(g,forPrint)+extraSections()+'<section class="fb-output"><h3>Material schedule</h3><p class="fb-subtitle">Measured material totals include '+h(g.waste)+'% waste. Pending rows count wires or branches without adding any length.</p>'+table(bomHeaders,bom)+'</section>';
 }
 function pins(n){
  const p=part(n.partId),t=p&&T[p.t];
@@ -1267,7 +1292,7 @@ function shopModel(g,report){
  return{project:String(S.wfProjectName||S.projectName||'Harness'),date:new Date().toISOString().slice(0,10),
   nodes:g.nodes.map(n=>{const p=part(n.partId);return{id:n.id,x:n.x,y:n.y,kind:p?'part':'breakout',label:String(n.label||p?.name||'Breakout'),pn:p?pnOf(p)||'TBD':'',cav:p?T[p.t]?.pins.length:0};}),
   segments:segs,breakouts:g.nodes.filter(n=>n.partId==null).map(n=>({label:String(n.label)})),
-  parts:parts.map(n=>{const p=part(n.partId);return{label:String(n.label||p.name),name:T[p.t]?.name||p.t,pn:pnOf(p),cav:T[p.t]?.pins.length,mate:p.mate?connLabel(g,part(p.mate)):''};}),rows,notes,pins:pinRows(),bom:materials(g,report).map(r=>[r.kind,r.name,r.variant,num(r.qty),r.unit,num(r.total),r.status].map(String))};
+  parts:parts.map(n=>{const p=part(n.partId);return{label:String(n.label||p.name),name:T[p.t]?.name||p.t,pn:pnOf(p),cav:T[p.t]?.pins.length,mate:p.mate?connLabel(g,part(p.mate)):''};}),rows,notes,pins:pinRows(),vdrop:vdropRows(),looms:loomRows(),labels:labelRows(),tests:testRows(),bom:materials(g,report).map(r=>[r.kind,r.name,r.variant,num(r.qty),r.unit,num(r.total),r.status].map(String))};
 }
 function saveBlob(name,data,type){
  const bytes=new Uint8Array(data.length);for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i)&255;
@@ -1284,7 +1309,7 @@ function shopPanel(g,report){
   '<p>One packet PDF (drawing, connectors, runs, wire schedule, pinouts, BOM, open items) and one wire CSV. Each connector shows its housing part number and each cable run shows the length you entered. Anything not entered or not verified prints as TBD.</p>'+
   '<div class="fb-actions"><button type="button" class="fb-primary" data-fb="shopPdf">Download full packet PDF (drawing, pinouts, BOM)</button><button type="button" class="fb-primary" data-fb="shopCsv">Download wire CSV</button>'+btn('bom','Download BOM CSV')+'</div>'+
   '<h4>'+m.parts.length+' connectors · '+m.segments.length+' cable runs · '+m.rows.length+' wires</h4>'+
-  '<h4>Carried into the quote as TBD</h4>'+(m.notes.length?'<ul>'+m.notes.map(t=>'<li>'+h(t)+'</li>').join('')+'</ul>':'<p>Nothing open.</p>')+powerSection(g,false)+pinoutSection(g,false)+'</div>';
+  '<h4>Carried into the quote as TBD</h4>'+(m.notes.length?'<ul>'+m.notes.map(t=>'<li>'+h(t)+'</li>').join('')+'</ul>':'<p>Nothing open.</p>')+powerSection(g,false)+pinoutSection(g,false)+extraSections()+'</div>';
 }
 function bundleLoom(g){
  let n=0;
@@ -2265,7 +2290,7 @@ function connectionsView(g,report){
 }
 function studioReport(page,r,g){
  const rows=page==='studioBom'?materials(g,r).map(v=>[v.kind,v.name,v.variant,num(v.qty),v.unit,v.status]):r.rows.map(displayCut).map(v=>[wireName(v.w),endName(v.w.a),endName(v.w.b),(v.w.awg?v.w.awg+' AWG':'AWG TBD')+' · '+(v.w.color||'color TBD'),v.run==null?'TBD':num(v.run),v.cut==null?'TBD':num(v.cut),v.status]);
- return (page==='studioCuts'?'':powerSection(g,false)+(page==='studioBom'?pinoutSection(g,false):''))+table(page==='studioBom'?['Category','Part','Specification','Qty','Unit','Status']:['Wire','From','To','Wire','Measured (in)','Cut (in)','Status'],rows.map(cols=>'<tr>'+cols.map(c=>'<td>'+h(c)+'</td>').join('')+'</tr>'));
+ return (page==='studioCuts'?'':powerSection(g,false)+(page==='studioBom'?pinoutSection(g,false)+extraSections():''))+table(page==='studioBom'?['Category','Part','Specification','Qty','Unit','Status']:['Wire','From','To','Wire','Measured (in)','Cut (in)','Status'],rows.map(cols=>'<tr>'+cols.map(c=>'<td>'+h(c)+'</td>').join('')+'</tr>'));
 }
 
 function render(){
