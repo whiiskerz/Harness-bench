@@ -210,3 +210,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.99 – glossier loom
 - Sleeved branches thicker (+6), stronger gloss; length label 13px bold with halo.
+
+## v0.100 – plugs from user photos
+- EV1 (elbow boot, steel bar), GM coil (grey latch, blue seal, cream body), crank (tan, purple seal), cam (black, purple seal, tan TPA), 48-pin orange latch. Shapes follow user photos; cavity order/keying still unverified. 48-pin cavity map still not readable from the photo.

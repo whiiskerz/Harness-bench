@@ -140,21 +140,37 @@ if(td&&td.circ&&typeof WF_MS3476!=='undefined'){
  if(family==='term'&&(type==='splice'||type==='sgnd'))return '<rect x="2" y="-7" width="30" height="14" rx="6" fill="#b9c4c9" stroke="#49575e" stroke-width="1.4"/><rect x="0" y="-8.5" width="6" height="17" rx="3" fill="#d8393d" stroke="#6b1c1e"/><rect x="28" y="-8.5" width="6" height="17" rx="3" fill="#d8393d" stroke="#6b1c1e"/><path d="M10-5V5M16-5V5M22-5V5" stroke="#6e7f87" stroke-width="1"/>';
  if(family==='term')return '<defs><linearGradient id="rtM" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f7"/><stop offset=".5" stop-color="#aab4ba"/><stop offset="1" stop-color="#5f6b72"/></linearGradient><linearGradient id="rtR" x2="0" y2="1"><stop offset="0" stop-color="#ff6a5f"/><stop offset=".55" stop-color="#c8302b"/><stop offset="1" stop-color="#6e1411"/></linearGradient></defs><path d="M0-5H4V5H0Z" fill="#d99a55"/><path d="M3-6.5H17Q19-6.5 19-4.5V4.5Q19 6.5 17 6.5H3Z" fill="url(#rtR)" stroke="#4a0f0d"/><path d="M5-5H17" stroke="#fff" stroke-opacity=".4" stroke-width="1.2"/><path d="M19-3.5H25L29-12A13 13 0 1 1 29 12L25 3.5H19Z" fill="url(#rtM)" stroke="#4a565c"/><circle cx="36" cy="0" r="5.6" fill="#14171c" stroke="#3b454a"/><path d="M26-3V3" stroke="#fff" stroke-opacity=".5"/>';
  if(family==='bulk'||family==='maven')return '<path d="M0-12H13V-19H21L27-23H52L60-17H71V17H60L52 23H27L21 19H13V12H0Z" fill="url(#fb-rubber)" stroke="#101719"/><path d="M21-25V25M49-22V22M54-20V20M60-16V16M65-16V16" stroke="#607078" stroke-width="2"/><path d="M68-17V17" stroke="#b85749" stroke-width="2"/>';
- if(family==='mx')return '<path d="M0-10H15L23-19H37V19H23L15 10H0Z" fill="url(#fb-shell)" stroke="#34414a"/><rect x="37" y="-28" width="73" height="56" rx="5" fill="url(#fb-module)" stroke="#1a252a" stroke-width="2"/><path d="M42-25V25M102-24V24M48-19H96M48-12H96M48-5H96M48 2H96M48 9H96M48 16H96" stroke="#87989c" stroke-opacity=".56" stroke-width="2"/>';
+ if(family==='mx')return '<path d="M0-10H15L23-19H37V19H23L15 10H0Z" fill="url(#fb-shell)" stroke="#34414a"/><rect x="37" y="-28" width="73" height="56" rx="5" fill="url(#fb-module)" stroke="#1a252a" stroke-width="2"/><path d="M42-25V25M102-24V24M48-19H96M48-12H96M48-5H96M48 2H96M48 9H96M48 16H96" stroke="#87989c" stroke-opacity=".56" stroke-width="2"/>'+'<rect x="33" y="-14" width="8" height="28" rx="2" fill="#e2552b" stroke="#7a2a14" stroke-width="1"/><rect x="41" y="-24" width="18" height="7" rx="2" fill="#8b9298" stroke="#3a4247"/>';
+ const ribs=(c1,c2)=>[0,1,2].map(k=>'<rect x="'+(11+k*4.4)+'" y="-9.5" width="3.4" height="19" rx="1.7" fill="'+c1+'" stroke="'+c2+'" stroke-width=".7"/>').join('');
  if(type==='inj2'||type==='jpt2'){
-  /* Bosch EV1 plug: black body, two blade cavities, steel bail clip over the top. Illustrative. */
-  return '<path d="M0-6H9L14-10H22V10H14L9 6H0Z" fill="url(#fb-rubber)" stroke="#151c20"/>'+
-   '<rect x="22" y="-14" width="34" height="28" rx="5" fill="#1b1d20" stroke="#050607" stroke-width="1.4"/><rect x="25" y="-12" width="28" height="5" rx="2.5" fill="#fff" opacity=".13"/>'+
-   '<path d="M26-14V-21Q26-26 31-26H50Q55-26 55-21V-14" fill="none" stroke="#b9c1c6" stroke-width="2.6"/><path d="M31-26H50" stroke="#fff" stroke-opacity=".6" stroke-width="1"/>'+
-   '<rect x="54" y="-11" width="8" height="22" rx="2" fill="#2a2d31" stroke="#050607"/><rect x="56" y="-7.5" width="5" height="4" fill="#0b0c0d" stroke="#c9a24a" stroke-width=".8"/><rect x="56" y="3.5" width="5" height="4" fill="#0b0c0d" stroke="#c9a24a" stroke-width=".8"/>';
+  /* Bosch EV1 plug with 90-degree overmolded boot (ref photo): plug on top, boot elbows down, wire exits sideways. */
+  return '<path d="M0 8H16V16H0Z" fill="#0d0f10"/><rect x="15" y="5.5" width="3.4" height="13" rx="1.7" fill="#0d0f10" stroke="#2c3033" stroke-width=".6"/>'+
+   '<path d="M18 6H34Q42 6 42 -2H58Q58 18 36 18H18Z" fill="url(#fb-rubber)" stroke="#000" stroke-width="1"/><path d="M22 8.5H36Q46 8.5 51 2" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2" stroke-linecap="round"/>'+
+   '<rect x="32" y="-26" width="30" height="25" rx="2.5" fill="#15171a" stroke="#000" stroke-width="1.3"/>'+
+   '<rect x="30.5" y="-30" width="33" height="4.5" rx="1" fill="#c9d0d4" stroke="#6c777d" stroke-width=".8"/><path d="M33-28.3H61" stroke="#fff" stroke-opacity=".75"/>'+
+   '<rect x="42" y="-22" width="10" height="16" rx="1.5" fill="#0a0b0c" stroke="#2c3033" stroke-width=".8"/>';
  }
  if(type==='d510c'||type==='coil4'){
-  /* GM-style smart coil plug: squared 4-way body with a centre lock tab. Illustrative. */
-  return '<path d="M0-7H10L15-11H22V11H15L10 7H0Z" fill="url(#fb-rubber)" stroke="#151c20"/>'+
-   '<rect x="22" y="-17" width="40" height="34" rx="4" fill="#202326" stroke="#050607" stroke-width="1.4"/><rect x="25" y="-15" width="34" height="5" rx="2" fill="#fff" opacity=".12"/>'+
-   '<path d="M32-17V-24H52V-17" fill="#2c3035" stroke="#050607" stroke-width="1.2"/><path d="M36-24V-28H48V-24" fill="#3a3f45" stroke="#050607" stroke-width="1"/>'+
-   [[0,0],[1,0],[0,1],[1,1]].map(d=>'<rect x="'+(33+d[0]*14)+'" y="'+(-9+d[1]*12)+'" width="8" height="8" rx="1.5" fill="#0b0c0d" stroke="#c9a24a" stroke-width=".9"/>').join('')+
-   '<path d="M62-12V12" stroke="#050607" stroke-width="2"/>';
+  /* GM 4-way coil plug (ref photo): grey latch, black lock arm, cream/white body with four slots, blue three-rib seal. */
+  return '<path d="M0-5H11V5H0Z" fill="#1b1d20"/>'+ribs('#2f5fc4','#16306b')+
+   '<rect x="25" y="-9" width="34" height="18" rx="2.5" fill="#f1efe8" stroke="#8c887a" stroke-width="1"/>'+
+   [0,1,2,3].map(k=>'<rect x="'+(29+k*7)+'" y="-4" width="4.4" height="8" rx="1" fill="#2a2a28"/>').join('')+
+   '<path d="M23-9V-12Q23-14 26-14H54L52-9Z" fill="#17191b" stroke="#000" stroke-width="1"/><path d="M40-14V-17H55V-14" fill="#17191b" stroke="#000" stroke-width="1"/>'+
+   '<rect x="20" y="-11" width="8" height="22" rx="2" fill="#a2a7ab" stroke="#585e62" stroke-width=".9"/><rect x="22" y="3" width="4" height="6" rx="1" fill="none" stroke="#585e62" stroke-width=".7"/>';
+ }
+ if(/^crank3/.test(type||'')){
+  /* GM crank 3-way plug (ref photo): tan body, purple 3-rib seal, tan lock bar across top. */
+  return '<path d="M0-4H11V4H0Z" fill="#3a2a40"/>'+ribs('#8c3f9e','#4a1c57')+
+   '<rect x="25" y="-9" width="34" height="18" rx="2.5" fill="#e9dcb4" stroke="#a79a6e" stroke-width="1"/>'+
+   '<rect x="22" y="-13" width="30" height="6" rx="1.5" fill="#efe3bd" stroke="#a79a6e" stroke-width="1"/><path d="M26-13V-17H48V-13" fill="#efe3bd" stroke="#a79a6e" stroke-width="1"/>'+
+   [0,1,2].map(k=>'<rect x="'+(31+k*8.6)+'" y="-3" width="5" height="7" rx="1" fill="#6f6542"/>').join('');
+ }
+ if(/^cam3/.test(type||'')){
+  /* GM cam 3-way plug (ref photo): black body, purple seal, black latch, tan TPA tab. */
+  return '<path d="M0-4H11V4H0Z" fill="#3a2a40"/>'+ribs('#8c3f9e','#4a1c57')+
+   '<rect x="25" y="-9" width="34" height="18" rx="2.5" fill="#26292c" stroke="#000" stroke-width="1"/>'+
+   '<path d="M22-9V-12Q22-14 25-14H52L56-9Z" fill="#1a1c1e" stroke="#000" stroke-width="1"/><rect x="48" y="-16" width="8" height="4" rx="1" fill="#e4d7a8" stroke="#8d8159" stroke-width=".7"/>'+
+   [0,1,2].map(k=>'<rect x="'+(31+k*8.6)+'" y="-3" width="5" height="7" rx="1" fill="#0a0b0c" stroke="#555a5e" stroke-width=".6"/>').join('');
  }
  if(/^(map3|oilp3|crank3|cam3|tps3|sens3)/.test(type||'')){
   /* Metri-Pack style 3-way sealed plug: rounded body, three cavities in a row, TPA tab. Illustrative. */
