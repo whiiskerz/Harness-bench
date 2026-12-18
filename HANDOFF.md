@@ -216,3 +216,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.101 – connector pinout tables
 - pinoutSection(): per-connector table (cavity, function, colour, AWG, wire, goes-to) in Export, BOM and shop pages. Data from S.wires + T[t].pins. power-checks test asserts it.
+
+## v0.102 – shielded cable cross-section
+- Wire editor shows an SVG cross-section (jacket, shield, conductors in wire colours) for wires with wfShield. Mated-half follow and covering BOM already existed. tests/shield-section-browser.cjs added to smoke chain.

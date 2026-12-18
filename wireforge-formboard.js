@@ -591,6 +591,17 @@ function conductorView(members,seg){
  const ls=((seg&&seg.s&&seg.s.layers)||[]).slice(0,3).map((nm,q)=>{const kd=/braid|pet/i.test(nm)?'#5a6468':/split|corrug/i.test(nm)?'#6d777b':'#0d1011';return '<circle cx="54" cy="54" r="'+(51+q*0)+'" fill="none" stroke="'+kd+'" stroke-width="3"'+(/braid|pet/i.test(nm)?' stroke-dasharray="2 2"':'')+'/>';}).join('');
  return '<svg class="ds-conductors" role="img" aria-label="Cable cross-section, concentric lay" viewBox="0 0 108 108"><circle cx="54" cy="54" r="51" fill="#141819" stroke="#899093" stroke-width="2"/>'+ls+dots+'</svg><p class="muted ds-lay">Concentric lay: '+rings.map((c,r)=>c+(r?' '+(lay[r]||(r%2?'CCW':'CW')):'')).join(' · ')+'</p>';
 }
+function shieldSection(w){
+ if(!w.wfShield)return '';
+ const m=S.wires.filter(x=>x.wfShield&&x.wfShield.id===w.wfShield.id);const n=m.length||1;
+ const R=n===1?0:n===2?7:n===3?8:11,r=n===1?8:n===2?6:n===3?5.6:5;const Ro=R+r+5;
+ const cx=40,cy=40;
+ const cond=m.map((x,k)=>{const a=n===1?0:(k/n)*Math.PI*2-Math.PI/2;const hex=(typeof COLORS!=='undefined'&&COLORS[String(x.color||'').split(/[ /]/)[0].toUpperCase()])||'#8a8f93';
+  return '<circle cx="'+(cx+R*Math.cos(a)).toFixed(1)+'" cy="'+(cy+R*Math.sin(a)).toFixed(1)+'" r="'+r+'" fill="'+h(hex)+'" stroke="#0008" stroke-width=".8"/><circle cx="'+(cx+R*Math.cos(a)).toFixed(1)+'" cy="'+(cy+R*Math.sin(a)).toFixed(1)+'" r="'+(r*.45).toFixed(1)+'" fill="#d8a45a" stroke="#6b4a1c" stroke-width=".4"/>';}).join('');
+ const svg='<svg viewBox="0 0 80 80" width="96" height="96" role="img" aria-label="Shielded cable cross-section"><circle cx="40" cy="40" r="'+(Ro+4)+'" fill="#17191b" stroke="#000"/><circle cx="40" cy="40" r="'+(Ro+1.2)+'" fill="none" stroke="#c5cfd3" stroke-width="1.6" stroke-dasharray="2 1"/><circle cx="40" cy="40" r="'+Ro+'" fill="#2a2e31"/>'+cond+'</svg>';
+ const names=m.map(x=>wireName(x)+(x.color?' · '+x.color:'')).join(', ');
+ return '<div class="ds-shieldx" style="display:flex;gap:12px;align-items:center;margin:8px 0">'+svg+'<div><b>Shielded cable cross-section</b><div class="muted">Outside → in: jacket, braid/foil shield, '+n+' conductor'+(n>1?'s':'')+'.</div><div class="muted">'+h(names)+'</div><div class="muted">Shield part: '+h(w.wfShield.part||'TBD')+'</div></div></div>';
+}
 function layersPanel(s){
  const L=s.layers&&s.layers.length?s.layers:(s.sleeve?[s.sleeve]:[]);
  const rows=L.map((nm,i)=>'<li><span>'+(i?'Under':'Outer')+'</span> <b>'+h(nm)+'</b>'+
@@ -1458,6 +1469,7 @@ function wireEditor(g,w){
   '<div class="fb-unit">'+'<label>Color<input id="weColor" list="weColors" value="'+h(baseOf(w.color))+'" placeholder="TBD"></label><datalist id="weColors">'+Object.keys(typeof COLORS!=='undefined'?COLORS:{}).filter(k=>k.length===3).map(k=>'<option value="'+k+'">').join('')+'</datalist>'+input('Stripe','weStripe',stripeOf(w.color),'None')+'</div>'+
   '<div class="fb-unit">'+field('Gauge (AWG)','weAwg',w.awg||'','TBD','1')+field('Measured length (in)','weLen',w.len||'','TBD')+'</div>'+'<div class="fb-unit">'+field('Load current (A)','weAmps',w.amps||'','TBD')+field('Fuse size (A)','weFuse',w.fuse||'','TBD')+'</div>'+
   '<div>'+select('Loom','weLoom',option('','None',w.loom)+(S.looms||[]).map(l=>option(l.id,(l.ref?l.ref+' · ':'')+l.name,w.loom)).join(''))+'</div>'+(w.tw?'<p>Twisted pair · '+h(w.tw)+'</p>':'')+(w.wfShield?'<p>'+h(w.wfShield.part)+'</p>':'')+(w.auditNotes?'<p class="ds-assume">'+h(w.auditNotes)+'</p>':'')+'<details class="ds-endpoints"><summary>Edit endpoints</summary>'+endSel('a',d.a)+endSel('b',d.b)+'</details>'+
+  shieldSection(w)+
   '<div class="fb-actions">'+btn('wireSave','Save wire','fb-primary')+btn('loomEdit','Loom')+btn('wireTrace','Trace')+btn('wireSwap','Swap ends')+btn('wireDelete','Delete')+'</div><p role="status" id="weStatus"></p>'+trace+'</aside>';
 }
 function saveWire(g,w){
