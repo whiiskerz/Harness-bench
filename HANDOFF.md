@@ -225,3 +225,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.104 – connector shadow
 - Connector art on the canvas gets a soft drop shadow (.fb-conn-art).
+
+## v0.104 – DT/DTM/DTP polish
+- Boot seal ribs and soft ground shadow on DT/DTM/DTP side art.
