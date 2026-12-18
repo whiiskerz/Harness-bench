@@ -228,3 +228,12 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.104 – DT/DTM/DTP polish
 - Boot seal ribs and soft ground shadow on DT/DTM/DTP side art.
+
+## v0.105 – molded breakout look + ROADMAP (one-stop harness shop)
+- Breakout nodes now draw as a glossy black molded junction (was a teal ring).
+### Roadmap (user goal: complete, professional, polished; nothing needed outside Loomwright)
+1. Connector faces: true 48/32 Molex face (needs readable drawing), keyed faces, large cavities. Plug art for MAP/oil/TPS/relay/fuse (needs photos).
+2. Branch/sub-harness: named sub-harnesses with own BOM + cut list; branch tapers/transitions; heat-shrink breakout boots with part numbers.
+3. Terminals/seals/crimps: sourced contact-to-gauge table (needs TE/Deutsch contact catalog), crimp + seal BOM lines.
+4. Deliverables: formboard drawing in PDF matching on-screen look, pinout tables (done), BOM (done), cut list (done), label sheet.
+5. Verification: continuity/test sheet, voltage-drop check, revision compare.
