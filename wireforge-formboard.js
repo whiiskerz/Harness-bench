@@ -539,6 +539,14 @@ function powerChecks(g){
  const need=total*1.25,main=FUSE_SIZES.find(x=>x>=need)||null;
  return {rows,total,need,main,d};
 }
+function pinRows(){
+ const by=new Map();
+ for(const w of S.wires)for(const [m,o] of [[w.a,w.b],[w.b,w.a]]){if(!m||m.p==null)continue;(by.get(m.p)||by.set(m.p,[]).get(m.p)).push({w,i:m.i,o});}
+ const out=[];
+ for(const p of S.parts){const rs=by.get(p.id);if(!rs)continue;const pins=(T[p.t]&&T[p.t].pins)||[];rs.sort((x,y)=>(x.i||0)-(y.i||0));
+  for(const r of rs){const pn=pins[r.i]||{};out.push([String(p.name||p.t),String(pn.p!=null?pn.p:r.i+1),String(pn.l||''),String(r.w.color||'TBD'),String(r.w.awg||'TBD'),wireName(r.w),endName(r.o)]);}}
+ return out;
+}
 function pinoutSection(g,forPrint){
  const byPart=new Map();
  for(const w of S.wires)for(const [mine,other] of [[w.a,w.b],[w.b,w.a]]){if(!mine||mine.p==null)continue;(byPart.get(mine.p)||byPart.set(mine.p,[]).get(mine.p)).push({w,i:mine.i,other});}
@@ -1259,7 +1267,7 @@ function shopModel(g,report){
  return{project:String(S.wfProjectName||S.projectName||'Harness'),date:new Date().toISOString().slice(0,10),
   nodes:g.nodes.map(n=>{const p=part(n.partId);return{id:n.id,x:n.x,y:n.y,kind:p?'part':'breakout',label:String(n.label||p?.name||'Breakout'),pn:p?pnOf(p)||'TBD':'',cav:p?T[p.t]?.pins.length:0};}),
   segments:segs,breakouts:g.nodes.filter(n=>n.partId==null).map(n=>({label:String(n.label)})),
-  parts:parts.map(n=>{const p=part(n.partId);return{label:String(n.label||p.name),name:T[p.t]?.name||p.t,pn:pnOf(p),cav:T[p.t]?.pins.length,mate:p.mate?connLabel(g,part(p.mate)):''};}),rows,notes};
+  parts:parts.map(n=>{const p=part(n.partId);return{label:String(n.label||p.name),name:T[p.t]?.name||p.t,pn:pnOf(p),cav:T[p.t]?.pins.length,mate:p.mate?connLabel(g,part(p.mate)):''};}),rows,notes,pins:pinRows(),bom:materials(g,report).map(r=>[r.kind,r.name,r.variant,num(r.qty),r.unit,num(r.total),r.status].map(String))};
 }
 function saveBlob(name,data,type){
  const bytes=new Uint8Array(data.length);for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i)&255;
@@ -1273,8 +1281,8 @@ function exportShopCsv(g,report){
 function shopPanel(g,report){
  const m=shopModel(g,report);
  return '<div class="ds-report ds-shop"><div class="ds-panelhead"><h3>Export for manufacturer</h3></div>'+
-  '<p>One drawing PDF and one wire CSV. Each connector shows its housing part number and each cable run shows the length you entered. Anything not entered or not verified prints as TBD.</p>'+
-  '<div class="fb-actions"><button type="button" class="fb-primary" data-fb="shopPdf">Download drawing PDF</button><button type="button" class="fb-primary" data-fb="shopCsv">Download wire CSV</button>'+btn('bom','Download BOM CSV')+'</div>'+
+  '<p>One packet PDF (drawing, connectors, runs, wire schedule, pinouts, BOM, open items) and one wire CSV. Each connector shows its housing part number and each cable run shows the length you entered. Anything not entered or not verified prints as TBD.</p>'+
+  '<div class="fb-actions"><button type="button" class="fb-primary" data-fb="shopPdf">Download full packet PDF (drawing, pinouts, BOM)</button><button type="button" class="fb-primary" data-fb="shopCsv">Download wire CSV</button>'+btn('bom','Download BOM CSV')+'</div>'+
   '<h4>'+m.parts.length+' connectors · '+m.segments.length+' cable runs · '+m.rows.length+' wires</h4>'+
   '<h4>Carried into the quote as TBD</h4>'+(m.notes.length?'<ul>'+m.notes.map(t=>'<li>'+h(t)+'</li>').join('')+'</ul>':'<p>Nothing open.</p>')+powerSection(g,false)+pinoutSection(g,false)+'</div>';
 }
