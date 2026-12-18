@@ -10,7 +10,7 @@ module.exports=async function testPacket(browser,url){
   const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('[data-fb="shopPdf"]').click()]);
   const path=await dl.path();const txt=require('fs').readFileSync(path,'latin1');
   assert.ok(txt.startsWith('%PDF'));
-  assert.match(txt,/Connector pinouts/);assert.match(txt,/Bill of materials/);assert.match(txt,/Wire schedule/);
+  assert.match(txt,/Connector pinouts/);assert.match(txt,/Bill of materials/);assert.match(txt,/Wire schedule/);assert.match(txt,/Sub-harnesses/);assert.match(txt,/Wire label sheet/);assert.match(txt,/Continuity test sheet/);
   assert.deepEqual(errs,[]);
   console.log('PASS packet PDF has drawing, pinouts, BOM and wire schedule');
  }finally{await ctx.close();}

@@ -237,3 +237,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 3. Terminals/seals/crimps: sourced contact-to-gauge table (needs TE/Deutsch contact catalog), crimp + seal BOM lines.
 4. Deliverables: formboard drawing in PDF matching on-screen look, pinout tables (done), BOM (done), cut list (done), label sheet.
 5. Verification: continuity/test sheet, voltage-drop check, revision compare.
+
+## v0.106 – reports
+- Export/BOM page and packet PDF gain: Voltage drop (wire only; copper ohm/kft from hyperphysics table; 3% limit is a Loomwright planning figure), Sub-harnesses (looms) summary, Wire label sheet, Continuity test sheet. Pinout "Function" falls back to the wire signal name.
