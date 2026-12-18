@@ -213,3 +213,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.100 – plugs from user photos
 - EV1 (elbow boot, steel bar), GM coil (grey latch, blue seal, cream body), crank (tan, purple seal), cam (black, purple seal, tan TPA), 48-pin orange latch. Shapes follow user photos; cavity order/keying still unverified. 48-pin cavity map still not readable from the photo.
+
+## v0.101 – connector pinout tables
+- pinoutSection(): per-connector table (cavity, function, colour, AWG, wire, goes-to) in Export, BOM and shop pages. Data from S.wires + T[t].pins. power-checks test asserts it.
