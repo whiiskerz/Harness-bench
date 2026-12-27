@@ -243,3 +243,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.107 – library opens with pictures
 - Parts button now opens Add Connector with the picture library already open (no extra click). Tile descriptions clamp to 3 lines.
+
+## v0.108 – power part pictures
+- Library pictures for relays (4/5-pin, pigtails, boards), fuse boxes and inline holder, battery, studs, power block and ground buses. Pin order on the relay art is illustrative, not the ISO footprint. Pinout Function column falls back to wire signal name.

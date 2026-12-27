@@ -569,7 +569,7 @@ function pinRows(){
  for(const w of S.wires)for(const [m,o] of [[w.a,w.b],[w.b,w.a]]){if(!m||m.p==null)continue;(by.get(m.p)||by.set(m.p,[]).get(m.p)).push({w,i:m.i,o});}
  const out=[];
  for(const p of S.parts){const rs=by.get(p.id);if(!rs)continue;const pins=(T[p.t]&&T[p.t].pins)||[];rs.sort((x,y)=>(x.i||0)-(y.i||0));
-  for(const r of rs){const pn=pins[r.i]||{};out.push([String(p.name||p.t),String(pn.p!=null?pn.p:r.i+1),String(pn.l||''),String(r.w.color||'TBD'),String(r.w.awg||'TBD'),wireName(r.w),endName(r.o)]);}}
+  for(const r of rs){const pn=pins[r.i]||{};out.push([String(p.name||p.t),String(pn.p!=null?pn.p:r.i+1),String(pn.l||r.w.sig||''),String(r.w.color||'TBD'),String(r.w.awg||'TBD'),wireName(r.w),endName(r.o)]);}}
  return out;
 }
 function pinoutSection(g,forPrint){
@@ -579,7 +579,7 @@ function pinoutSection(g,forPrint){
  for(const p of S.parts){const rows=byPart.get(p.id);if(!rows||!rows.length)continue;const pins=(T[p.t]&&T[p.t].pins)||[];
   rows.sort((x,y)=>(x.i||0)-(y.i||0));
   const tr=rows.map(r=>{const pn=pins[r.i]||{};const col=String(r.w.color||'').split(/[ /]/)[0].toUpperCase();const hex=(typeof COLORS!=='undefined'&&COLORS[col])||'#888';
-   return '<tr><td><b>'+h(pn.p!=null?pn.p:(r.i+1))+'</b></td><td>'+h(pn.l||'')+'</td><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+h(hex)+';border:1px solid #0006;margin-right:5px"></span>'+h(r.w.color||'TBD')+'</td><td>'+h(r.w.awg||'TBD')+'</td><td>'+h(wireName(r.w))+'</td><td>'+h(endName(r.other))+'</td></tr>';});
+   return '<tr><td><b>'+h(pn.p!=null?pn.p:(r.i+1))+'</b></td><td>'+h(pn.l||r.w.sig||'')+'</td><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+h(hex)+';border:1px solid #0006;margin-right:5px"></span>'+h(r.w.color||'TBD')+'</td><td>'+h(r.w.awg||'TBD')+'</td><td>'+h(wireName(r.w))+'</td><td>'+h(endName(r.other))+'</td></tr>';});
   blocks.push('<h4>'+h(p.name||p.t)+' <small>'+h((T[p.t]&&T[p.t].n)||p.t)+' · '+rows.length+' of '+pins.length+' cavities used</small></h4>'+table(['Cavity','Function','Colour','AWG','Wire','Goes to'],tr));}
  if(!blocks.length)return '';
  return '<section class="fb-output"><h3>Connector pinouts</h3><p class="fb-subtitle">Every wired cavity, by connector. Function text comes from the part data; TBD means not entered. Verify against the manufacturer drawing before you crimp.</p>'+blocks.join('')+'</section>';
@@ -2187,6 +2187,25 @@ function pickerPic(t){
  if(t.id==='dtm4_shift'){let o='<rect x="2" y="-20" width="34" height="40" rx="6" fill="#23272d" stroke="#59616c" stroke-width="2"/><rect x="6" y="-14" width="26" height="28" rx="3" fill="#8f8a78" stroke="#4a463c"/>'+[[12,-5],[26,-5],[12,5],[26,5]].map(d=>'<circle cx="'+d[0]+'" cy="'+d[1]+'" r="2.4" fill="#14171a" stroke="#c9a24a"/>').join('');return '<svg viewBox="-4 -35 46 70">'+o+'</svg>';}
  if(/^mx(race|pig|sho)/.test(t.id)){const big=/48|_a$/.test(t.id);let d='';for(let r=0;r<4;r++)for(let c=0;c<(big?12:8);c++)d+='<circle cx="'+(58-(big?12:8)*3.4+c*6.8+3.4).toFixed(1)+'" cy="'+(-1.5+r*5-7.5+5).toFixed(1)+'" r="1.7" fill="#0b0d0f" stroke="#c9a24a" stroke-width=".5"/>';
   return picSvg('<rect x="4" y="-30" width="110" height="60" rx="7" fill="url(#pgD)" stroke="#000"/><rect x="8" y="-27" width="102" height="8" rx="3" fill="#fff" opacity=".1"/><rect x="'+(58-(big?12:8)*3.4-3)+'" y="-9" width="'+((big?12:8)*6.8+6)+'" height="28" rx="3" fill="#e9e4d0" stroke="#7d775f"/>'+d+'<text x="59" y="-17" text-anchor="middle" font-size="8" font-weight="800" fill="#c9d1d6">MaxxECU</text>');}
+ if(/^(relay|relay4|rp5|rp4|dual|leash1)$/.test(t.id)){
+  const five=/5$|^relay$|^dual$|^leash1$/.test(t.id),pins=five?['85','86','30','87a','87']:['85','86','30','87'];
+  return picSvg('<rect x="22" y="-26" width="70" height="52" rx="6" fill="#1d2023" stroke="#000" stroke-width="1.4"/><rect x="27" y="-21" width="60" height="9" rx="3" fill="#fff" opacity=".1"/><text x="57" y="-5" text-anchor="middle" font-size="9" font-weight="800" fill="#cfd5d9">12V RELAY</text><text x="57" y="7" text-anchor="middle" font-size="7" fill="#8e979d">'+(five?'SPDT 5-pin':'SPST 4-pin')+'</text>'+pins.map((p,k)=>{const x=34+k*(five?11:15);return '<rect x="'+(x-2)+'" y="26" width="4" height="9" fill="#d3b259" stroke="#7a6320" stroke-width=".6"/><text x="'+x+'" y="19" text-anchor="middle" font-size="6" fill="#aab3b8">'+p+'</text>';}).join(''));
+ }
+ if(/^(fuse6|fuse12|fusegnd|inl)$/.test(t.id)){
+  const n=t.id==='fuse6'?6:t.id==='inl'?1:12,per=Math.min(n,6),rows=Math.ceil(n/per),cols=['#e8c43a','#d6402e','#3f7fd1','#2fa66a','#e8c43a','#d6402e'];let o='<rect x="2" y="'+(-8-rows*8)+'" width="'+(per*14+10)+'" height="'+(rows*18+14)+'" rx="5" fill="#1d2023" stroke="#000" stroke-width="1.3"/>';
+  for(let k=0;k<n;k++){const c=k%per,r=Math.floor(k/per);o+='<rect x="'+(7+c*14)+'" y="'+(-4-rows*8+r*18)+'" width="10" height="14" rx="1.5" fill="'+cols[k%6]+'" stroke="#0007"/><rect x="'+(9.5+c*14)+'" y="'+(-1.5-rows*8+r*18)+'" width="5" height="5" fill="#fff" opacity=".35"/>';}
+  return picSvg(o);
+ }
+ if(t.id==='bat'){
+  return picSvg('<rect x="8" y="-20" width="100" height="44" rx="5" fill="#242a2e" stroke="#000" stroke-width="1.3"/><rect x="12" y="-16" width="92" height="9" rx="3" fill="#fff" opacity=".09"/><rect x="18" y="-27" width="14" height="8" rx="1.5" fill="#d33a2c" stroke="#5c1610"/><rect x="84" y="-27" width="14" height="8" rx="1.5" fill="#2d333a" stroke="#000"/><text x="25" y="-20.5" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">+</text><text x="91" y="-20.5" text-anchor="middle" font-size="10" font-weight="800" fill="#cfd5d9">−</text><text x="58" y="8" text-anchor="middle" font-size="12" font-weight="800" fill="#cfd5d9">12V</text>');
+ }
+ if(/^(stud|bmwbig|bmwsmall|pdb|gbus6|gbus12)$/.test(t.id)){
+  const n=t.id==='pdb'?5:t.id==='gbus6'?7:t.id==='gbus12'?13:1,per=Math.min(n,6);let o='';
+  if(n>1)o+='<rect x="4" y="-18" width="'+(per*16+10)+'" height="36" rx="5" fill="#caa24a" stroke="#6d5418" stroke-width="1.3"/><rect x="8" y="-14" width="'+(per*16+2)+'" height="8" rx="3" fill="#fff" opacity=".28"/>';
+  for(let k=0;k<n;k++){const cx=n>1?16+(k%per)*16:56,cy=n>1?(n>6&&k>=per?8:-2):0;o+='<circle cx="'+cx+'" cy="'+cy+'" r="6.2" fill="#9ea6ab" stroke="#4a5257" stroke-width="1.2"/><circle cx="'+cx+'" cy="'+cy+'" r="2.4" fill="#d9dee1"/>';}
+  if(n===1)o='<circle cx="56" cy="0" r="13" fill="#1d2023" stroke="#000"/>'+o+'<circle cx="56" cy="0" r="9" fill="none" stroke="#c9a24a" stroke-width="2"/>';
+  return picSvg(o);
+ }
  if(/^canhub/.test(t.id)){const n=t.id==='canhub6'?6:4,w=n===6?18:26;let o='<rect x="2" y="-20" width="'+(n*w+8)+'" height="40" rx="6" fill="#23272d" stroke="#59616c" stroke-width="2"/>';for(let k=0;k<n;k++){const x=6+k*w;o+='<rect x="'+x+'" y="-14" width="'+(w-4)+'" height="28" rx="3" fill="#8f8a78" stroke="#4a463c"/>'+[[.28,-5],[.72,-5],[.28,5],[.72,5]].map(d=>'<circle cx="'+(x+d[0]*(w-4)).toFixed(1)+'" cy="'+d[1]+'" r="2.4" fill="#14171a" stroke="#c9a24a"/>').join('');}return '<svg viewBox="-4 -35 122 70">'+o+'</svg>';}
  if(/^rtmr/.test(t.id)){const n=t.id==='rtmr5'?5:3;let o='<rect x="2" y="-30" width="114" height="60" rx="5" fill="#1b1e22" stroke="#454b54"/><circle cx="12" cy="0" r="6" fill="#c9a24a"/>';for(let k=0;k<n;k++)o+='<rect x="'+(24+k*18)+'" y="-25" width="15" height="20" rx="2" fill="#2b2f35" stroke="#7d8590"/>';for(let k=0;k<10;k++)o+='<rect x="'+(24+k*9)+'" y="2" width="7" height="22" rx="1" fill="#262a30" stroke="#6a727d"/><rect x="'+(25.5+k*9)+'" y="5" width="4" height="10" fill="#d8c07a"/>';return '<svg viewBox="-4 -35 122 70">'+o+'</svg>';}
  const n=Math.max(1,(t.pins||[]).length),txt=((t.name||'')+' '+(t.sub||'')+' '+(t.id||'')).toLowerCase();
