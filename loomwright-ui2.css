@@ -145,3 +145,4 @@ path.fb-node-mark[stroke="#2f6bff"]{stroke:#2f6bff!important;stroke-dasharray:no
 .lw-ctx button:hover{background:#252a3d}.lw-ctx .danger{color:#ff7a7a}
 .lw-pcard{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .fb-warn{color:#d9822b;font-weight:600}
+.lw-tile em{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
