@@ -246,3 +246,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.108 – power part pictures
 - Library pictures for relays (4/5-pin, pigtails, boards), fuse boxes and inline holder, battery, studs, power block and ground buses. Pin order on the relay art is illustrative, not the ISO footprint. Pinout Function column falls back to wire signal name.
+
+## v0.109 – Molex 48/32 plug art from photo
+- ECU 48/32 plug redrawn from the user photo: black housing, cam lever, orange slider, 4 rows x 12/8 cavities. Cavity-to-pin order (letter=column, number=row) and the large 1.5 mm cavities are NOT verified; all cavities drawn the same size.

@@ -74,6 +74,16 @@ function genericConnector(t,rear){
  });
  return '<path d="M0-6H10L16-10V10L10 6H0Z" fill="url(#fb-rubber)" stroke="#161b1d"/><rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+hgt+'" rx="5" fill="url(#fb-shell)" stroke="#45555e" stroke-width="1.4"/><path d="M'+(x0+6)+' '+y0+'v-4h12v4" fill="none" stroke="#6b7c84" stroke-width="2"/>'+cav+'<g data-face="'+(rear?'rear':'front')+'"/>';
 }
+function mxFace(count){
+  /* Molex CMC-style 48/32-way ECU plug, drawn from reference photo: black housing, rotating cam lever on top, orange slider, 4 rows of cavities. Cavity-to-pin map and large-cavity positions NOT verified. */
+  const n=count>=48?12:8,W=n===8?50:72,x0=37;let cav='';
+  for(let r=0;r<4;r++)for(let c=0;c<n;c++)cav+='<rect x="'+(x0+6+c*((W-10)/n))+'" y="'+(-17+r*10)+'" width="'+(((W-10)/n)*.62).toFixed(1)+'" height="6.4" rx="1" fill="#050607" stroke="#33383c" stroke-width=".5"/>';
+  return '<path d="M0-10H15L23-19H37V19H23L15 10H0Z" fill="url(#fb-rubber)" stroke="#0c0e10"/>'+
+   '<rect x="'+x0+'" y="-26" width="'+W+'" height="52" rx="4" fill="#1b1d1f" stroke="#000" stroke-width="1.6"/><rect x="'+(x0+3)+'" y="-24" width="'+(W-6)+'" height="5" rx="2" fill="#fff" opacity=".1"/>'+cav+
+   '<path d="M'+(x0+4)+'-26Q'+(x0+W*.45)+'-50 '+(x0+W-3)+'-26Z" fill="#101214" stroke="#000" stroke-width="1.2"/><circle cx="'+(x0+W*.38)+'" cy="-34" r="3.2" fill="#2a2d30" stroke="#000"/><path d="M'+(x0+W*.38)+'-37V-31" stroke="#07080a"/>'+
+   '<rect x="'+(x0-4)+'" y="-18" width="7" height="36" rx="2" fill="#e2552b" stroke="#7a2a14" stroke-width="1"/><rect x="'+(x0-2.5)+'" y="-15" width="2" height="30" fill="#ff9a6b" opacity=".55"/>'+
+   '<rect x="'+(x0+W-2)+'" y="-12" width="6" height="24" rx="2" fill="#9aa1a6" stroke="#4a5257"/>';
+ }
 function hardware(family,type,opts){
  const td=typeof T!=='undefined'?T[type]:null;
  if(td&&td.pins&&(/^usr/.test(type)||/^(cust|bulk)\d+$/.test(type)))return genericConnector(td,!!(opts&&opts.rear));
@@ -94,23 +104,7 @@ if(td&&td.circ&&typeof WF_MS3476!=='undefined'){
   for(let k=0;k<10;k++){const x=56+k*((W-50)/10);o+='<rect x="'+x.toFixed(1)+'" y="3" width="10" height="24" rx="2" fill="#262a30" stroke="#6a727d"/><rect x="'+(x+2).toFixed(1)+'" y="6" width="6" height="12" fill="#d8c07a"/><rect x="'+(x+3.6).toFixed(1)+'" y="20" width="2.8" height="5" fill="#9aa1ab"/>';}
   return o;
  }
- if(type==='mxrace32'||type==='mxrace48'||type==='mxpig32'||type==='mxpig48'){
-  const pins=td?.pins||[],count=pins.length||(type.endsWith('48')?48:32);
-  const cols=count>=48?8:8,rows=Math.ceil(count/cols),w=count>=48?104:92,h=Math.min(42,rows*5.4+9);
-  const cavities=Array.from({length:count},(_,i)=>{
-   const col=i%cols,row=Math.floor(i/cols),x=31+col*7.0,y=-h/2+5+row*5.4;
-   return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.65" fill="#111719" stroke="#9aa6aa" stroke-width=".65"/>';
-  }).join('');
-  const rib=Array.from({length:8},(_,i)=>'<path d="M'+(18+i*9)+' '+(-h/2-5)+'v-3h5v3" fill="none" stroke="#68767c" stroke-width="1.5"/>').join('');
-  return '<path d="M0-7H9L16-15H'+(w-3)+'V15H16L9 7H0Z" fill="url(#fb-rubber)" stroke="#111719" stroke-width="1.8"/>'+
-   '<rect x="13" y="'+(-h/2-8)+'" width="'+(w-15)+'" height="'+(h+16)+'" rx="5" fill="url(#fb-module)" stroke="#12191d" stroke-width="2"/>'+
-   '<rect x="22" y="'+(-h/2-3)+'" width="'+(w-29)+'" height="'+(h+6)+'" rx="3" fill="#303a3e" stroke="#879399" stroke-width="1.1"/>'+
-   '<rect x="25" y="'+(-h/2)+'" width="'+(w-35)+'" height="'+h+'" rx="2" fill="#20282c" stroke="#101619"/>'+cavities+
-   '<path d="M'+(w-10)+' '+(-h/2-6)+'v'+(h+12)+'" stroke="#101719" stroke-width="3"/>'+rib+
-   '<path d="M20 '+(h/2+7)+'H'+(w-14)+'" stroke="#a4afb1" stroke-width="2"/>'+
-   '<rect x="25" y="'+(-h/2-13)+'" width="18" height="5" rx="1.5" fill="#b85a43" stroke="#60362e"/>'+
-   '<path d="M'+(w-23)+' '+(-h/2-13)+'h12v5h-12z" fill="#c2a86c" stroke="#625438"/>';
- }
+ if(type==='mxrace32'||type==='mxrace48'||type==='mxpig32'||type==='mxpig48')return mxFace((td?.pins||[]).length||(type.endsWith('48')?48:32));
  if(type==='dt04_4p'||type==='dt06_4s'){
   const plug=type==='dt06_4s',tone=plug?'#c9733a':'#2c9a90';
   const holes=[[0,-1],[1,-1],[0,1],[1,1]].map(([c,r])=>plug?'<circle cx="'+(46+c*9)+'" cy="'+(r*6)+'" r="3.4" fill="#12181b" stroke="'+tone+'" stroke-width="1.2"/>':'<circle cx="'+(46+c*9)+'" cy="'+(r*6)+'" r="1.8" fill="#e0c07a" stroke="#6a5630"/>').join('');
@@ -140,7 +134,7 @@ if(td&&td.circ&&typeof WF_MS3476!=='undefined'){
  if(family==='term'&&(type==='splice'||type==='sgnd'))return '<rect x="2" y="-7" width="30" height="14" rx="6" fill="#b9c4c9" stroke="#49575e" stroke-width="1.4"/><rect x="0" y="-8.5" width="6" height="17" rx="3" fill="#d8393d" stroke="#6b1c1e"/><rect x="28" y="-8.5" width="6" height="17" rx="3" fill="#d8393d" stroke="#6b1c1e"/><path d="M10-5V5M16-5V5M22-5V5" stroke="#6e7f87" stroke-width="1"/>';
  if(family==='term')return '<defs><linearGradient id="rtM" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f7"/><stop offset=".5" stop-color="#aab4ba"/><stop offset="1" stop-color="#5f6b72"/></linearGradient><linearGradient id="rtR" x2="0" y2="1"><stop offset="0" stop-color="#ff6a5f"/><stop offset=".55" stop-color="#c8302b"/><stop offset="1" stop-color="#6e1411"/></linearGradient></defs><path d="M0-5H4V5H0Z" fill="#d99a55"/><path d="M3-6.5H17Q19-6.5 19-4.5V4.5Q19 6.5 17 6.5H3Z" fill="url(#rtR)" stroke="#4a0f0d"/><path d="M5-5H17" stroke="#fff" stroke-opacity=".4" stroke-width="1.2"/><path d="M19-3.5H25L29-12A13 13 0 1 1 29 12L25 3.5H19Z" fill="url(#rtM)" stroke="#4a565c"/><circle cx="36" cy="0" r="5.6" fill="#14171c" stroke="#3b454a"/><path d="M26-3V3" stroke="#fff" stroke-opacity=".5"/>';
  if(family==='bulk'||family==='maven')return '<path d="M0-12H13V-19H21L27-23H52L60-17H71V17H60L52 23H27L21 19H13V12H0Z" fill="url(#fb-rubber)" stroke="#101719"/><path d="M21-25V25M49-22V22M54-20V20M60-16V16M65-16V16" stroke="#607078" stroke-width="2"/><path d="M68-17V17" stroke="#b85749" stroke-width="2"/>';
- if(family==='mx')return '<path d="M0-10H15L23-19H37V19H23L15 10H0Z" fill="url(#fb-shell)" stroke="#34414a"/><rect x="37" y="-28" width="73" height="56" rx="5" fill="url(#fb-module)" stroke="#1a252a" stroke-width="2"/><path d="M42-25V25M102-24V24M48-19H96M48-12H96M48-5H96M48 2H96M48 9H96M48 16H96" stroke="#87989c" stroke-opacity=".56" stroke-width="2"/>'+'<rect x="33" y="-14" width="8" height="28" rx="2" fill="#e2552b" stroke="#7a2a14" stroke-width="1"/><rect x="41" y="-24" width="18" height="7" rx="2" fill="#8b9298" stroke="#3a4247"/>';
+ if(family==='mx')return mxFace(/32/.test(type||'')?32:48);
  const ribs=(c1,c2)=>[0,1,2].map(k=>'<rect x="'+(11+k*4.4)+'" y="-9.5" width="3.4" height="19" rx="1.7" fill="'+c1+'" stroke="'+c2+'" stroke-width=".7"/>').join('');
  if(type==='inj2'||type==='jpt2'){
   /* Bosch EV1 plug with 90-degree overmolded boot (ref photo): plug on top, boot elbows down, wire exits sideways. */
