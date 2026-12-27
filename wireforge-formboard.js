@@ -555,11 +555,36 @@ function loomRows(){
   ws.forEach(w=>{const k=String(w.awg||'TBD');by[k]=(by[k]||0)+(Number(w.len)>0?Number(w.len):0);len+=Number(w.len)>0?Number(w.len):0;});
   return [String((l.ref?l.ref+' · ':'')+l.name),String(l.cover||'TBD'),String(ws.length),Object.keys(by).map(k=>k+' AWG: '+(by[k]>0?(Math.round(by[k]*10)/10)+' in':'length TBD')).join(' · ')||'-',len>0?String(Math.round(len*10)/10):'TBD'];});
 }
+const SEALED_FAM={dt:1,dtm:1,dtp:1};
+function termRows(){
+ const used=new Map();
+ for(const w of S.wires)for(const e of [w.a,w.b]){if(!e||e.p==null)continue;(used.get(e.p)||used.set(e.p,new Set()).get(e.p)).add(e.i);}
+ const rows=[];
+ for(const p of S.parts){const t=T[p.t];if(!t||!used.has(p.id)||t.fam==='term')continue;const cav=(t.pins||[]).length,n=used.get(p.id).size;
+  const sealed=!!SEALED_FAM[t.fam];
+  rows.push([String(p.name||p.t),String(pnOf(p)||t.name||p.t),String(cav),String(n),String(n),sealed?String(n):'n/a',sealed?String(Math.max(0,cav-n)):'n/a']);}
+ return rows;
+}
+function checkRows(){
+ const W=S.wires,out=[];const add=(c,list,detail)=>out.push([c,String(list.length),list.length?detail:'none',list.length?'Fix':'OK']);
+ const names=l=>l.slice(0,4).map(wireName).join(', ')+(l.length>4?' +'+(l.length-4)+' more':'');
+ let l=W.filter(w=>!w.awg);add('Wires with no gauge',l,names(l));
+ l=W.filter(w=>!w.color);add('Wires with no colour',l,names(l));
+ l=W.filter(w=>!(Number(w.len)>0));add('Wires with no measured length',l,names(l));
+ l=W.filter(w=>!w.a||w.a.p==null||!w.b||w.b.p==null);add('Wires with an open end',l,names(l));
+ const cnt=new Map();for(const w of W){if(/^MATE-/i.test(String(w.wid||w.id||'')))continue;for(const e of [w.a,w.b]){if(!e||e.p==null)continue;const k=e.p+':'+e.i;cnt.set(k,(cnt.get(k)||0)+1);}}
+ const dup=[...cnt].filter(x=>{if(x[1]<2)return false;const p=part(Number(x[0].split(':')[0])||x[0].split(':')[0]);const ty=T[p?.t];return !(ty&&ty.fam==='term');}).map(x=>{const [pid,i]=x[0].split(':');const p=part(Number(pid)||pid);return (p?.name||pid)+' cav '+(Number(i)+1)+' x'+x[1];});
+ out.push(['Cavities holding more than one wire',String(dup.length),dup.length?dup.slice(0,4).join(', ')+(dup.length>4?' +'+(dup.length-4)+' more':'')+' (fine only for a double crimp)':'none',dup.length?'Review':'OK']);
+ const nopn=S.parts.filter(p=>T[p.t]&&T[p.t].fam!=='term'&&!pnOf(p));out.push(['Parts with no part number',String(nopn.length),nopn.length?nopn.slice(0,4).map(p=>p.name||p.t).join(', ')+(nopn.length>4?' +'+(nopn.length-4)+' more':''):'none',nopn.length?'Fix':'OK']);
+ return out;
+}
 function labelRows(){return S.wires.map(w=>[wireName(w),endName(w.a),endName(w.b),String(w.color||'TBD'),String(w.awg||'TBD')]);}
 function testRows(){return S.wires.map(w=>['[  ]',wireName(w),endName(w.a)+' -> '+endName(w.b),'[  ] continuity','[  ] no short to GND','[  ] no short to neighbours']);}
 function extraSections(){
  const sec=(t,sub,head,rows)=>rows.length?'<section class="fb-output"><h3>'+t+'</h3><p class="fb-subtitle">'+sub+'</p>'+table(head,rows.map(r=>'<tr>'+r.map(c=>'<td>'+h(c)+'</td>').join('')+'</tr>'))+'</section>':'';
  return sec('Voltage drop','Wire drop only: load x copper resistance x length, as % of '+VD_VOLTS+' V. Resistance is copper at 20 C (source: hyperphysics.gsu.edu wire gauge table). The '+VD_LIMIT+'% limit is a Loomwright planning figure, not a standard. Ground return is not included.',['Wire','AWG','Load (A)','Length (in)','Drop','Of '+VD_VOLTS+' V','Result'],vdropRows())
+ +sec('Design checks','Quick quality check before you order or build. Fix means something is missing; Review means check it by eye.',['Check','Count','Detail','Result'],checkRows())
+ +sec('Terminals, seals and cavity plugs','Quantities per connector. Contact, seal and plug part numbers are not set; choose them from the connector manufacturer catalog. Cavity plugs are counted for sealed DT-family housings only.',['Connector','Housing','Cavities','Wired','Contacts','Wire seals','Cavity plugs'],termRows())
  +sec('Sub-harnesses (looms)','One line per loom: covering, wire count and measured wire length by gauge.',['Loom','Covering','Wires','Length by gauge','Total (in)'],loomRows())
  +sec('Wire label sheet','Print and cut: one label per wire, both ends.',['Wire','End A','End B','Colour','AWG'],labelRows())
  +sec('Continuity test sheet','Tick each wire after build.',['Done','Wire','Route','Check 1','Check 2','Check 3'],testRows());
@@ -1292,7 +1317,7 @@ function shopModel(g,report){
  return{project:String(S.wfProjectName||S.projectName||'Harness'),date:new Date().toISOString().slice(0,10),
   nodes:g.nodes.map(n=>{const p=part(n.partId);return{id:n.id,x:n.x,y:n.y,kind:p?'part':'breakout',label:String(n.label||p?.name||'Breakout'),pn:p?pnOf(p)||'TBD':'',cav:p?T[p.t]?.pins.length:0};}),
   segments:segs,breakouts:g.nodes.filter(n=>n.partId==null).map(n=>({label:String(n.label)})),
-  parts:parts.map(n=>{const p=part(n.partId);return{label:String(n.label||p.name),name:T[p.t]?.name||p.t,pn:pnOf(p),cav:T[p.t]?.pins.length,mate:p.mate?connLabel(g,part(p.mate)):''};}),rows,notes,pins:pinRows(),vdrop:vdropRows(),looms:loomRows(),labels:labelRows(),tests:testRows(),bom:materials(g,report).map(r=>[r.kind,r.name,r.variant,num(r.qty),r.unit,num(r.total),r.status].map(String))};
+  parts:parts.map(n=>{const p=part(n.partId);return{label:String(n.label||p.name),name:T[p.t]?.name||p.t,pn:pnOf(p),cav:T[p.t]?.pins.length,mate:p.mate?connLabel(g,part(p.mate)):''};}),rows,notes,pins:pinRows(),vdrop:vdropRows(),looms:loomRows(),labels:labelRows(),terms:termRows(),checks:checkRows(),tests:testRows(),bom:materials(g,report).map(r=>[r.kind,r.name,r.variant,num(r.qty),r.unit,num(r.total),r.status].map(String))};
 }
 function saveBlob(name,data,type){
  const bytes=new Uint8Array(data.length);for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i)&255;
