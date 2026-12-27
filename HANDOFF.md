@@ -249,3 +249,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.109 – Molex 48/32 plug art from photo
 - ECU 48/32 plug redrawn from the user photo: black housing, cam lever, orange slider, 4 rows x 12/8 cavities. Cavity-to-pin order (letter=column, number=row) and the large 1.5 mm cavities are NOT verified; all cavities drawn the same size.
+
+## v0.110 – design checks and terminal counts
+- Export/BOM/PDF: Design checks (missing gauge/colour/length, open ends, cavities with >1 wire excluding MATE- and splice parts, parts without PN) and Terminals/seals/cavity plugs counts (plugs for DT-family only; no PNs set).
