@@ -240,3 +240,6 @@ Branch: feature/first-five-minutes. Test: tests/first-five-minutes-browser.cjs (
 
 ## v0.106 – reports
 - Export/BOM page and packet PDF gain: Voltage drop (wire only; copper ohm/kft from hyperphysics table; 3% limit is a Loomwright planning figure), Sub-harnesses (looms) summary, Wire label sheet, Continuity test sheet. Pinout "Function" falls back to the wire signal name.
+
+## v0.107 – library opens with pictures
+- Parts button now opens Add Connector with the picture library already open (no extra click). Tile descriptions clamp to 3 lines.

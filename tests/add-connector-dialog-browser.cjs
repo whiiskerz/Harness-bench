@@ -9,7 +9,7 @@ module.exports=async function testDlg(browser,url){
   await page.locator('[data-fbx="parts"]').first().click();await page.waitForSelector('.lw-dlg');n++;
   assert.equal(await page.locator('[data-fbx="dlgAdd"]').isDisabled(),true);n++;
   await page.fill('#lwName','TEST_CONN');
-  await page.locator('[data-fbx="libOpen"]').click();await page.waitForSelector('.lw-tile');
+  await page.waitForSelector('.lw-tile');assert.ok(await page.locator('.lw-pic svg').count()>10,'library pictures show on open');
   assert.ok(await page.locator('.lw-tile').count()>10);n++;
   await page.fill('#lwQ','12059595');await page.waitForTimeout(200);
   assert.ok(await page.locator('.lw-tile').count()>=1);n++;

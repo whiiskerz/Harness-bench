@@ -2772,7 +2772,7 @@ document.addEventListener('click',e=>{
  if(action==='openSaved'){const id=button.dataset.id;if(root.WFPro?.loadNamed(id)){view.home=false;view.cam=null;view.chosen=null;S.tab='formboard';render();}return;}
  if(action==='loadInjEx'){loadInjectorExample();return;}
  if(action==='derateSave'){const v=val('fbDerate2');if(v===''||!(Number(v)>=0&&Number(v)<=90))return toast('Derate must be 0 to 90 %.');return mutate(g=>{g.derate=Number(v);});}
- if(action==='parts'){view.panel=null;view.placing=null;view.dlg={name:'',desc:'',type:null};view.libOpen=false;render();setTimeout(()=>$('lwName')?.focus(),30);return;}
+ if(action==='parts'){view.panel=null;view.placing=null;view.dlg={name:'',desc:'',type:null};view.libOpen=true;view.lib={q:'',cat:''};render();return;}
  if(action==='dlgCancel'){view.dlg=null;view.libOpen=false;render();return;}
  if(action==='libOpen'){view.libOpen=true;view.lib=view.lib||{q:'',cat:''};render();setTimeout(()=>$('lwQ')?.focus(),30);return;}
  if(action==='libClose'){view.libOpen=false;render();return;}
